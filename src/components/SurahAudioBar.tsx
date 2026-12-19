@@ -1,0 +1,214 @@
+import React from 'react';
+import {
+  Loader2,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  WifiOff,
+} from 'lucide-react';
+import {useAudio} from '../context/AudioContext';
+import {QURAN_RECITERS} from '../data/recitersData';
+
+interface SurahAudioBarProps {
+  surahNumber: number;
+  surahName: string;
+  arabicName: string;
+  onSelectSurahNumber?: (surahNumber: number) => void;
+}
+
+function formatAudioTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
+  surahNumber,
+  surahName,
+  arabicName,
+  onSelectSurahNumber,
+}) => {
+  const {
+    activeTrack,
+    selectedReciterId,
+    isPlaying,
+    isBuffering,
+    currentTime,
+    duration,
+    audioError,
+    setSelectedReciterId,
+    playOrToggleSurah,
+    playSurahByNumber,
+    seekTo,
+    skipBy,
+  } = useAudio();
+
+  const isThisSurahActive = activeTrack?.surahNumber === surahNumber;
+  const activePlaying = isThisSurahActive && isPlaying;
+  const activeBuffering = isThisSurahActive && isBuffering;
+  const shownTime = isThisSurahActive ? currentTime : 0;
+  const shownDuration = isThisSurahActive ? duration : 0;
+
+  const hasPrevSurah = surahNumber > 1;
+  const hasNextSurah = surahNumber < 114;
+
+  const activeReciter =
+    QURAN_RECITERS.find((r) => r.id === selectedReciterId) ?? QURAN_RECITERS[0];
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isThisSurahActive) return;
+    seekTo(Number(e.target.value));
+  };
+
+  const handleSwitchSurah = (targetNumber: number) => {
+    if (targetNumber < 1 || targetNumber > 114) return;
+    onSelectSurahNumber?.(targetNumber);
+    void playSurahByNumber(targetNumber);
+  };
+
+  return (
+    <div className="mt-4 pt-4 border-t border-white/12 space-y-3">
+      {/* Reciter Selector */}
+      <div className="flex items-center gap-2">
+        <Volume2
+          className="h-4 w-4 text-[#E2C15A] shrink-0"
+          aria-hidden="true"
+        />
+        <label htmlFor="surah-reciter-select" className="sr-only">
+          Select Qur’an Reciter
+        </label>
+        <select
+          id="surah-reciter-select"
+          value={selectedReciterId}
+          onChange={(e) => setSelectedReciterId(e.target.value)}
+          className="tap-press min-h-[44px] w-full rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 px-3 text-xs font-medium text-white focus:border-[#E2C15A] focus:outline-none truncate"
+        >
+          {QURAN_RECITERS.map((reciter) => (
+            <option
+              key={reciter.id}
+              value={reciter.id}
+              className="bg-[#081732] text-white"
+            >
+              {reciter.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Seek Bar & Timestamps */}
+      <div className="space-y-1.5">
+        <input
+          type="range"
+          min={0}
+          max={shownDuration || 100}
+          value={shownDuration ? shownTime : 0}
+          disabled={!shownDuration}
+          onChange={handleSeek}
+          aria-label="Audio playback progress"
+          style={{
+            background: `linear-gradient(to right, #E2C15A ${
+              shownDuration > 0
+                ? Math.min(100, (shownTime / shownDuration) * 100)
+                : 0
+            }%, rgba(255, 255, 255, 0.2) ${
+              shownDuration > 0
+                ? Math.min(100, (shownTime / shownDuration) * 100)
+                : 0
+            }%)`,
+          }}
+          className="silk-slider w-full disabled:opacity-50"
+        />
+        <div className="flex items-center justify-between text-[11px] text-slate-300 tabular-nums">
+          <span>{formatAudioTime(shownTime)}</span>
+          <span>{shownDuration ? formatAudioTime(shownDuration) : 'Stream'}</span>
+        </div>
+      </div>
+
+      {/* Transport Controls: Prev Surah, -10s, Play/Pause, +10s, Next Surah */}
+      <div className="flex items-center justify-between sm:justify-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          disabled={!hasPrevSurah}
+          onClick={() => handleSwitchSurah(surahNumber - 1)}
+          aria-label="Previous Surah"
+          className="tap-press min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none"
+        >
+          <SkipBack className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          disabled={!isThisSurahActive}
+          onClick={() => skipBy(-10)}
+          aria-label="Rewind 10 seconds"
+          className="tap-press relative min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/15 disabled:opacity-40 disabled:pointer-events-none"
+        >
+          <RotateCcw className="h-4 w-4" />
+          <span className="absolute text-[8px] font-bold tabular-nums mt-0.5">
+            10
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            void playOrToggleSurah({
+              surahNumber,
+              surahName,
+              arabicName,
+            })
+          }
+          aria-label={
+            activePlaying
+              ? `Pause ${surahName} by ${activeReciter.name}`
+              : `Play ${surahName} by ${activeReciter.name}`
+          }
+          className="tap-press min-h-[44px] min-w-[58px] inline-flex items-center justify-center rounded-xl bg-[#C9A227] text-[#061126] hover:bg-[#E2C15A] shadow-sm"
+        >
+          {activeBuffering ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : activePlaying ? (
+            <Pause className="h-5 w-5 fill-current" />
+          ) : (
+            <Play className="h-5 w-5 fill-current ml-0.5" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          disabled={!isThisSurahActive}
+          onClick={() => skipBy(10)}
+          aria-label="Forward 10 seconds"
+          className="tap-press relative min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/15 disabled:opacity-40 disabled:pointer-events-none"
+        >
+          <RotateCw className="h-4 w-4" />
+          <span className="absolute text-[8px] font-bold tabular-nums mt-0.5">
+            10
+          </span>
+        </button>
+
+        <button
+          type="button"
+          disabled={!hasNextSurah}
+          onClick={() => handleSwitchSurah(surahNumber + 1)}
+          aria-label="Next Surah"
+          className="tap-press min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center gap-1 rounded-xl bg-white/10 text-[#F3DC94] hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none"
+        >
+          <SkipForward className="h-4 w-4" />
+        </button>
+      </div>
+
+      {isThisSurahActive && audioError && (
+        <div className="flex items-center gap-1.5 text-[11px] text-[#F3DC94]">
+          <WifiOff className="h-3.5 w-3.5 shrink-0" />
+          <span>{audioError}</span>
+        </div>
+      )}
+    </div>
+  );
+};

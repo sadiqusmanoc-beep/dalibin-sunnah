@@ -1,0 +1,2042 @@
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {App as CapApp} from '@capacitor/app';
+import {Capacitor} from '@capacitor/core';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bell,
+  BellOff,
+  Bookmark,
+  BookMarked,
+  BookOpen,
+  Calendar,
+  Clock,
+  Compass,
+  Feather,
+  Grid2x2,
+  Home,
+  MapPin,
+  Menu,
+  Moon,
+  Settings,
+  Smartphone,
+  Sparkles,
+  Sun,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import {AccountSyncCard} from './components/AccountSyncCard';
+import {AdhkarView} from './components/AdhkarView';
+import {ArbaunView} from './components/ArbaunView';
+import {BrandEmblem} from './components/BrandEmblem';
+import {ContactUsCard} from './components/ContactUsCard';
+import {HayatukaView} from './components/HayatukaView';
+import {HijriCalendarView} from './components/HijriCalendarView';
+import {LocationModal} from './components/LocationModal';
+import {MiniAudioPlayer} from './components/MiniAudioPlayer';
+import {MobileMenuDrawer, type DrawerDestination} from './components/MobileMenuDrawer';
+import {MoreView, type MoreToolId} from './components/MoreView';
+import {OfflineIndicator} from './components/OfflineIndicator';
+import {PWAInstallButton} from './components/PWAInstallButton';
+import {
+  SettingsDocView,
+  SettingsLegalAndDataSection,
+  type SettingsDocKind,
+} from './components/SettingsSubViews';
+import {
+  loadLastRead,
+  subscribeBookmarkChanges,
+  type BookmarkEntry,
+} from './utils/bookmarks';
+import {syncPreferencesToCloud} from './utils/cloudSync';
+import {restoreScroll, saveScroll, scrollToTopInstant} from './utils/scrollMemory';
+import {formatHausaHijriDate} from './utils/hijriCalendar';
+import {PrayersView} from './components/PrayersView';
+import {QuranView} from './components/QuranView';
+import {SplashScreen} from './components/SplashScreen';
+import {AudioProvider, useAudio} from './context/AudioContext';
+import {useAuth} from './context/AuthContext';
+import {ARABIC_LESSONS} from './data/arabicData';
+import {ARBAUN_HADITHS} from './data/arbaunData';
+import {HAYATUKA_SECTIONS} from './data/hayatukaData';
+import {HISN_CHAPTERS} from './data/hisnulMuslimData';
+import {getShortAdhkarTitle} from './data/hisnShortTitles';
+import {
+  LEARNING_MODULES,
+  type LearningModuleId,
+} from './data/learningModulesData';
+import {QA_ITEMS} from './data/qaData';
+import {ALL_SURAHS} from './data/quranData';
+import {TAJWEEDI_LESSONS} from './data/tajweediData';
+import {TARIHI_LESSONS} from './data/tarihiData';
+import {TAUHIDI_LESSONS} from './data/tauhidiData';
+import {
+  ADHAN_TRACKS,
+  ALERT_KEYS,
+  playAdhan,
+  stopAdhan,
+  subscribeAdhanState,
+} from './utils/adhanService';
+import {
+  computeDailyPrayers,
+  computeQiblaBearing,
+  formatLiveClock,
+  getCalendarDates,
+  getInitialLocation,
+  type CalcMethodKey,
+  type UserLocation,
+} from './utils/prayerService';
+
+type AppTab =
+  | 'dashboard'
+  | 'prayers'
+  | 'quran'
+  | 'hadith'
+  | 'adhkar'
+  | 'hayatuka'
+  | 'more'
+  | 'settings';
+type ThemeMode = 'light' | 'dark' | 'system';
+
+const STORAGE_KEYS = {
+  location: 'dalibin_location_v2',
+  method: 'dalibin_calc_method_v1',
+  prefs: 'dalibin_prefs_v3',
+};
+
+interface AppPrefs {
+  use24h: boolean;
+  largeText: boolean;
+  splashDurationMs: number;
+  themeMode: ThemeMode;
+}
+
+function AppShell() {
+  const {activeTrack} = useAudio();
+  const {user, authReady, hydratedPrefs, clearHydratedPrefs} = useAuth();
+  const prefsReadyToSyncRef = useRef(false);
+  const prefsSyncTimerRef = useRef<number | null>(null);
+  const lastSyncedPrefsKeyRef = useRef<string>('');
+
+  const [showSplash, setShowSplash] = useState(true);
+  const [splashKey, setSplashKey] = useState(0);
+  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
+  const [selectedSurahNumber, setSelectedSurahNumber] = useState<number | null>(
+    null,
+  );
+  const [selectedHadithNumber, setSelectedHadithNumber] = useState<
+    number | null
+  >(null);
+  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(
+    null,
+  );
+  const [selectedHayatukaSectionId, setSelectedHayatukaSectionId] = useState<
+    string | null
+  >(null);
+  const [selectedMoreTopic, setSelectedMoreTopic] =
+    useState<LearningModuleId | null>(null);
+  const [selectedCurriculumLessonId, setSelectedCurriculumLessonId] =
+    useState<string | null>(null);
+  const [isQaOpen, setIsQaOpen] = useState(false);
+  const [selectedQaId, setSelectedQaId] = useState<string | null>(null);
+  const [activeMoreTool, setActiveMoreTool] = useState<MoreToolId | null>(null);
+  const [quickOrigin, setQuickOrigin] = useState<'more' | 'dashboard' | 'menu'>('more');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openedFromMenu, setOpenedFromMenu] = useState(false);
+  const [menuReturnItemId, setMenuReturnItemId] = useState<string | null>(null);
+  const [lastRead, setLastRead] = useState<BookmarkEntry | null>(() => loadLastRead());
+  const menuScrollTopRef = useRef<number>(0);
+  const lastNotifiedPrayerRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return subscribeBookmarkChanges((event) => {
+      if (event.type === 'last_read' || event.type === 'hydrated') {
+        setLastRead(loadLastRead());
+      }
+    });
+  }, []);
+
+  const [prayerRemindersOn, setPrayerRemindersOn] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(ALERT_KEYS.prayerReminders) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [adhanSoundOn, setAdhanSoundOn] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(ALERT_KEYS.adhanSound);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [adhanTrackId, setAdhanTrackId] = useState<string>(() => {
+    try {
+      return localStorage.getItem(ALERT_KEYS.adhanTrack) || ADHAN_TRACKS[0].id;
+    } catch {
+      return ADHAN_TRACKS[0].id;
+    }
+  });
+  const [kahfReminderOn, setKahfReminderOn] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(ALERT_KEYS.kahfReminder);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [alertStatusNote, setAlertStatusNote] = useState<string | null>(null);
+  const [adhanPlaying, setAdhanPlaying] = useState(false);
+  const [activeAdhanAlert, setActiveAdhanAlert] = useState<{
+    name: string;
+    time: string;
+  } | null>(null);
+  const [adhanClosing, setAdhanClosing] = useState(false);
+  const [showKahfBanner, setShowKahfBanner] = useState(false);
+  const [kahfClosing, setKahfClosing] = useState(false);
+  const [navDir, setNavDir] = useState<'forward' | 'back'>('forward');
+
+  const dismissAdhanBanner = () => {
+    stopAdhan();
+    setAdhanClosing(true);
+    window.setTimeout(() => {
+      setActiveAdhanAlert(null);
+      setAdhanClosing(false);
+    }, 220);
+  };
+
+  const dismissKahfBanner = (onAfter?: () => void) => {
+    setKahfClosing(true);
+    window.setTimeout(() => {
+      setShowKahfBanner(false);
+      setKahfClosing(false);
+      onAfter?.();
+    }, 220);
+  };
+
+  useEffect(() => subscribeAdhanState(setAdhanPlaying), []);
+
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  const [location, setLocation] = useState<UserLocation>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.location);
+      return saved ? (JSON.parse(saved) as UserLocation) : getInitialLocation();
+    } catch {
+      return getInitialLocation();
+    }
+  });
+
+  const [calcMethod, setCalcMethod] = useState<CalcMethodKey>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.method);
+      return (saved as CalcMethodKey) || 'MuslimWorldLeague';
+    } catch {
+      return 'MuslimWorldLeague';
+    }
+  });
+
+  const [prefs, setPrefs] = useState<AppPrefs>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.prefs);
+      if (saved) {
+        const parsed = JSON.parse(saved) as AppPrefs;
+        return {
+          ...parsed,
+          splashDurationMs: Math.max(4500, parsed.splashDurationMs ?? 4500),
+        };
+      }
+      return {
+        use24h: false,
+        largeText: false,
+        splashDurationMs: 4500,
+        themeMode: 'system',
+      };
+    } catch {
+      return {
+        use24h: false,
+        largeText: false,
+        splashDurationMs: 4500,
+        themeMode: 'system',
+      };
+    }
+  });
+
+  const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+  const [settingsSubView, setSettingsSubView] = useState<
+    'calendar' | SettingsDocKind | null
+  >(null);
+  const [detectingGps, setDetectingGps] = useState(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const applyTheme = () => {
+      const useDark =
+        prefs.themeMode === 'dark' ||
+        (prefs.themeMode === 'system' && media.matches);
+      document.documentElement.classList.toggle('dark', useDark);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', useDark ? '#050D1E' : '#081732');
+      }
+    };
+
+    applyTheme();
+    media.addEventListener('change', applyTheme);
+    return () => media.removeEventListener('change', applyTheme);
+  }, [prefs.themeMode]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.location, JSON.stringify(location));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [location]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.method, calcMethod);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [calcMethod]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify(prefs));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [prefs]);
+
+  // Apply cloud-hydrated preferences when signing in on a new device
+  useEffect(() => {
+    if (!hydratedPrefs) return;
+    prefsReadyToSyncRef.current = false;
+    setPrefs((prev) => ({
+      ...prev,
+      themeMode: hydratedPrefs.themeMode,
+      use24h: hydratedPrefs.use24h,
+      largeText: hydratedPrefs.largeText,
+    }));
+    setAdhanTrackId(hydratedPrefs.adhanTrackId);
+    setKahfReminderOn(hydratedPrefs.kahfReminderOn);
+    try {
+      localStorage.setItem(ALERT_KEYS.adhanTrack, hydratedPrefs.adhanTrackId);
+      localStorage.setItem(
+        ALERT_KEYS.kahfReminder,
+        String(hydratedPrefs.kahfReminderOn),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+    lastSyncedPrefsKeyRef.current = JSON.stringify({
+      themeMode: hydratedPrefs.themeMode,
+      use24h: hydratedPrefs.use24h,
+      largeText: hydratedPrefs.largeText,
+      adhanTrackId: hydratedPrefs.adhanTrackId,
+      kahfReminderOn: hydratedPrefs.kahfReminderOn,
+    });
+    clearHydratedPrefs();
+    window.setTimeout(() => {
+      prefsReadyToSyncRef.current = true;
+    }, 300);
+  }, [hydratedPrefs, clearHydratedPrefs]);
+
+  // Debounced cloud sync when user modifies preferences while signed in
+  useEffect(() => {
+    if (!authReady || !user || !user.emailVerified) {
+      prefsReadyToSyncRef.current = false;
+      return;
+    }
+    const snapshot = {
+      themeMode: prefs.themeMode,
+      use24h: prefs.use24h,
+      largeText: prefs.largeText,
+      adhanTrackId,
+      kahfReminderOn,
+    };
+    const key = JSON.stringify(snapshot);
+    if (!prefsReadyToSyncRef.current) {
+      lastSyncedPrefsKeyRef.current = key;
+      prefsReadyToSyncRef.current = true;
+      return;
+    }
+    if (key === lastSyncedPrefsKeyRef.current) return;
+    lastSyncedPrefsKeyRef.current = key;
+
+    if (prefsSyncTimerRef.current !== null) {
+      window.clearTimeout(prefsSyncTimerRef.current);
+    }
+    const uid = user.uid;
+    prefsSyncTimerRef.current = window.setTimeout(() => {
+      void syncPreferencesToCloud(uid, snapshot);
+    }, 1500);
+    return () => {
+      if (prefsSyncTimerRef.current !== null) {
+        window.clearTimeout(prefsSyncTimerRef.current);
+      }
+    };
+  }, [
+    authReady,
+    user,
+    prefs.themeMode,
+    prefs.use24h,
+    prefs.largeText,
+    adhanTrackId,
+    kahfReminderOn,
+  ]);
+
+  const detectUserGps = useCallback((silent = false) => {
+    if (!('geolocation' in navigator)) {
+      if (!silent) {
+        setGpsError(
+          'GPS is not supported on this device. Please select your city below.',
+        );
+      }
+      return;
+    }
+
+    setDetectingGps(true);
+    if (!silent) setGpsError(null);
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        let resolvedLabel = `GPS (${lat.toFixed(2)}°, ${lng.toFixed(2)}°)`;
+
+        try {
+          const res = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`,
+          );
+          if (res.ok) {
+            const data = (await res.json()) as {
+              city?: string;
+              locality?: string;
+              countryName?: string;
+            };
+            const place = data.city || data.locality;
+            if (place && data.countryName) {
+              resolvedLabel = `${place}, ${data.countryName}`;
+            } else if (place) {
+              resolvedLabel = place;
+            }
+          }
+        } catch {
+          // Offline fallback keeps coordinate label cleanly
+        }
+
+        setLocation({
+          label: resolvedLabel,
+          latitude: lat,
+          longitude: lng,
+          source: 'gps',
+        });
+        setDetectingGps(false);
+        setGpsError(null);
+      },
+      () => {
+        setDetectingGps(false);
+        if (!silent) {
+          setGpsError(
+            'Location permission was denied or unavailable. You can choose your city manually below.',
+          );
+        }
+      },
+      {enableHighAccuracy: false, timeout: 8000, maximumAge: 300000},
+    );
+  }, []);
+
+  useEffect(() => {
+    try {
+      const hasSaved = localStorage.getItem(STORAGE_KEYS.location);
+      if (!hasSaved) {
+        detectUserGps(true);
+      }
+    } catch {
+      detectUserGps(true);
+    }
+  }, [detectUserGps]);
+
+  const calendar = useMemo(() => getCalendarDates(now), [now]);
+  const liveClock = useMemo(
+    () => formatLiveClock(now, prefs.use24h),
+    [now, prefs.use24h],
+  );
+  const prayers = useMemo(
+    () => computeDailyPrayers(now, location, calcMethod, prefs.use24h),
+    [now, location, calcMethod, prefs.use24h],
+  );
+
+  const qibla = useMemo(
+    () => computeQiblaBearing(location.latitude, location.longitude),
+    [location.latitude, location.longitude],
+  );
+
+  // Sync prayer alert toggle if updated inside FastingRemindersTool
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(ALERT_KEYS.prayerReminders) === 'true';
+      if (saved !== prayerRemindersOn) setPrayerRemindersOn(saved);
+    } catch {
+      // Ignore storage error
+    }
+  }, [activeTab, activeMoreTool, prayerRemindersOn]);
+
+  // Prayer Time Notification + Pleasant Adhan Audio Alert
+  useEffect(() => {
+    let enabled = prayerRemindersOn;
+    try {
+      enabled = localStorage.getItem(ALERT_KEYS.prayerReminders) === 'true';
+    } catch {
+      // Fallback to state
+    }
+    if (!enabled) return;
+
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const d = now.getDate();
+    const h = now.getHours();
+    const min = now.getMinutes();
+
+    const matching = prayers.entries.find(
+      (entry) =>
+        entry.id !== 'sunrise' &&
+        entry.time.getFullYear() === y &&
+        entry.time.getMonth() === m &&
+        entry.time.getDate() === d &&
+        entry.time.getHours() === h &&
+        entry.time.getMinutes() === min,
+    );
+
+    if (!matching) return;
+    const key = `${y}-${m}-${d}:${matching.id}`;
+    if (lastNotifiedPrayerRef.current === key) return;
+    lastNotifiedPrayerRef.current = key;
+
+    setActiveAdhanAlert({name: matching.name, time: matching.formattedTime});
+
+    if (adhanSoundOn) {
+      void playAdhan(adhanTrackId);
+    }
+
+    if (
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'granted'
+    ) {
+      try {
+        new Notification(`Lokacin Sallar ${matching.name}`, {
+          body: `Yanzu lokacin Sallar ${matching.name} (${matching.formattedTime}) ya shiga a ${location.label}.`,
+        });
+      } catch {
+        // Ignore Notification constructor failures in restricted webviews
+      }
+    }
+  }, [adhanSoundOn, adhanTrackId, location.label, now, prayerRemindersOn, prayers.entries]);
+
+  // Every Friday Surah al-Kahf Reminder (once per Friday date)
+  useEffect(() => {
+    if (!kahfReminderOn || now.getDay() !== 5) return; // 5 = Friday (Juma'a)
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    try {
+      if (localStorage.getItem(ALERT_KEYS.kahfLastSent) === todayKey) return;
+      localStorage.setItem(ALERT_KEYS.kahfLastSent, todayKey);
+    } catch {
+      return;
+    }
+
+    setShowKahfBanner(true);
+
+    if (
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'granted'
+    ) {
+      try {
+        new Notification('Juma’a Mubarak · Karatun Suratul Kahf', {
+          body: 'Yau Juma’a ce! Kar ka manta da karatun Suratul Kahf (Surah ta 18) don samun hasken mako.',
+        });
+      } catch {
+        // Ignore Notification errors
+      }
+    }
+  }, [kahfReminderOn, now]);
+
+  const togglePrayerAlerts = async () => {
+    setAlertStatusNote(null);
+    if (prayerRemindersOn) {
+      setPrayerRemindersOn(false);
+      stopAdhan();
+      try {
+        localStorage.setItem(ALERT_KEYS.prayerReminders, 'false');
+      } catch {
+        // Ignore storage error
+      }
+      setAlertStatusNote('Prayer alerts turned off.');
+      return;
+    }
+
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          setAlertStatusNote('In-app Adhan alerts enabled.');
+        } else {
+          setAlertStatusNote('Prayer alerts and Adhan enabled.');
+        }
+      } catch {
+        setAlertStatusNote('In-app Adhan alerts enabled.');
+      }
+    } else {
+      setAlertStatusNote('Prayer alerts and Adhan enabled.');
+    }
+
+    setPrayerRemindersOn(true);
+    try {
+      localStorage.setItem(ALERT_KEYS.prayerReminders, 'true');
+    } catch {
+      // Ignore storage error
+    }
+  };
+
+  const replaySplash = () => {
+    setSplashKey((k) => k + 1);
+    setShowSplash(true);
+  };
+
+  const navigateToTab = (
+    tab: AppTab,
+    options?: {restoreDashboardScroll?: boolean; fromMenu?: boolean},
+  ) => {
+    if (activeTab === 'dashboard' && tab !== 'dashboard') {
+      saveScroll('tab:dashboard');
+    }
+    if (!options?.fromMenu) {
+      setOpenedFromMenu(false);
+      setMenuReturnItemId(null);
+    }
+    setNavDir(options?.restoreDashboardScroll ? 'back' : 'forward');
+    setActiveTab(tab);
+    if (tab !== 'quran') setSelectedSurahNumber(null);
+    if (tab !== 'hadith') setSelectedHadithNumber(null);
+    if (tab !== 'adhkar') setSelectedChapterId(null);
+    if (tab !== 'hayatuka') setSelectedHayatukaSectionId(null);
+    if (tab !== 'settings') setSettingsSubView(null);
+    if (tab !== 'more') {
+      setSelectedMoreTopic(null);
+      setSelectedCurriculumLessonId(null);
+      setIsQaOpen(false);
+      setSelectedQaId(null);
+      setActiveMoreTool(null);
+      setQuickOrigin('more');
+    }
+    if (tab === 'dashboard' && options?.restoreDashboardScroll) {
+      restoreScroll('tab:dashboard');
+    } else {
+      scrollToTopInstant();
+    }
+  };
+
+  const openQuickToolFromDashboard = (
+    tool: MoreToolId,
+    origin: 'dashboard' | 'menu' = 'dashboard',
+  ) => {
+    saveScroll('tab:dashboard');
+    setSelectedMoreTopic(null);
+    setSelectedCurriculumLessonId(null);
+    setIsQaOpen(false);
+    setSelectedQaId(null);
+    setQuickOrigin(origin);
+    setOpenedFromMenu(origin === 'menu');
+    setActiveMoreTool(tool);
+    setActiveTab('more');
+    scrollToTopInstant();
+  };
+
+  const openQaFromDashboard = (origin: 'dashboard' | 'menu' = 'dashboard') => {
+    saveScroll('tab:dashboard');
+    setSelectedMoreTopic(null);
+    setSelectedCurriculumLessonId(null);
+    setActiveMoreTool(null);
+    setQuickOrigin(origin);
+    setOpenedFromMenu(origin === 'menu');
+    setIsQaOpen(true);
+    setSelectedQaId(null);
+    setActiveTab('more');
+    scrollToTopInstant();
+  };
+
+  const returnToMenuDrawer = () => {
+    setNavDir('back');
+    setActiveTab('dashboard');
+    setSelectedSurahNumber(null);
+    setSelectedHadithNumber(null);
+    setSelectedChapterId(null);
+    setSelectedHayatukaSectionId(null);
+    setSelectedMoreTopic(null);
+    setSelectedCurriculumLessonId(null);
+    setIsQaOpen(false);
+    setSelectedQaId(null);
+    setActiveMoreTool(null);
+    setSettingsSubView(null);
+    setQuickOrigin('more');
+    setOpenedFromMenu(false);
+    restoreScroll('tab:dashboard');
+    setIsMenuOpen(true);
+  };
+
+  const handleDrawerNavigate = (
+    dest: DrawerDestination,
+    itemId: string,
+    scrollTop: number,
+  ) => {
+    menuScrollTopRef.current = scrollTop;
+    if (dest.type === 'replay') {
+      replaySplash();
+      return;
+    }
+    if (dest.type === 'continue-reading') {
+      if (lastRead) {
+        setOpenedFromMenu(true);
+        setMenuReturnItemId(itemId);
+        handleOpenBookmark(lastRead);
+      }
+      return;
+    }
+    if (dest.type === 'tab' && dest.tab === 'dashboard') {
+      setOpenedFromMenu(false);
+      setMenuReturnItemId(null);
+      navigateToTab('dashboard');
+      return;
+    }
+    setOpenedFromMenu(true);
+    setMenuReturnItemId(itemId);
+    if (dest.type === 'tool') {
+      openQuickToolFromDashboard(dest.tool, 'menu');
+      return;
+    }
+    if (dest.type === 'qa') {
+      openQaFromDashboard('menu');
+      return;
+    }
+    navigateToTab(dest.tab, {fromMenu: true});
+  };
+
+  const handleOpenBookmark = (entry: BookmarkEntry) => {
+    setActiveMoreTool(null);
+    if (entry.kind === 'quran') {
+      setActiveTab('quran');
+      setSelectedSurahNumber(Number(entry.targetId));
+    } else if (entry.kind === 'hadith') {
+      setActiveTab('hadith');
+      setSelectedHadithNumber(Number(entry.targetId));
+    } else if (entry.kind === 'adhkar') {
+      setActiveTab('adhkar');
+      setSelectedChapterId(entry.targetId);
+    } else if (entry.kind === 'hayatuka') {
+      setActiveTab('hayatuka');
+      setSelectedHayatukaSectionId(entry.targetId);
+    } else if (entry.kind === 'lesson' && entry.moduleId) {
+      setActiveTab('more');
+      setIsQaOpen(false);
+      setSelectedQaId(null);
+      setSelectedMoreTopic(entry.moduleId);
+      setSelectedCurriculumLessonId(entry.targetId);
+    } else if (entry.kind === 'qa') {
+      setActiveTab('more');
+      setSelectedMoreTopic(null);
+      setSelectedCurriculumLessonId(null);
+      setIsQaOpen(true);
+      setSelectedQaId(entry.targetId);
+    }
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
+  const canGoBack = activeTab !== 'dashboard';
+
+  const handleStickyBack = () => {
+    if (activeTab === 'quran' && selectedSurahNumber !== null) {
+      setSelectedSurahNumber(null);
+      return;
+    }
+    if (activeTab === 'hadith' && selectedHadithNumber !== null) {
+      setSelectedHadithNumber(null);
+      return;
+    }
+    if (activeTab === 'adhkar' && selectedChapterId !== null) {
+      setSelectedChapterId(null);
+      return;
+    }
+    if (activeTab === 'hayatuka' && selectedHayatukaSectionId !== null) {
+      setSelectedHayatukaSectionId(null);
+      return;
+    }
+    if (activeTab === 'more') {
+      if (activeMoreTool !== null) {
+        if (quickOrigin === 'menu') {
+          returnToMenuDrawer();
+          return;
+        }
+        if (quickOrigin === 'dashboard') {
+          setQuickOrigin('more');
+          setActiveMoreTool(null);
+          navigateToTab('dashboard', {restoreDashboardScroll: true});
+          return;
+        }
+        setActiveMoreTool(null);
+        return;
+      }
+      if (isQaOpen && selectedQaId !== null) {
+        setSelectedQaId(null);
+        return;
+      }
+      if (isQaOpen) {
+        if (quickOrigin === 'menu') {
+          returnToMenuDrawer();
+          return;
+        }
+        if (quickOrigin === 'dashboard') {
+          setQuickOrigin('more');
+          setIsQaOpen(false);
+          setSelectedQaId(null);
+          navigateToTab('dashboard', {restoreDashboardScroll: true});
+          return;
+        }
+        setIsQaOpen(false);
+        setSelectedQaId(null);
+        return;
+      }
+      if (selectedMoreTopic !== null && selectedCurriculumLessonId !== null) {
+        setSelectedCurriculumLessonId(null);
+        return;
+      }
+      if (selectedMoreTopic !== null) {
+        setSelectedMoreTopic(null);
+        setSelectedCurriculumLessonId(null);
+        return;
+      }
+    }
+    if (activeTab === 'settings' && settingsSubView !== null) {
+      setSettingsSubView(null);
+      restoreScroll('settings:main');
+      return;
+    }
+    if (openedFromMenu) {
+      returnToMenuDrawer();
+      return;
+    }
+    navigateToTab('dashboard', {restoreDashboardScroll: true});
+  };
+
+  const hasNestedView = canGoBack || isMenuOpen || isLocationModalOpen;
+  const hasNestedViewRef = useRef(hasNestedView);
+  const hasBackGuardRef = useRef(false);
+  const ignoringPopRef = useRef(false);
+  const hardwareBackHandlerRef = useRef<() => void>(() => {});
+
+  hasNestedViewRef.current = hasNestedView;
+
+  hardwareBackHandlerRef.current = () => {
+    if (isLocationModalOpen) {
+      setIsLocationModalOpen(false);
+      return;
+    }
+    if (isMenuOpen) {
+      setIsMenuOpen(false);
+      return;
+    }
+    if (canGoBack) {
+      handleStickyBack();
+    }
+  };
+
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      const listenerPromise = CapApp.addListener('backButton', () => {
+        if (hasNestedViewRef.current) {
+          hardwareBackHandlerRef.current();
+        } else {
+          void CapApp.exitApp();
+        }
+      });
+      return () => {
+        void listenerPromise.then((handle) => handle.remove());
+      };
+    }
+
+    const onPopState = () => {
+      if (ignoringPopRef.current) {
+        ignoringPopRef.current = false;
+        return;
+      }
+      hasBackGuardRef.current = false;
+      hardwareBackHandlerRef.current();
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
+    if (hasNestedView && !hasBackGuardRef.current) {
+      hasBackGuardRef.current = true;
+      window.history.pushState({dalibinBackGuard: true}, '');
+    } else if (!hasNestedView && hasBackGuardRef.current) {
+      hasBackGuardRef.current = false;
+      ignoringPopRef.current = true;
+      window.history.back();
+    }
+  });
+
+  const headerContext = useMemo(() => {
+    const rootBackLabel = openedFromMenu ? 'Menu' : 'Dashboard';
+    if (activeTab === 'prayers') {
+      return {backLabel: rootBackLabel, title: 'Prayer Times'};
+    }
+    if (activeTab === 'quran') {
+      if (selectedSurahNumber !== null) {
+        const surah = ALL_SURAHS.find((s) => s.number === selectedSurahNumber);
+        return {
+          backLabel: 'All Surahs',
+          title: surah ? surah.englishName : 'Surah',
+        };
+      }
+      return {backLabel: rootBackLabel, title: 'The Noble Qur’an'};
+    }
+    if (activeTab === 'hadith') {
+      if (selectedHadithNumber !== null) {
+        const h = ARBAUN_HADITHS.find((x) => x.number === selectedHadithNumber);
+        return {
+          backLabel: 'All Hadiths',
+          title: h ? `Hadith ${h.number}` : 'Hadith',
+        };
+      }
+      return {backLabel: rootBackLabel, title: '40 Hadith Nawawi'};
+    }
+    if (activeTab === 'adhkar') {
+      if (selectedChapterId !== null) {
+        const ch = HISN_CHAPTERS.find((c) => c.id === selectedChapterId);
+        return {
+          backLabel: 'All Chapters',
+          title: ch ? getShortAdhkarTitle(ch.number, ch.hausaTitle) : 'Adhkar',
+        };
+      }
+      return {backLabel: rootBackLabel, title: 'Adhkar · Hisn al-Muslim'};
+    }
+    if (activeTab === 'hayatuka') {
+      if (selectedHayatukaSectionId !== null) {
+        const sec = HAYATUKA_SECTIONS.find(
+          (s) => s.id === selectedHayatukaSectionId,
+        );
+        return {
+          backLabel: 'Contents',
+          title: sec ? sec.title : 'Hayatuka Ya Ghulam',
+        };
+      }
+      return {backLabel: rootBackLabel, title: 'Hayatuka Ya Ghulam'};
+    }
+    if (activeTab === 'more') {
+      if (activeMoreTool !== null) {
+        const toolTitles: Record<MoreToolId, string> = {
+          tasbih: 'Tasbih Counter',
+          zakat: 'Zakat Calculator',
+          qibla: 'Live Qibla Compass',
+          fasting: 'Sunnah Fasting',
+          bookmarks: 'Bookmarks',
+        };
+        return {
+          backLabel:
+            quickOrigin === 'menu'
+              ? 'Menu'
+              : quickOrigin === 'dashboard'
+                ? 'Dashboard'
+                : 'More Features',
+          title: toolTitles[activeMoreTool],
+        };
+      }
+      if (isQaOpen && selectedQaId !== null) {
+        const qa = QA_ITEMS.find((x) => x.id === selectedQaId);
+        return {
+          backLabel: 'Q&A / Fatawa',
+          title: qa ? `Question ${qa.number}` : 'Question',
+        };
+      }
+      if (isQaOpen) {
+        return {
+          backLabel:
+            quickOrigin === 'menu'
+              ? 'Menu'
+              : quickOrigin === 'dashboard'
+                ? 'Dashboard'
+                : 'More Features',
+          title: 'Q&A / Fatawa',
+        };
+      }
+      if (selectedMoreTopic !== null && selectedCurriculumLessonId !== null) {
+        const lessonMap: Record<LearningModuleId, typeof TAUHIDI_LESSONS> = {
+          tauhidi: TAUHIDI_LESSONS,
+          tarihi: TARIHI_LESSONS,
+          tajweedi: TAJWEEDI_LESSONS,
+          arabic: ARABIC_LESSONS,
+        };
+        const mod = LEARNING_MODULES.find((m) => m.id === selectedMoreTopic);
+        const lesson = lessonMap[selectedMoreTopic].find(
+          (l) => l.id === selectedCurriculumLessonId,
+        );
+        const topicLabel = mod ? mod.title : 'Module';
+        return {
+          backLabel: topicLabel,
+          title: lesson ? `Lesson ${lesson.number}` : topicLabel,
+        };
+      }
+      if (selectedMoreTopic !== null) {
+        const mod = LEARNING_MODULES.find((m) => m.id === selectedMoreTopic);
+        return {
+          backLabel: 'More Features',
+          title: mod ? mod.title : 'Learning Module',
+        };
+      }
+      return {backLabel: rootBackLabel, title: 'More Features'};
+    }
+    if (activeTab === 'settings') {
+      if (settingsSubView === 'calendar') {
+        return {backLabel: 'Settings', title: 'Islamic Calendar'};
+      }
+      if (settingsSubView === 'about') {
+        return {backLabel: 'Settings', title: 'About App'};
+      }
+      if (settingsSubView === 'privacy') {
+        return {backLabel: 'Settings', title: 'Privacy Policy'};
+      }
+      if (settingsSubView === 'terms') {
+        return {backLabel: 'Settings', title: 'Terms of Use'};
+      }
+      return {backLabel: rootBackLabel, title: 'Settings'};
+    }
+    return {backLabel: '', title: 'Ɗalibin Sunnah'};
+  }, [
+    activeMoreTool,
+    activeTab,
+    isQaOpen,
+    openedFromMenu,
+    quickOrigin,
+    selectedChapterId,
+    selectedCurriculumLessonId,
+    selectedHadithNumber,
+    selectedHayatukaSectionId,
+    selectedMoreTopic,
+    selectedQaId,
+    selectedSurahNumber,
+    settingsSubView,
+  ]);
+
+  const showMiniPlayer =
+    activeTrack !== null &&
+    !(activeTab === 'quran' && selectedSurahNumber === activeTrack.surahNumber);
+
+  const desktopNavItems: {id: AppTab; label: string; icon: React.ReactNode}[] = [
+    {id: 'dashboard', label: 'Home', icon: <Home className="h-5 w-5" />},
+    {id: 'prayers', label: 'Prayers', icon: <Clock className="h-5 w-5" />},
+    {id: 'quran', label: 'Qur’an', icon: <BookOpen className="h-5 w-5" />},
+    {id: 'hadith', label: '40 Hadith', icon: <BookMarked className="h-5 w-5" />},
+    {id: 'adhkar', label: 'Adhkar', icon: <Sparkles className="h-5 w-5" />},
+    {
+      id: 'hayatuka',
+      label: 'Hayatuka Ya Ghulam',
+      icon: <Feather className="h-5 w-5" />,
+    },
+    {id: 'more', label: 'More Features', icon: <Grid2x2 className="h-5 w-5" />},
+    {id: 'settings', label: 'Settings', icon: <Settings className="h-5 w-5" />},
+  ];
+
+  const mobileDockItems: {
+    id: string;
+    label: string;
+    icon: React.ReactNode;
+    active: boolean;
+    onPress: () => void;
+  }[] = [
+    {
+      id: 'dashboard',
+      label: 'Home',
+      icon: <Home className="h-5 w-5" />,
+      active: activeTab === 'dashboard',
+      onPress: () => navigateToTab('dashboard'),
+    },
+    {
+      id: 'qibla',
+      label: 'Qibla',
+      icon: <Compass className="h-5 w-5" />,
+      active: false,
+      onPress: () => openQuickToolFromDashboard('qibla'),
+    },
+    {
+      id: 'tasbih',
+      label: 'Tasbih',
+      icon: <Sparkles className="h-5 w-5" />,
+      active: false,
+      onPress: () => openQuickToolFromDashboard('tasbih'),
+    },
+    {
+      id: 'bookmarks',
+      label: 'Saved',
+      icon: <Bookmark className="h-5 w-5" />,
+      active: false,
+      onPress: () => openQuickToolFromDashboard('bookmarks'),
+    },
+    {
+      id: 'settings',
+      label: 'Settings',
+      icon: <Settings className="h-5 w-5" />,
+      active: false,
+      onPress: () => navigateToTab('settings'),
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F6F8FC] dark:bg-[#050D1E] text-[#0A1931] dark:text-slate-100 transition-colors duration-200">
+      {showSplash && (
+        <SplashScreen
+          key={splashKey}
+          durationMs={prefs.splashDurationMs}
+          onComplete={() => setShowSplash(false)}
+        />
+      )}
+
+      <div className="flex min-h-screen">
+        {/* Desktop Navigation Rail */}
+        <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-[#081732] dark:bg-[#071229] text-white border-r border-[#16356B]/60">
+          <div className="flex items-center gap-3 px-6 py-6 border-b border-white/10">
+            <BrandEmblem size={40} />
+            <span className="font-display text-2xl font-bold tracking-tight text-white whitespace-nowrap">
+              Ɗalibin Sunnah
+            </span>
+          </div>
+
+          <nav className="flex-1 px-4 py-6 space-y-1.5" aria-label="Primary Navigation">
+            {desktopNavItems.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateToTab(item.id)}
+                  className={`w-full min-h-[44px] flex items-center gap-3 px-4 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#C9A227] text-[#061126] font-semibold shadow-sm'
+                      : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {lastRead && (
+            <div className="px-4 pb-5">
+              <button
+                type="button"
+                onClick={() => handleOpenBookmark(lastRead)}
+                className="w-full text-left rounded-xl bg-[#0E244D] p-3 border border-[#C9A227]/45 hover:border-[#C9A227] flex items-center justify-between gap-2 transition-colors"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#C9A227] text-[#061126]">
+                    <BookOpen className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-[#F3DC94]">
+                      Continue Reading
+                    </div>
+                    <div className="text-xs font-bold text-white truncate">
+                      {lastRead.title}
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#F3DC94]" />
+              </button>
+            </div>
+          )}
+        </aside>
+
+        {/* Main Content Column */}
+        <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+          {/* Sticky Top Bar (Always pinned on Mobile; pinned on Desktop whenever inside sub-views) */}
+          <header
+            className={`sticky top-0 z-30 h-12 items-center justify-between bg-[#081732] dark:bg-[#071229] px-3 sm:px-6 text-white border-b border-[#16356B]/80 ${
+              canGoBack ? 'flex' : 'flex lg:hidden'
+            }`}
+          >
+            {canGoBack ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleStickyBack}
+                  aria-label={`Back to ${headerContext.backLabel}`}
+                  className="min-h-[44px] px-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F3DC94] hover:text-white active:scale-95 transition-all whitespace-nowrap shrink-0"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>{headerContext.backLabel}</span>
+                </button>
+
+                <span className="text-sm font-semibold text-white truncate px-2">
+                  {headerContext.title}
+                </span>
+
+                <div className="w-16 shrink-0" aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-1 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      menuScrollTopRef.current = 0;
+                      setMenuReturnItemId(null);
+                      setIsMenuOpen(true);
+                    }}
+                    aria-label="Open menu"
+                    className="min-h-[44px] min-w-[44px] -ml-1.5 inline-flex items-center justify-center rounded-xl text-[#F3DC94] hover:bg-white/10 active:scale-95 transition-all shrink-0"
+                  >
+                    <Menu className="h-5 w-5" />
+                  </button>
+                  <BrandEmblem size={24} />
+                  <span className="font-display text-lg font-bold tracking-tight text-white truncate ml-1">
+                    Ɗalibin Sunnah
+                  </span>
+                </div>
+              </>
+            )}
+          </header>
+
+          <main
+            className={`flex-1 mx-auto w-full max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-8 ${
+              activeTab === 'dashboard'
+                ? showMiniPlayer
+                  ? 'pb-32 lg:pb-24'
+                  : 'pb-20 lg:pb-10'
+                : showMiniPlayer
+                  ? 'pb-24 lg:pb-24'
+                  : 'pb-8 lg:pb-10'
+            }`}
+          >
+            {activeTab === 'dashboard' && (
+              <div
+                key="dashboard"
+                className={`${
+                  navDir === 'back' ? 'animate-view-back' : 'animate-view-in'
+                } space-y-2.5 sm:space-y-3`}
+              >
+                {/* 1. Compact Top Card: Islamic Calendar, Gregorian Calendar & Live Time */}
+                <section
+                  aria-label="Islamic Calendar, Gregorian Date, and Live Time"
+                  className="animate-card-enter relative overflow-hidden rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] text-white shadow-sm border border-transparent dark:border-[#1B3566]"
+                >
+                  <img
+                    src="/src/assets/images/dalibin_hero_arch_1797585420532.jpg"
+                    alt="Deep midnight blue Islamic architectural archway with gold lattice"
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 h-full w-full object-cover object-center opacity-40"
+                  />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-r from-[#061126]/95 via-[#081732]/90 to-[#0E244D]/82"
+                    aria-hidden="true"
+                  />
+
+                  <div className="relative z-10 p-3.5 sm:p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2.5">
+                      <div className="min-w-0">
+                        <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-white">
+                          {calendar.hijriDate}
+                        </h1>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsLocationModalOpen(true)}
+                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 px-2.5 text-[11px] font-medium text-white active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                      >
+                        <MapPin className="h-3 w-3 text-[#E2C15A]" />
+                        <span className="max-w-[115px] sm:max-w-[170px] truncate">
+                          {location.label}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2.5 border-t border-white/12 pt-2.5">
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-300 min-w-0">
+                        <Calendar className="h-3 w-3 text-[#E2C15A]/80 shrink-0" />
+                        <span className="truncate">{calendar.gregorianDate}</span>
+                      </div>
+
+                      <div className="flex items-baseline gap-1 tabular-nums shrink-0">
+                        <span className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                          {liveClock.timePart}
+                        </span>
+                        <span className="text-[11px] font-semibold text-[#F3DC94]">
+                          {liveClock.periodPart}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* 2. Compact Prayer Times & Next Prayer Button */}
+                <button
+                  type="button"
+                  onClick={() => navigateToTab('prayers')}
+                  style={{animationDelay: '60ms'}}
+                  className="animate-card-enter soft-card group w-full text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3 sm:p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
+                      <Clock className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-bold text-[#081732] dark:text-white">
+                        Prayer Times
+                      </h2>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate tabular-nums">
+                        Next:{' '}
+                        <span className="font-semibold text-[#9A7815] dark:text-[#E2C15A]">
+                          {prayers.nextPrayerName}
+                        </span>{' '}
+                        · {prayers.nextPrayerFormatted} ({prayers.countdownText})
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8FC] dark:bg-[#112752] text-[#081732] dark:text-[#F3DC94] group-hover:bg-[#081732] group-hover:text-[#F3DC94] transition-colors">
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </button>
+
+                {/* 3. Side-by-Side 2x2 Grid: Qur'an | 40 Hadith Nawawi, Adhkar | Hayatuka Ya Ghulam */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => navigateToTab('quran')}
+                    style={{animationDelay: '100ms'}}
+                    className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
+                        <BookOpen className="h-4 w-4" />
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </div>
+
+                    <div>
+                      <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug">
+                        The Noble Qur’an
+                      </h2>
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        114 Surahs
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigateToTab('hadith')}
+                    style={{animationDelay: '140ms'}}
+                    className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
+                        <BookMarked className="h-4 w-4" />
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </div>
+
+                    <div>
+                      <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug">
+                        40 Hadith Nawawi
+                      </h2>
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        42 Hadiths
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigateToTab('adhkar')}
+                    style={{animationDelay: '180ms'}}
+                    className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
+                        <Sparkles className="h-4 w-4" />
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </div>
+
+                    <div>
+                      <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug">
+                        Adhkar
+                      </h2>
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        Hisnul Muslim
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigateToTab('hayatuka')}
+                    style={{animationDelay: '220ms'}}
+                    className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
+                        <Feather className="h-4 w-4" />
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </div>
+
+                    <div>
+                      <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug truncate">
+                        Hayatuka Ya Ghulam
+                      </h2>
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        Book
+                      </p>
+                    </div>
+                  </button>
+                </div>
+
+                {/* 4. More Features Button */}
+                <button
+                  type="button"
+                  onClick={() => navigateToTab('more')}
+                  style={{animationDelay: '240ms'}}
+                  className="animate-card-enter soft-card group w-full text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3 sm:p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
+                      <Grid2x2 className="h-4 w-4" />
+                    </div>
+                    <h2 className="text-sm font-bold text-[#081732] dark:text-white truncate">
+                      More Features
+                    </h2>
+                  </div>
+
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8FC] dark:bg-[#112752] text-[#081732] dark:text-[#F3DC94] group-hover:bg-[#081732] group-hover:text-[#F3DC94] transition-colors">
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </button>
+              </div>
+            )}
+
+            {activeTab === 'prayers' && (
+              <PrayersView
+                prayers={prayers}
+                location={location}
+                detectingGps={detectingGps}
+                onOpenLocationModal={() => setIsLocationModalOpen(true)}
+                onDetectGps={() => detectUserGps(false)}
+              />
+            )}
+
+            {activeTab === 'quran' && (
+              <QuranView
+                largeText={prefs.largeText}
+                selectedSurahNumber={selectedSurahNumber}
+                onSelectSurahNumber={setSelectedSurahNumber}
+              />
+            )}
+
+            {activeTab === 'hadith' && (
+              <ArbaunView
+                largeText={prefs.largeText}
+                selectedHadithNumber={selectedHadithNumber}
+                onSelectHadithNumber={setSelectedHadithNumber}
+              />
+            )}
+
+            {activeTab === 'adhkar' && (
+              <AdhkarView
+                largeText={prefs.largeText}
+                selectedChapterId={selectedChapterId}
+                onSelectChapterId={setSelectedChapterId}
+              />
+            )}
+
+            {activeTab === 'hayatuka' && (
+              <HayatukaView
+                largeText={prefs.largeText}
+                selectedSectionId={selectedHayatukaSectionId}
+                onSelectSectionId={setSelectedHayatukaSectionId}
+              />
+            )}
+
+            {activeTab === 'more' && (
+              <MoreView
+                location={location}
+                largeText={prefs.largeText}
+                selectedModuleId={selectedMoreTopic}
+                onSelectModuleId={(id) => {
+                  setActiveMoreTool(null);
+                  setIsQaOpen(false);
+                  setSelectedQaId(null);
+                  setSelectedMoreTopic(id);
+                  setSelectedCurriculumLessonId(null);
+                }}
+                selectedCurriculumLessonId={selectedCurriculumLessonId}
+                onSelectCurriculumLessonId={setSelectedCurriculumLessonId}
+                isQaOpen={isQaOpen}
+                onSetQaOpen={(open) => {
+                  setQuickOrigin('more');
+                  setActiveMoreTool(null);
+                  setSelectedMoreTopic(null);
+                  setSelectedCurriculumLessonId(null);
+                  setIsQaOpen(open);
+                  if (!open) setSelectedQaId(null);
+                }}
+                selectedQaId={selectedQaId}
+                onSelectQaId={setSelectedQaId}
+                activeTool={activeMoreTool}
+                onSelectTool={(tool) => {
+                  setQuickOrigin('more');
+                  setSelectedMoreTopic(null);
+                  setSelectedCurriculumLessonId(null);
+                  setIsQaOpen(false);
+                  setSelectedQaId(null);
+                  setActiveMoreTool(tool);
+                }}
+                onOpenBookmark={handleOpenBookmark}
+                onOpenLocationModal={() => setIsLocationModalOpen(true)}
+              />
+            )}
+
+            {activeTab === 'settings' && settingsSubView === 'calendar' && (
+              <HijriCalendarView />
+            )}
+
+            {activeTab === 'settings' &&
+              (settingsSubView === 'about' ||
+                settingsSubView === 'privacy' ||
+                settingsSubView === 'terms') && (
+                <SettingsDocView kind={settingsSubView} />
+              )}
+
+            {activeTab === 'settings' && settingsSubView === null && (
+              <div key="settings" className="animate-view-in max-w-2xl space-y-3.5">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#081732] dark:text-white">
+                  Settings
+                </h1>
+
+                {/* Gmail Account & Cloud Sync */}
+                <AccountSyncCard />
+
+                {/* Install App (PWA) */}
+                <PWAInstallButton variant="card" />
+
+                {/* Appearance Theme */}
+                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3">
+                  <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
+                    Appearance
+                  </h2>
+
+                  <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-100 dark:bg-[#061126] p-1.5">
+                    {(
+                      [
+                        {
+                          mode: 'light',
+                          label: 'Light',
+                          icon: <Sun className="h-3.5 w-3.5" />,
+                        },
+                        {
+                          mode: 'dark',
+                          label: 'Dark',
+                          icon: <Moon className="h-3.5 w-3.5" />,
+                        },
+                        {
+                          mode: 'system',
+                          label: 'System',
+                          icon: <Smartphone className="h-3.5 w-3.5" />,
+                        },
+                      ] as {mode: ThemeMode; label: string; icon: React.ReactNode}[]
+                    ).map((opt) => {
+                      const active = prefs.themeMode === opt.mode;
+                      return (
+                        <button
+                          key={opt.mode}
+                          type="button"
+                          onClick={() =>
+                            setPrefs((p) => ({...p, themeMode: opt.mode}))
+                          }
+                          className={`tap-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-medium whitespace-nowrap ${
+                            active
+                              ? 'bg-white dark:bg-[#C9A227] text-[#081732] dark:text-[#061126] shadow-xs font-semibold'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-[#081732] dark:hover:text-white'
+                          }`}
+                        >
+                          {opt.icon}
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* Location */}
+                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
+                      Location
+                    </h2>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">
+                      {location.label}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsLocationModalOpen(true)}
+                    className="tap-press min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl bg-[#081732] dark:bg-[#C9A227] text-xs font-medium text-[#F3DC94] dark:text-[#061126] hover:bg-[#0E244D] dark:hover:bg-[#E2C15A] whitespace-nowrap shrink-0"
+                  >
+                    <MapPin className="h-4 w-4" />
+                    <span>Change</span>
+                  </button>
+                </section>
+
+                {/* Islamic (Hijri) Calendar — Full 12 Months */}
+                <section
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    saveScroll('settings:main');
+                    setSettingsSubView('calendar');
+                    scrollToTopInstant();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      saveScroll('settings:main');
+                      setSettingsSubView('calendar');
+                      scrollToTopInstant();
+                    }
+                  }}
+                  className="soft-card group cursor-pointer rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] flex items-center justify-between gap-4 shadow-xs"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
+                      <Calendar className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white truncate">
+                        Islamic Calendar
+                      </h2>
+                      <p className="mt-0.5 text-xs font-medium text-[#9A7815] dark:text-[#E2C15A] truncate">
+                        {formatHausaHijriDate(now)}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#C9A227] shrink-0" />
+                </section>
+
+                {/* Prayer Alerts, Adhan & Friday Surah al-Kahf */}
+                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3.5">
+                  <div className="flex items-center justify-between gap-4">
+                    <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
+                      Prayer Alerts
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => void togglePrayerAlerts()}
+                      className={`tap-press min-h-[44px] px-4 inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 ${
+                        prayerRemindersOn
+                          ? 'bg-[#081732] dark:bg-[#C9A227] text-[#F3DC94] dark:text-[#061126]'
+                          : 'border border-slate-200 dark:border-[#1F3A6D] text-[#081732] dark:text-white hover:border-[#C9A227]'
+                      }`}
+                    >
+                      {prayerRemindersOn ? (
+                        <Bell className="h-4 w-4" />
+                      ) : (
+                        <BellOff className="h-4 w-4 text-slate-400" />
+                      )}
+                      <span>{prayerRemindersOn ? 'On' : 'Off'}</span>
+                    </button>
+                  </div>
+
+                  {alertStatusNote && (
+                    <p className="text-xs text-[#9A7815] dark:text-[#E2C15A] leading-relaxed">
+                      {alertStatusNote}
+                    </p>
+                  )}
+
+                  <div className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm font-semibold text-[#081732] dark:text-white">
+                        Adhan Sound
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = !adhanSoundOn;
+                          setAdhanSoundOn(next);
+                          if (!next) stopAdhan();
+                          try {
+                            localStorage.setItem(ALERT_KEYS.adhanSound, String(next));
+                          } catch {
+                            // Ignore storage error
+                          }
+                        }}
+                        className={`tap-press min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 ${
+                          adhanSoundOn
+                            ? 'bg-[#081732] dark:bg-[#C9A227] text-[#F3DC94] dark:text-[#061126]'
+                            : 'border border-slate-200 dark:border-[#1F3A6D] text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        {adhanSoundOn ? (
+                          <Volume2 className="h-4 w-4" />
+                        ) : (
+                          <VolumeX className="h-4 w-4" />
+                        )}
+                        <span>{adhanSoundOn ? 'On' : 'Off'}</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      {ADHAN_TRACKS.map((track) => {
+                        const active = adhanTrackId === track.id;
+                        return (
+                          <button
+                            key={track.id}
+                            type="button"
+                            onClick={() => {
+                              setAdhanTrackId(track.id);
+                              try {
+                                localStorage.setItem(ALERT_KEYS.adhanTrack, track.id);
+                              } catch {
+                                // Ignore storage error
+                              }
+                            }}
+                            className={`tap-press min-h-[44px] px-3 rounded-xl border text-center text-xs font-semibold truncate ${
+                              active
+                                ? 'bg-[#081732] dark:bg-[#C9A227] text-[#F3DC94] dark:text-[#061126] border-[#081732] dark:border-[#C9A227]'
+                                : 'bg-[#F6F8FC] dark:bg-[#061126] text-[#081732] dark:text-slate-200 border-slate-200 dark:border-[#1A3361] hover:border-[#C9A227]'
+                            }`}
+                          >
+                            {track.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (adhanPlaying) {
+                          stopAdhan();
+                        } else {
+                          void playAdhan(adhanTrackId);
+                        }
+                      }}
+                      className="tap-press min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#C9A227]/60 text-xs font-semibold text-[#081732] dark:text-[#F3DC94] hover:bg-[#C9A227]/10"
+                    >
+                      {adhanPlaying ? (
+                        <>
+                          <VolumeX className="h-4 w-4 text-[#C9A227]" />
+                          <span>Stop Adhan</span>
+                        </>
+                      ) : (
+                        <>
+                          <Volume2 className="h-4 w-4 text-[#C9A227]" />
+                          <span>Preview Adhan</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Friday Surah al-Kahf */}
+                  <div className="pt-3 border-t border-slate-100 dark:border-[#162D57] flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-[#081732] dark:text-white">
+                      Surah al-Kahf (Friday)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !kahfReminderOn;
+                        setKahfReminderOn(next);
+                        try {
+                          localStorage.setItem(ALERT_KEYS.kahfReminder, String(next));
+                        } catch {
+                          // Ignore storage error
+                        }
+                      }}
+                      className={`tap-press min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 ${
+                        kahfReminderOn
+                          ? 'bg-[#081732] dark:bg-[#C9A227] text-[#F3DC94] dark:text-[#061126]'
+                          : 'border border-slate-200 dark:border-[#1F3A6D] text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      <BookOpen className="h-4 w-4" />
+                      <span>{kahfReminderOn ? 'On' : 'Off'}</span>
+                    </button>
+                  </div>
+                </section>
+
+                {/* Clock Format */}
+                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3">
+                  <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
+                    Clock Format
+                  </h2>
+
+                  <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 dark:bg-[#061126] p-1.5">
+                    {[
+                      {label: '12-Hour', use24h: false},
+                      {label: '24-Hour', use24h: true},
+                    ].map((opt) => {
+                      const active = prefs.use24h === opt.use24h;
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() => setPrefs((p) => ({...p, use24h: opt.use24h}))}
+                          className={`tap-press min-h-[44px] rounded-xl text-xs font-medium ${
+                            active
+                              ? 'bg-white dark:bg-[#C9A227] text-[#081732] dark:text-[#061126] shadow-xs font-semibold'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-[#081732] dark:hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* Text Size */}
+                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3">
+                  <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
+                    Text Size
+                  </h2>
+
+                  <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 dark:bg-[#061126] p-1.5">
+                    {[
+                      {label: 'Standard', large: false},
+                      {label: 'Large', large: true},
+                    ].map((opt) => {
+                      const active = prefs.largeText === opt.large;
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() =>
+                            setPrefs((p) => ({...p, largeText: opt.large}))
+                          }
+                          className={`tap-press min-h-[44px] rounded-xl text-xs font-medium ${
+                            active
+                              ? 'bg-white dark:bg-[#C9A227] text-[#081732] dark:text-[#061126] shadow-xs font-semibold'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-[#081732] dark:hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* Share App, Legal (Privacy Policy, Terms, About v1.0.0) & Clear Data */}
+                <SettingsLegalAndDataSection
+                  onOpenDoc={(kind) => {
+                    saveScroll('settings:main');
+                    setSettingsSubView(kind);
+                    scrollToTopInstant();
+                  }}
+                  onLocalDataCleared={() => {
+                    setPrefs({
+                      use24h: false,
+                      largeText: false,
+                      splashDurationMs: 4500,
+                      themeMode: 'system',
+                    });
+                    setCalcMethod('MuslimWorldLeague');
+                    setPrayerRemindersOn(false);
+                    setAdhanSoundOn(true);
+                    setAdhanTrackId(ADHAN_TRACKS[0].id);
+                    setKahfReminderOn(true);
+                    setAlertStatusNote(null);
+                    stopAdhan();
+                  }}
+                />
+
+                {/* Contact Us */}
+                <ContactUsCard />
+              </div>
+            )}
+          </main>
+        </div>
+      </div>
+
+      {/* Persistent Background Mini Player when away from active Surah */}
+      {showMiniPlayer && (
+        <MiniAudioPlayer
+          hasBottomNav={activeTab === 'dashboard'}
+          onOpenSurah={(surahNum) => {
+            setActiveTab('quran');
+            setSelectedSurahNumber(surahNum);
+          }}
+        />
+      )}
+
+      {/* Live Adhan Prayer Alert Banner */}
+      {activeAdhanAlert && (
+        <div
+          role="alert"
+          className={`fixed top-14 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-50 rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] text-white border border-[#C9A227] shadow-2xl p-4 flex items-center justify-between gap-3 ${
+            adhanClosing ? 'animate-banner-out' : 'animate-banner-in'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C9A227] text-[#061126]">
+              <Volume2 className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[#E2C15A]">
+                Lokacin Sallah Ya Shiga
+              </div>
+              <div className="text-sm font-bold text-white truncate">
+                {activeAdhanAlert.name} · {activeAdhanAlert.time}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={dismissAdhanBanner}
+            aria-label="Stop Adhan and dismiss"
+            className="tap-press min-h-[44px] px-3 inline-flex items-center gap-1 rounded-xl bg-white/10 text-xs font-semibold text-[#F3DC94] hover:bg-white/20 shrink-0"
+          >
+            <X className="h-4 w-4" />
+            <span>Close</span>
+          </button>
+        </div>
+      )}
+
+      {/* Friday Surah al-Kahf Reminder Banner */}
+      {showKahfBanner && (
+        <div
+          role="status"
+          className={`fixed top-14 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-40 rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] text-white border border-[#C9A227] shadow-2xl p-4 space-y-3 ${
+            kahfClosing ? 'animate-banner-out' : 'animate-banner-in'
+          }`}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[#E2C15A]">
+                Juma’a Mubarak · Tunatarwa
+              </div>
+              <div className="mt-0.5 text-sm font-bold text-white">
+                Lokacin Karatun Suratul Kahf
+              </div>
+              <p className="mt-0.5 text-xs text-slate-300 leading-relaxed">
+                Yau Juma’a ce! Kar ka manta da karatun Suratul Kahf (Surah ta 18) don samun hasken mako.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => dismissKahfBanner()}
+              aria-label="Dismiss reminder"
+              className="tap-press min-h-[44px] min-w-[44px] -mt-1 -mr-1 inline-flex items-center justify-center rounded-xl text-slate-300 hover:bg-white/10 shrink-0"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              dismissKahfBanner(() => {
+                setActiveTab('quran');
+                setSelectedSurahNumber(18);
+                scrollToTopInstant();
+              })
+            }
+            className="tap-press min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C9A227] text-xs font-bold text-[#061126] hover:bg-[#E2C15A]"
+          >
+            <BookOpen className="h-4 w-4" />
+            <span>Read Surah al-Kahf</span>
+          </button>
+        </div>
+      )}
+
+      {/* Mobile Bottom Dock — shown ONLY on Home / Dashboard */}
+      {activeTab === 'dashboard' && (
+        <nav
+          aria-label="Quick Actions"
+          className="animate-dock-in lg:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-[#081732]/95 dark:bg-[#071229]/95 backdrop-blur-md border-t border-[#16356B]"
+        >
+          <div className="grid h-full grid-cols-5 items-center">
+            {mobileDockItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={item.onPress}
+                className={`tap-press min-h-[44px] h-full flex flex-col items-center justify-center gap-0.5 ${
+                  item.active
+                    ? 'text-[#F3DC94]'
+                    : 'text-slate-300/80 hover:text-white'
+                }`}
+              >
+                {item.icon}
+                <span className="text-[10px] font-medium tracking-tight whitespace-nowrap">
+                  {item.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
+
+      <MobileMenuDrawer
+        isOpen={isMenuOpen}
+        activeTab={activeTab}
+        lastRead={lastRead}
+        initialScrollTop={menuScrollTopRef.current}
+        focusItemId={menuReturnItemId}
+        onClose={() => setIsMenuOpen(false)}
+        onNavigate={handleDrawerNavigate}
+      />
+
+      <LocationModal
+        isOpen={isLocationModalOpen}
+        currentLocation={location}
+        calcMethod={calcMethod}
+        detectingGps={detectingGps}
+        gpsError={gpsError}
+        onClose={() => setIsLocationModalOpen(false)}
+        onDetectGps={() => detectUserGps(false)}
+        onSelectCity={(newLoc) => {
+          setLocation(newLoc);
+          setGpsError(null);
+        }}
+        onSelectMethod={setCalcMethod}
+      />
+
+      <OfflineIndicator />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AudioProvider>
+      <AppShell />
+    </AudioProvider>
+  );
+}

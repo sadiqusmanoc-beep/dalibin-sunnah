@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated Gmail profile for a Dalibin Sunnah user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google account.",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Gmail address (PII, owner-only).",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional Google profile photo URL.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account record was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Cloud-synced app preferences and last-read pointer for the signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["light", "dark", "system"],
+          "maxLength": 16
+        },
+        "use24h": {
+          "type": "boolean"
+        },
+        "largeText": {
+          "type": "boolean"
+        },
+        "adhanTrackId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kahfReminderOn": {
+          "type": "boolean"
+        },
+        "lastReadKind": {
+          "type": "string",
+          "enum": ["quran", "hadith", "adhkar", "hayatuka", "lesson", "qa"],
+          "maxLength": 16
+        },
+        "lastReadTargetId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lastReadModuleId": {
+          "type": "string",
+          "enum": ["tauhidi", "tarihi", "tajweedi", "arabic"],
+          "maxLength": 16
+        },
+        "lastReadTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "lastReadSubtitle": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "themeMode",
+        "use24h",
+        "largeText",
+        "adhanTrackId",
+        "kahfReminderOn",
+        "updatedAt"
+      ]
+    },
+    "TasbihSummary": {
+      "title": "TasbihSummary",
+      "description": "Cloud-synced digital Tasbih counts for the six built-in dhikr presets.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subhanallah": {
+          "type": "integer"
+        },
+        "alhamdulillah": {
+          "type": "integer"
+        },
+        "allahuakbar": {
+          "type": "integer"
+        },
+        "istighfar": {
+          "type": "integer"
+        },
+        "tahlil": {
+          "type": "integer"
+        },
+        "salawat": {
+          "type": "integer"
+        },
+        "totalLifetime": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "subhanallah",
+        "alhamdulillah",
+        "allahuakbar",
+        "istighfar",
+        "tahlil",
+        "salawat",
+        "totalLifetime",
+        "updatedAt"
+      ]
+    },
+    "BookmarkItem": {
+      "title": "BookmarkItem",
+      "description": "Single saved bookmark item belonging to the signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["quran", "hadith", "adhkar", "hayatuka", "lesson", "qa"],
+          "maxLength": 16
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moduleId": {
+          "type": "string",
+          "enum": ["tauhidi", "tarihi", "tajweedi", "arabic"],
+          "maxLength": 16
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "savedAt": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "targetId",
+        "title",
+        "subtitle",
+        "savedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FastingLogEntry": {
+      "title": "FastingLogEntry",
+      "description": "Single completed voluntary fast record keyed by ISO date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "dateKey", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {"$ref": "#/entities/UserProfile"},
+      "description": "Owner-only private profile document created on Gmail sign-in."
+    },
+    "/users/{userId}/sync/preferences": {
+      "schema": {"$ref": "#/entities/UserPreferences"},
+      "description": "Owner-only synced app preferences and last-read bookmark."
+    },
+    "/users/{userId}/sync/tasbih": {
+      "schema": {"$ref": "#/entities/TasbihSummary"},
+      "description": "Owner-only synced digital Tasbih counts."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": {"$ref": "#/entities/BookmarkItem"},
+      "description": "Owner-only saved bookmarks across Qur'an, Hadith, Adhkar, Hayatuka Ya Ghulam, Lessons, and Q&A."
+    },
+    "/users/{userId}/fasting/{dateKey}": {
+      "schema": {"$ref": "#/entities/FastingLogEntry"},
+      "description": "Owner-only completed voluntary fasting day logs."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Ɗalibin Sunnah",
+  "description": "A serene Islamic knowledge and daily Sunnah companion featuring curated Prophetic wisdom, daily adhkar, and structured study modules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

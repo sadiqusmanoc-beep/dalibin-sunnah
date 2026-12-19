@@ -1,0 +1,340 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Security Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string
+        && dateKey.size() == 10
+        && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidSafeCount(n) {
+      return n is int && n >= 0 && n <= 100000000;
+    }
+
+    function hasUserParent(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // 3. Entity Validation Blueprints (Synced verbatim with firebase-blueprint.json)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.email == request.auth.token.email
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPreferences(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'themeMode',
+          'use24h',
+          'largeText',
+          'adhanTrackId',
+          'kahfReminderOn',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'themeMode',
+          'use24h',
+          'largeText',
+          'adhanTrackId',
+          'kahfReminderOn',
+          'lastReadKind',
+          'lastReadTargetId',
+          'lastReadModuleId',
+          'lastReadTitle',
+          'lastReadSubtitle',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.themeMode is string && data.themeMode.size() <= 16 && data.themeMode in ['light', 'dark', 'system']
+        && data.use24h is bool
+        && data.largeText is bool
+        && data.adhanTrackId is string && data.adhanTrackId.size() >= 1 && data.adhanTrackId.size() <= 64 && data.adhanTrackId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.kahfReminderOn is bool
+        && (!('lastReadKind' in data) || (data.lastReadKind is string && data.lastReadKind.size() <= 16 && data.lastReadKind in ['quran', 'hadith', 'adhkar', 'hayatuka', 'lesson', 'qa']))
+        && (!('lastReadTargetId' in data) || (data.lastReadTargetId is string && data.lastReadTargetId.size() <= 80 && data.lastReadTargetId.matches('^[a-zA-Z0-9_\\-]+$')))
+        && (!('lastReadModuleId' in data) || (data.lastReadModuleId is string && data.lastReadModuleId.size() <= 16 && data.lastReadModuleId in ['tauhidi', 'tarihi', 'tajweedi', 'arabic']))
+        && (!('lastReadTitle' in data) || (data.lastReadTitle is string && data.lastReadTitle.size() <= 160))
+        && (!('lastReadSubtitle' in data) || (data.lastReadSubtitle is string && data.lastReadSubtitle.size() <= 240))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTasbihSummary(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'subhanallah',
+          'alhamdulillah',
+          'allahuakbar',
+          'istighfar',
+          'tahlil',
+          'salawat',
+          'totalLifetime',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'subhanallah',
+          'alhamdulillah',
+          'allahuakbar',
+          'istighfar',
+          'tahlil',
+          'salawat',
+          'totalLifetime',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidSafeCount(data.subhanallah)
+        && isValidSafeCount(data.alhamdulillah)
+        && isValidSafeCount(data.allahuakbar)
+        && isValidSafeCount(data.istighfar)
+        && isValidSafeCount(data.tahlil)
+        && isValidSafeCount(data.salawat)
+        && isValidSafeCount(data.totalLifetime)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBookmarkItem(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'kind',
+          'targetId',
+          'title',
+          'subtitle',
+          'savedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'kind',
+          'targetId',
+          'moduleId',
+          'title',
+          'subtitle',
+          'savedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.kind is string && data.kind.size() <= 16 && data.kind in ['quran', 'hadith', 'adhkar', 'hayatuka', 'lesson', 'qa']
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 80 && data.targetId.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('moduleId' in data) || (data.moduleId is string && data.moduleId.size() <= 16 && data.moduleId in ['tauhidi', 'tarihi', 'tajweedi', 'arabic']))
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.subtitle is string && data.subtitle.size() <= 240
+        && data.savedAt is int && data.savedAt >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFastingLogEntry(data, userId, dateKey) {
+      return data.keys().hasAll(['ownerId', 'dateKey', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'dateKey', 'createdAt'])
+        && data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidDateKey(data.dateKey)
+        && data.dateKey == dateKey
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Private User Profile (PII strictly isolated to verified owner)
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // 5. Synced Preferences & Last Read
+      match /sync/preferences {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && hasUserParent(userId);
+        allow list: if false;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidUserPreferences(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && hasUserParent(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidUserPreferences(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'themeMode',
+              'use24h',
+              'largeText',
+              'adhanTrackId',
+              'kahfReminderOn',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastReadKind',
+              'lastReadTargetId',
+              'lastReadModuleId',
+              'lastReadTitle',
+              'lastReadSubtitle',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'themeMode',
+              'use24h',
+              'largeText',
+              'adhanTrackId',
+              'kahfReminderOn',
+              'lastReadKind',
+              'lastReadTargetId',
+              'lastReadModuleId',
+              'lastReadTitle',
+              'lastReadSubtitle',
+              'updatedAt'
+            ])
+          )
+          && hasUserParent(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && hasUserParent(userId);
+      }
+
+      // 6. Synced Tasbih Counts
+      match /sync/tasbih {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && hasUserParent(userId);
+        allow list: if false;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidTasbihSummary(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && hasUserParent(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidTasbihSummary(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'subhanallah',
+            'alhamdulillah',
+            'allahuakbar',
+            'istighfar',
+            'tahlil',
+            'salawat',
+            'totalLifetime',
+            'updatedAt'
+          ])
+          && hasUserParent(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && hasUserParent(userId);
+      }
+
+      // 7. Bookmarks Subcollection
+      match /bookmarks/{bookmarkId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(bookmarkId) && hasUserParent(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isValidBookmarkItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasUserParent(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isValidBookmarkItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'subtitle',
+            'moduleId',
+            'savedAt',
+            'updatedAt'
+          ])
+          && hasUserParent(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(bookmarkId) && hasUserParent(userId);
+      }
+
+      // 8. Voluntary Fasting Log Subcollection
+      match /fasting/{dateKey} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidDateKey(dateKey) && hasUserParent(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isValidFastingLogEntry(incoming(), userId, dateKey)
+          && incoming().createdAt == request.time
+          && hasUserParent(userId);
+
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidDateKey(dateKey) && hasUserParent(userId);
+      }
+    }
+  }
+}

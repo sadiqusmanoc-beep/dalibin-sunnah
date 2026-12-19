@@ -1,0 +1,501 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Merriweather", Georgia, serif;
+  --font-sans: "Noto Sans", system-ui, -apple-system, sans-serif;
+
+  --color-navy-950: #061126;
+  --color-navy-900: #081732;
+  --color-navy-800: #0E244D;
+  --color-navy-700: #16356B;
+  --color-gold-500: #C9A227;
+  --color-gold-400: #E2C15A;
+  --color-gold-300: #F3DC94;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: contain;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.font-reading {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0.004em;
+  line-height: 1.72;
+}
+
+@keyframes emblemSpinSettle {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) rotate(-180deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.04) rotate(25deg);
+  }
+  75% {
+    transform: scale(0.99) rotate(360deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(360deg);
+  }
+}
+
+@keyframes ringOrbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ringOrbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes fadeUpReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splashProgressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cardEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes goldPulseSoft {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes viewSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(16px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes viewSlideBack {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes sheetSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheetSlideDown {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+  }
+}
+
+@keyframes drawerBackdropFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes drawerBackdropFadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes drawerSlideFromLeft {
+  0% {
+    opacity: 0.94;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawerSlideToLeft {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0.9;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes bannerDropIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bannerLiftOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.96);
+  }
+}
+
+@keyframes dockRiseIn {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes playerRiseIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes softPop {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes softShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-emblem-spin {
+  animation: emblemSpinSettle 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ring-slow {
+  animation: ringOrbitSlow 18s linear infinite;
+}
+
+.animate-ring-reverse {
+  animation: ringOrbitReverse 14s linear infinite;
+}
+
+.animate-fade-up {
+  animation: fadeUpReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-splash-progress {
+  transform-origin: left center;
+  animation: splashProgressFill var(--splash-duration, 2600ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-card-enter {
+  animation: cardEntrance 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-gold-aura {
+  animation: goldPulseSoft 3.2s ease-in-out infinite;
+}
+
+.animate-view-in {
+  animation: viewSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-view-back {
+  animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sheet-out {
+  animation: sheetSlideDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-backdrop-in {
+  animation: drawerBackdropFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-backdrop-out {
+  animation: drawerBackdropFadeOut 0.22s ease-in forwards;
+}
+
+.animate-drawer-in {
+  animation: drawerSlideFromLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-drawer-out {
+  animation: drawerSlideToLeft 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-banner-in {
+  animation: bannerDropIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-banner-out {
+  animation: bannerLiftOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-dock-in {
+  animation: dockRiseIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-player-in {
+  animation: playerRiseIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop {
+  animation: softPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Silky cushion press for buttons, tabs, and icon controls */
+.tap-press {
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.tap-press:active {
+  transform: scale(0.962);
+}
+
+/* Velvet hover/press feel for interactive list rows & content cards */
+.soft-card {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .soft-card:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 8px 22px -12px rgba(8, 23, 50, 0.16);
+  }
+}
+
+.soft-card:active {
+  transform: scale(0.984);
+}
+
+/* Soft skeleton loading shimmer */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.14) 25%,
+    rgba(148, 163, 184, 0.28) 50%,
+    rgba(148, 163, 184, 0.14) 75%
+  );
+  background-size: 200% 100%;
+  animation: softShimmer 1.5s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(226, 193, 90, 0.14) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: softShimmer 1.5s ease-in-out infinite;
+}
+
+/* Smooth custom range slider for Qur'an recitation player */
+.silk-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.silk-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #F3DC94;
+  border: 2px solid #081732;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.silk-slider::-webkit-slider-thumb:hover,
+.silk-slider:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+}
+
+.silk-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #F3DC94;
+  border: 2px solid #081732;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Softly hide scrollbars on horizontal filter rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-emblem-spin,
+  .animate-ring-slow,
+  .animate-ring-reverse,
+  .animate-fade-up,
+  .animate-splash-progress,
+  .animate-card-enter,
+  .animate-gold-aura,
+  .animate-view-in,
+  .animate-view-back,
+  .animate-sheet-up,
+  .animate-sheet-out,
+  .animate-backdrop-in,
+  .animate-backdrop-out,
+  .animate-drawer-in,
+  .animate-drawer-out,
+  .animate-banner-in,
+  .animate-banner-out,
+  .animate-dock-in,
+  .animate-player-in,
+  .animate-pop,
+  .skeleton-shimmer {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .tap-press:active,
+  .soft-card:hover,
+  .soft-card:active {
+    transform: none !important;
+  }
+}
