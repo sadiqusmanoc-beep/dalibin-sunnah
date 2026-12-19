@@ -65,6 +65,26 @@ jobs:
             fi
           fi
 
+      - name: Restore cached Android debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: dalibin-android-debug-keystore-v1
+
+      - name: Ensure persistent Android debug keystore and log SHA-1
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Dalibin Sunnah Debug,O=Dalibin Sunnah,C=NG"
+          fi
+          SHA1=$(keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -m1 "SHA1:" | awk '{print $2}')
+          echo "Android Debug SHA-1: $SHA1"
+          echo "### Android Debug Signing SHA-1" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`com.dalibinsunnah.app\` -> \`$SHA1\`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Build standalone Android APK
         working-directory: android
         run: |

@@ -45,7 +45,7 @@ export const MiniAudioPlayer: React.FC<MiniAudioPlayerProps> = ({
       role="region"
       aria-label="Active Qur’an Recitation"
       className={`animate-player-in fixed left-0 right-0 lg:bottom-4 lg:left-auto lg:right-6 lg:w-[440px] z-[35] bg-[#081732]/95 dark:bg-[#0B1D3D]/95 backdrop-blur-md text-white border-t lg:border border-[#C9A227]/40 lg:rounded-2xl shadow-lg overflow-hidden ${
-        hasBottomNav ? 'bottom-14' : 'bottom-0'
+        hasBottomNav ? 'bottom-safe-dock-offset' : 'bottom-0 pb-safe lg:pb-0'
       }`}
     >
       {/* Thin gold progress indicator */}

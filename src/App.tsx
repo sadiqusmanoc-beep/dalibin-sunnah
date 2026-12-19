@@ -1106,7 +1106,7 @@ function AppShell() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] dark:bg-[#050D1E] text-[#0A1931] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen overflow-x-clip bg-[#F6F8FC] dark:bg-[#050D1E] text-[#0A1931] dark:text-slate-100 transition-colors duration-200">
       {showSplash && (
         <SplashScreen
           key={splashKey}
@@ -1176,30 +1176,30 @@ function AppShell() {
         <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
           {/* Sticky Top Bar (Always pinned on Mobile; pinned on Desktop whenever inside sub-views) */}
           <header
-            className={`sticky top-0 z-30 h-12 items-center justify-between bg-[#081732] dark:bg-[#071229] px-3 sm:px-6 text-white border-b border-[#16356B]/80 ${
-              canGoBack ? 'flex' : 'flex lg:hidden'
+            className={`sticky top-0 z-30 pt-safe bg-[#081732] dark:bg-[#071229] text-white border-b border-[#16356B]/80 ${
+              canGoBack ? 'block' : 'block lg:hidden'
             }`}
           >
-            {canGoBack ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleStickyBack}
-                  aria-label={`Back to ${headerContext.backLabel}`}
-                  className="min-h-[44px] px-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F3DC94] hover:text-white active:scale-95 transition-all whitespace-nowrap shrink-0"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>{headerContext.backLabel}</span>
-                </button>
+            <div className="flex h-12 w-full items-center justify-between px-3 sm:px-6">
+              {canGoBack ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleStickyBack}
+                    aria-label={`Back to ${headerContext.backLabel}`}
+                    className="min-h-[44px] px-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F3DC94] hover:text-white active:scale-95 transition-all whitespace-nowrap shrink-0"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    <span>{headerContext.backLabel}</span>
+                  </button>
 
-                <span className="text-sm font-semibold text-white truncate px-2">
-                  {headerContext.title}
-                </span>
+                  <span className="text-sm font-semibold text-white truncate px-2">
+                    {headerContext.title}
+                  </span>
 
-                <div className="w-16 shrink-0" aria-hidden="true" />
-              </>
-            ) : (
-              <>
+                  <div className="w-16 shrink-0" aria-hidden="true" />
+                </>
+              ) : (
                 <div className="flex items-center gap-1 min-w-0">
                   <button
                     type="button"
@@ -1218,19 +1218,19 @@ function AppShell() {
                     Ɗalibin Sunnah
                   </span>
                 </div>
-              </>
-            )}
+              )}
+            </div>
           </header>
 
           <main
-            className={`flex-1 mx-auto w-full max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-8 ${
+            className={`flex-1 mx-auto w-full max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-8 pb-safe ${
               activeTab === 'dashboard'
                 ? showMiniPlayer
-                  ? 'pb-32 lg:pb-24'
-                  : 'pb-20 lg:pb-10'
+                  ? 'pb-36 lg:pb-24'
+                  : 'pb-24 lg:pb-10'
                 : showMiniPlayer
-                  ? 'pb-24 lg:pb-24'
-                  : 'pb-8 lg:pb-10'
+                  ? 'pb-28 lg:pb-24'
+                  : 'pb-12 lg:pb-10'
             }`}
           >
             {activeTab === 'dashboard' && (
@@ -1900,7 +1900,7 @@ function AppShell() {
       {activeAdhanAlert && (
         <div
           role="alert"
-          className={`fixed top-14 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-50 rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] text-white border border-[#C9A227] shadow-2xl p-4 flex items-center justify-between gap-3 ${
+          className={`fixed top-safe-banner left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-50 rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] text-white border border-[#C9A227] shadow-2xl p-4 flex items-center justify-between gap-3 ${
             adhanClosing ? 'animate-banner-out' : 'animate-banner-in'
           }`}
         >
@@ -1933,7 +1933,7 @@ function AppShell() {
       {showKahfBanner && (
         <div
           role="status"
-          className={`fixed top-14 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-40 rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] text-white border border-[#C9A227] shadow-2xl p-4 space-y-3 ${
+          className={`fixed top-safe-banner left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-40 rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] text-white border border-[#C9A227] shadow-2xl p-4 space-y-3 ${
             kahfClosing ? 'animate-banner-out' : 'animate-banner-in'
           }`}
         >
@@ -1979,9 +1979,9 @@ function AppShell() {
       {activeTab === 'dashboard' && (
         <nav
           aria-label="Quick Actions"
-          className="animate-dock-in lg:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-[#081732]/95 dark:bg-[#071229]/95 backdrop-blur-md border-t border-[#16356B]"
+          className="animate-dock-in lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-safe bg-[#081732]/95 dark:bg-[#071229]/95 backdrop-blur-md border-t border-[#16356B]"
         >
-          <div className="grid h-full grid-cols-5 items-center">
+          <div className="grid h-14 grid-cols-5 items-center">
             {mobileDockItems.map((item) => (
               <button
                 key={item.id}

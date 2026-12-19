@@ -7,12 +7,16 @@ import React, {
   useState,
 } from 'react';
 import {
+  GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
   signOut,
   type User,
 } from 'firebase/auth';
+import firebaseConfig from '../../firebase-applet-config.json';
 import {auth, googleProvider, testConnection} from '../firebase';
+import {GoogleAuthNative, isAndroidNative} from '../native/androidPlugins';
 import {subscribeBookmarkChanges} from '../utils/bookmarks';
 import {
   deleteAllUserCloudData,
@@ -153,21 +157,53 @@ export const AuthProvider: React.FC<{children: React.ReactNode}> = ({
     setAuthError(null);
     setAuthLoading(true);
     try {
+      if (isAndroidNative()) {
+        const res = await GoogleAuthNative.signIn({
+          serverClientId: firebaseConfig.oAuthClientId,
+        });
+        const credential = GoogleAuthProvider.credential(res.idToken);
+        await signInWithCredential(auth, credential);
+        return;
+      }
       await signInWithPopup(auth, googleProvider);
     } catch (err: unknown) {
       const code =
         err && typeof err === 'object' && 'code' in err
           ? String((err as {code: unknown}).code)
           : '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        // User intentionally closed popup; stay quiet
+      const message =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as {message: unknown}).message)
+          : '';
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request' ||
+        code === 'AUTH_CANCELLED' ||
+        message.includes('AUTH_CANCELLED')
+      ) {
+        // User intentionally closed picker/popup; stay quiet
         return;
       }
-      if (code === 'auth/popup-blocked') {
+      if (code === 'NO_CREDENTIAL' || message.includes('NO_CREDENTIAL')) {
+        setAuthError(
+          'Ba a sami asusun Google a kan wannan waya ba ko kuma ana buƙatar saita Android SHA-1 a Firebase Console.',
+        );
+      } else if (
+        message.includes('DEVELOPER_ERROR') ||
+        message.includes('10:') ||
+        message.includes('Caller not allowed')
+      ) {
+        setAuthError(
+          'Ana buƙatar haɗa Android package (com.dalibinsunnah.app) da SHA-1 na APK ɗin a Firebase Console don shiga da Gmail.',
+        );
+      } else if (code === 'auth/popup-blocked') {
         setAuthError(
           'An toshe tagar shiga ta Gmail (popup). Don Allah ba da izinin popups a burauzarka sannan ka sake gwadawa.',
         );
-      } else if (code === 'auth/network-request-failed') {
+      } else if (
+        code === 'auth/network-request-failed' ||
+        message.toLowerCase().includes('network')
+      ) {
         setAuthError(
           'Babu haɗin intanet mai ƙarfi. Duba network ɗinka sannan ka sake gwadawa.',
         );
@@ -186,6 +222,9 @@ export const AuthProvider: React.FC<{children: React.ReactNode}> = ({
     setAuthLoading(true);
     try {
       await signOut(auth);
+      if (isAndroidNative()) {
+        await GoogleAuthNative.signOut().catch(() => undefined);
+      }
       syncedUidRef.current = null;
     } catch {
       setAuthError('An sami matsala wajen fita daga asusun. Sake gwadawa.');

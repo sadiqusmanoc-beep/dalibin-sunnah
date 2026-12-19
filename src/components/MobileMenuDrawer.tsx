@@ -233,7 +233,8 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
         }`}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-white/10">
+        <div className="pt-safe border-b border-white/10">
+          <div className="flex items-center justify-between gap-2 px-4 py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <BrandEmblem size={30} />
             <span className="font-display text-lg font-bold tracking-tight text-white truncate">
@@ -249,6 +250,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
           >
             <X className="h-5 w-5" />
           </button>
+          </div>
         </div>
 
         {/* Scrollable menu sections */}
@@ -350,7 +352,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
         </div>
 
         {/* Footer action */}
-        <div className="border-t border-white/10 p-3 space-y-1.5">
+        <div className="border-t border-white/10 p-3 pb-safe space-y-1.5">
           <PWAInstallButton variant="drawer" />
           <button
             data-drawer-item="settings"

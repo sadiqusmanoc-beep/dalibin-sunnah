@@ -37,7 +37,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
     <div
       role="status"
       aria-label="Launching Ɗalibin Sunnah"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#061126] via-[#091B3D] to-[#07132A] px-6 py-12 text-white transition-all duration-500 ease-out ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#061126] via-[#091B3D] to-[#07132A] px-6 py-12 pt-safe pb-safe text-white transition-all duration-500 ease-out ${
         exiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >

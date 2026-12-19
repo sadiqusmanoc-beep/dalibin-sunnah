@@ -6,8 +6,10 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import type {PluginListenerHandle} from '@capacitor/core';
 import {ALL_SURAHS} from '../data/quranData';
 import {getSurahAudioUrl, QURAN_RECITERS} from '../data/recitersData';
+import {isAndroidNative, QuranAudioNative} from '../native/androidPlugins';
 
 export interface ActiveAudioTrack {
   surahNumber: number;
@@ -43,6 +45,7 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const requestSeqRef = useRef(0);
+  const nativeAndroid = isAndroidNative();
 
   const [selectedReciterId, setSelectedReciterIdState] = useState<string>(() => {
     try {
@@ -62,8 +65,19 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
   const [duration, setDuration] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
 
+  const activeTrackRef = useRef(activeTrack);
+  const currentTimeRef = useRef(currentTime);
+  const durationRef = useRef(duration);
+  const isPlayingRef = useRef(isPlaying);
+  activeTrackRef.current = activeTrack;
+  currentTimeRef.current = currentTime;
+  durationRef.current = duration;
+  isPlayingRef.current = isPlaying;
+
   const activeReciter =
     QURAN_RECITERS.find((r) => r.id === selectedReciterId) ?? QURAN_RECITERS[0];
+  const activeReciterRef = useRef(activeReciter);
+  activeReciterRef.current = activeReciter;
 
   useEffect(() => {
     try {
@@ -73,29 +87,57 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
     }
   }, [selectedReciterId]);
 
-  const skipBy = useCallback((deltaSeconds: number) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const maxTime = Number.isFinite(audio.duration) ? audio.duration : Infinity;
-    const target = Math.max(0, Math.min(maxTime, audio.currentTime + deltaSeconds));
-    audio.currentTime = target;
-    setCurrentTime(target);
-  }, []);
+  const skipBy = useCallback(
+    (deltaSeconds: number) => {
+      if (nativeAndroid) {
+        const maxTime =
+          durationRef.current > 0 ? durationRef.current : Infinity;
+        const target = Math.max(
+          0,
+          Math.min(maxTime, currentTimeRef.current + deltaSeconds),
+        );
+        setCurrentTime(target);
+        void QuranAudioNative.seekTo({seconds: target});
+        return;
+      }
 
-  const seekTo = useCallback((seconds: number) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const maxTime = Number.isFinite(audio.duration) ? audio.duration : Infinity;
-    const target = Math.max(0, Math.min(maxTime, seconds));
-    audio.currentTime = target;
-    setCurrentTime(target);
-  }, []);
-
-  const startPlaybackForTrack = useCallback(
-    async (track: ActiveAudioTrack, reciterServer: string) => {
       const audio = audioRef.current;
       if (!audio) return;
+      const maxTime = Number.isFinite(audio.duration) ? audio.duration : Infinity;
+      const target = Math.max(0, Math.min(maxTime, audio.currentTime + deltaSeconds));
+      audio.currentTime = target;
+      setCurrentTime(target);
+    },
+    [nativeAndroid],
+  );
 
+  const seekTo = useCallback(
+    (seconds: number) => {
+      if (nativeAndroid) {
+        const maxTime =
+          durationRef.current > 0 ? durationRef.current : Infinity;
+        const target = Math.max(0, Math.min(maxTime, seconds));
+        setCurrentTime(target);
+        void QuranAudioNative.seekTo({seconds: target});
+        return;
+      }
+
+      const audio = audioRef.current;
+      if (!audio) return;
+      const maxTime = Number.isFinite(audio.duration) ? audio.duration : Infinity;
+      const target = Math.max(0, Math.min(maxTime, seconds));
+      audio.currentTime = target;
+      setCurrentTime(target);
+    },
+    [nativeAndroid],
+  );
+
+  const startPlaybackForTrack = useCallback(
+    async (
+      track: ActiveAudioTrack,
+      reciterServer: string,
+      reciterName?: string,
+    ) => {
       const reqId = ++requestSeqRef.current;
       const nextUrl = getSurahAudioUrl(reciterServer, track.surahNumber);
 
@@ -104,6 +146,30 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
       setDuration(0);
       setIsBuffering(true);
       setActiveTrack(track);
+
+      if (nativeAndroid) {
+        try {
+          await QuranAudioNative.play({
+            url: nextUrl,
+            title: `Surah ${track.surahName}`,
+            artist: reciterName ?? activeReciterRef.current.name,
+            album: 'Ɗalibin Sunnah · Noble Qur’an',
+          });
+        } catch {
+          if (requestSeqRef.current !== reqId) return;
+          setIsPlaying(false);
+          setIsBuffering(false);
+          setAudioError(
+            navigator.onLine === false
+              ? 'Internet connection required to stream recitation.'
+              : 'Unable to start recitation stream. Please tap Play again.',
+          );
+        }
+        return;
+      }
+
+      const audio = audioRef.current;
+      if (!audio) return;
 
       // Manage audio.src exclusively imperatively so React re-renders never
       // re-apply the src attribute and abort an in-flight play() request.
@@ -131,12 +197,29 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
         );
       }
     },
-    [],
+    [nativeAndroid],
   );
 
   const togglePlayPause = useCallback(async () => {
+    const track = activeTrackRef.current;
+    if (!track) return;
+
+    if (nativeAndroid) {
+      setAudioError(null);
+      try {
+        await QuranAudioNative.togglePlayPause();
+      } catch {
+        setAudioError(
+          navigator.onLine === false
+            ? 'Internet connection required to stream recitation.'
+            : 'Unable to start recitation stream. Please tap Play again.',
+        );
+      }
+      return;
+    }
+
     const audio = audioRef.current;
-    if (!audio || !activeTrack) return;
+    if (!audio) return;
 
     if (!audio.paused) {
       audio.pause();
@@ -145,7 +228,10 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
     }
 
     const reqId = ++requestSeqRef.current;
-    const targetUrl = getSurahAudioUrl(activeReciter.server, activeTrack.surahNumber);
+    const targetUrl = getSurahAudioUrl(
+      activeReciterRef.current.server,
+      track.surahNumber,
+    );
     if (!audio.getAttribute('src') || audio.src !== targetUrl) {
       audio.src = targetUrl;
     }
@@ -171,17 +257,24 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
           : 'Unable to start recitation stream. Please tap Play again.',
       );
     }
-  }, [activeReciter.server, activeTrack]);
+  }, [nativeAndroid]);
 
   const playOrToggleSurah = useCallback(
     async (track: ActiveAudioTrack) => {
-      if (activeTrack && activeTrack.surahNumber === track.surahNumber) {
+      if (
+        activeTrackRef.current &&
+        activeTrackRef.current.surahNumber === track.surahNumber
+      ) {
         await togglePlayPause();
         return;
       }
-      await startPlaybackForTrack(track, activeReciter.server);
+      await startPlaybackForTrack(
+        track,
+        activeReciterRef.current.server,
+        activeReciterRef.current.name,
+      );
     },
-    [activeReciter.server, activeTrack, startPlaybackForTrack, togglePlayPause],
+    [startPlaybackForTrack, togglePlayPause],
   );
 
   const playSurahByNumber = useCallback(
@@ -194,34 +287,59 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
           surahName: meta.englishName,
           arabicName: meta.arabicName,
         },
-        activeReciter.server,
+        activeReciterRef.current.server,
+        activeReciterRef.current.name,
       );
     },
-    [activeReciter.server, startPlaybackForTrack],
+    [startPlaybackForTrack],
   );
 
   const playNextSurah = useCallback(async () => {
-    if (!activeTrack) return;
-    const nextNumber = activeTrack.surahNumber + 1;
+    const track = activeTrackRef.current;
+    if (!track) return;
+    const nextNumber = track.surahNumber + 1;
     if (nextNumber > ALL_SURAHS.length) return;
     await playSurahByNumber(nextNumber);
-  }, [activeTrack, playSurahByNumber]);
+  }, [playSurahByNumber]);
 
   const playPrevSurah = useCallback(async () => {
-    if (!activeTrack) return;
-    const prevNumber = activeTrack.surahNumber - 1;
+    const track = activeTrackRef.current;
+    if (!track) return;
+    const prevNumber = track.surahNumber - 1;
     if (prevNumber < 1) return;
     await playSurahByNumber(prevNumber);
-  }, [activeTrack, playSurahByNumber]);
+  }, [playSurahByNumber]);
 
   const setSelectedReciterId = useCallback(
     (reciterId: string) => {
       setSelectedReciterIdState(reciterId);
-      const audio = audioRef.current;
-      if (!audio || !activeTrack) return;
+      const track = activeTrackRef.current;
+      if (!track) return;
 
       const nextReciter =
         QURAN_RECITERS.find((r) => r.id === reciterId) ?? QURAN_RECITERS[0];
+
+      if (nativeAndroid) {
+        const wasPlaying = isPlayingRef.current;
+        setCurrentTime(0);
+        setDuration(0);
+        setAudioError(null);
+        if (wasPlaying) {
+          void startPlaybackForTrack(
+            track,
+            nextReciter.server,
+            nextReciter.name,
+          );
+        } else {
+          void QuranAudioNative.stop();
+          setIsPlaying(false);
+        }
+        return;
+      }
+
+      const audio = audioRef.current;
+      if (!audio) return;
+
       const wasPlaying = !audio.paused;
 
       audio.pause();
@@ -229,7 +347,7 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
       setDuration(0);
       setAudioError(null);
 
-      const nextUrl = getSurahAudioUrl(nextReciter.server, activeTrack.surahNumber);
+      const nextUrl = getSurahAudioUrl(nextReciter.server, track.surahNumber);
       audio.src = nextUrl;
 
       if (wasPlaying) {
@@ -254,16 +372,20 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
         setIsPlaying(false);
       }
     },
-    [activeTrack],
+    [nativeAndroid, startPlaybackForTrack],
   );
 
   const stopAudio = useCallback(() => {
     requestSeqRef.current++;
-    const audio = audioRef.current;
-    if (audio) {
-      audio.pause();
-      audio.removeAttribute('src');
-      audio.load();
+    if (nativeAndroid) {
+      void QuranAudioNative.stop();
+    } else {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+      }
     }
     setActiveTrack(null);
     setIsPlaying(false);
@@ -271,11 +393,85 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
     setCurrentTime(0);
     setDuration(0);
     setAudioError(null);
-  }, []);
+  }, [nativeAndroid]);
 
-  // Configure OS / Lock-Screen / Background MediaSession controls
+  // Listen to native Android foreground media service events
   useEffect(() => {
-    if (!('mediaSession' in navigator)) return;
+    if (!nativeAndroid) return;
+
+    const handles: PluginListenerHandle[] = [];
+    let cancelled = false;
+
+    const attach = async () => {
+      const h1 = await QuranAudioNative.addListener('stateChange', (ev) => {
+        setIsPlaying(ev.isPlaying);
+        setIsBuffering(ev.isBuffering);
+        if (Number.isFinite(ev.currentTime)) setCurrentTime(ev.currentTime);
+        if (Number.isFinite(ev.duration)) setDuration(ev.duration);
+        if (ev.isPlaying) setAudioError(null);
+      });
+      const h2 = await QuranAudioNative.addListener('ended', () => {
+        const current = activeTrackRef.current;
+        if (current && current.surahNumber < ALL_SURAHS.length) {
+          void playNextSurah();
+        } else {
+          setIsPlaying(false);
+          setIsBuffering(false);
+          setCurrentTime(0);
+        }
+      });
+      const h3 = await QuranAudioNative.addListener('nextTrack', () => {
+        void playNextSurah();
+      });
+      const h4 = await QuranAudioNative.addListener('prevTrack', () => {
+        void playPrevSurah();
+      });
+      const h5 = await QuranAudioNative.addListener('stopped', () => {
+        setActiveTrack(null);
+        setIsPlaying(false);
+        setIsBuffering(false);
+        setCurrentTime(0);
+        setDuration(0);
+        setAudioError(null);
+      });
+      const h6 = await QuranAudioNative.addListener('error', (ev) => {
+        setIsPlaying(false);
+        setIsBuffering(false);
+        setAudioError(
+          navigator.onLine === false
+            ? 'Internet connection required to stream recitation.'
+            : ev.message ||
+                'Unable to stream audio right now. Please tap Play again.',
+        );
+      });
+
+      if (cancelled) {
+        await Promise.all([
+          h1.remove(),
+          h2.remove(),
+          h3.remove(),
+          h4.remove(),
+          h5.remove(),
+          h6.remove(),
+        ]);
+      } else {
+        handles.push(h1, h2, h3, h4, h5, h6);
+      }
+    };
+
+    void attach();
+
+    return () => {
+      cancelled = true;
+      for (const h of handles) {
+        void h.remove();
+      }
+    };
+  }, [nativeAndroid, playNextSurah, playPrevSurah]);
+
+  // Configure OS / Lock-Screen / Background MediaSession controls (Web / PWA)
+  useEffect(() => {
+    if (nativeAndroid || !('mediaSession' in navigator)) return;
 
     if (!activeTrack) {
       navigator.mediaSession.metadata = null;
@@ -328,6 +524,7 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
     activeReciter.name,
     activeTrack,
     isPlaying,
+    nativeAndroid,
     playNextSurah,
     playPrevSurah,
     seekTo,
@@ -337,7 +534,9 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
   ]);
 
   useEffect(() => {
-    if (!('mediaSession' in navigator) || !activeTrack || !duration) return;
+    if (nativeAndroid || !('mediaSession' in navigator) || !activeTrack || !duration) {
+      return;
+    }
     if (typeof navigator.mediaSession.setPositionState === 'function') {
       try {
         navigator.mediaSession.setPositionState({
@@ -349,7 +548,7 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
         // Ignore invalid position state errors
       }
     }
-  }, [activeTrack, currentTime, duration]);
+  }, [activeTrack, currentTime, duration, nativeAndroid]);
 
   return (
     <AudioContext.Provider
@@ -372,42 +571,44 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
         stopAudio,
       }}
     >
-      <audio
-        ref={audioRef}
-        preload="none"
-        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-        onWaiting={() => setIsBuffering(true)}
-        onCanPlay={() => {
-          setIsBuffering(false);
-          setAudioError(null);
-        }}
-        onPlaying={() => {
-          setIsPlaying(true);
-          setIsBuffering(false);
-          setAudioError(null);
-        }}
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-        onEnded={() => {
-          if (activeTrack && activeTrack.surahNumber < ALL_SURAHS.length) {
-            void playNextSurah();
-          } else {
+      {!nativeAndroid && (
+        <audio
+          ref={audioRef}
+          preload="none"
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+          onWaiting={() => setIsBuffering(true)}
+          onCanPlay={() => {
+            setIsBuffering(false);
+            setAudioError(null);
+          }}
+          onPlaying={() => {
+            setIsPlaying(true);
+            setIsBuffering(false);
+            setAudioError(null);
+          }}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onEnded={() => {
+            if (activeTrack && activeTrack.surahNumber < ALL_SURAHS.length) {
+              void playNextSurah();
+            } else {
+              setIsPlaying(false);
+              setCurrentTime(0);
+            }
+          }}
+          onError={(e) => {
+            if (!e.currentTarget.getAttribute('src') || !activeTrack) return;
             setIsPlaying(false);
-            setCurrentTime(0);
-          }
-        }}
-        onError={(e) => {
-          if (!e.currentTarget.getAttribute('src') || !activeTrack) return;
-          setIsPlaying(false);
-          setIsBuffering(false);
-          setAudioError(
-            navigator.onLine === false
-              ? 'Internet connection required to stream recitation.'
-              : 'Unable to stream audio right now. Please tap Play again.',
-          );
-        }}
-      />
+            setIsBuffering(false);
+            setAudioError(
+              navigator.onLine === false
+                ? 'Internet connection required to stream recitation.'
+                : 'Unable to stream audio right now. Please tap Play again.',
+            );
+          }}
+        />
+      )}
       {children}
     </AudioContext.Provider>
   );
