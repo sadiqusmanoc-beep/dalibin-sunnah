@@ -79,10 +79,12 @@ if (fs.existsSync(appBuildGradlePath)) {
     gradle = gradle.replace(
       "implementation project(':capacitor-android')",
       `implementation project(':capacitor-android')
-    implementation "androidx.core:core:$rootProject.ext.androidxCoreVersion"
-    implementation "androidx.credentials:credentials:1.3.0"
-    implementation "androidx.credentials:credentials-play-services-auth:1.3.0"
-    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"`,
+    implementation "androidx.core:core:\${rootProject.ext.androidxCoreVersion}"
+    implementation "androidx.activity:activity:\${rootProject.ext.androidxActivityVersion}"
+    implementation "androidx.annotation:annotation:1.9.1"
+    implementation "androidx.credentials:credentials:1.6.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.2.1"`,
     );
     fs.writeFileSync(appBuildGradlePath, gradle, 'utf8');
     console.log('Configured Android app/build.gradle dependencies.');

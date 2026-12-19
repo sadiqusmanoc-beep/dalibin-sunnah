@@ -67,12 +67,11 @@ public class GoogleAuthPlugin extends Plugin {
                                 ret.put("idToken", googleCred.getIdToken());
                                 ret.put("email", googleCred.getId());
                                 ret.put("displayName", googleCred.getDisplayName());
-                                ret.put(
-                                    "photoUrl",
-                                    googleCred.getProfilePictureUri() != null
-                                        ? googleCred.getProfilePictureUri().toString()
-                                        : null
-                                );
+                                if (googleCred.getProfilePictureUri() != null) {
+                                    ret.put("photoUrl", googleCred.getProfilePictureUri().toString());
+                                } else {
+                                    ret.put("photoUrl", (String) null);
+                                }
                                 call.resolve(ret);
                             } catch (GoogleIdTokenParsingException e) {
                                 call.reject("Invalid Google ID token", e);
