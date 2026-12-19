@@ -17,7 +17,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -29,7 +28,9 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Build web assets
-        run: npm run build
+        run: |
+          npm run build
+          rm -rf dist/assets/aistudio
 
       - name: Add Android platform
         run: |
