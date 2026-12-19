@@ -3,20 +3,19 @@ import path from 'path';
 
 const root = process.cwd();
 
-// 1. Prepare assets/ folder for @capacitor/assets from our existing PWA icons
+// 1. Prepare clean assets/ folder with logo.png so @capacitor/assets generateFromLogo
+// creates both adaptive foreground+background mipmaps, legacy icons, and splash screens consistently.
 const assetsDir = path.join(root, 'assets');
+fs.rmSync(assetsDir, {recursive: true, force: true});
 fs.mkdirSync(assetsDir, {recursive: true});
 
-const iconSrc = path.join(root, 'public', 'pwa-512x512.png');
 const maskableSrc = path.join(root, 'public', 'pwa-maskable-512x512.png');
+const iconSrc = path.join(root, 'public', 'pwa-512x512.png');
+const logoSrc = fs.existsSync(maskableSrc) ? maskableSrc : iconSrc;
 
-if (fs.existsSync(iconSrc)) {
-  fs.copyFileSync(iconSrc, path.join(assetsDir, 'icon-only.png'));
-  fs.copyFileSync(iconSrc, path.join(assetsDir, 'splash.png'));
-  fs.copyFileSync(iconSrc, path.join(assetsDir, 'splash-dark.png'));
-}
-if (fs.existsSync(maskableSrc)) {
-  fs.copyFileSync(maskableSrc, path.join(assetsDir, 'icon-foreground.png'));
+if (fs.existsSync(logoSrc)) {
+  fs.copyFileSync(logoSrc, path.join(assetsDir, 'logo.png'));
+  console.log(`Prepared assets/logo.png from ${path.basename(logoSrc)}.`);
 }
 
 // 2. Patch AndroidManifest.xml with location permissions (for Prayer Times & Qibla)
@@ -39,8 +38,8 @@ if (fs.existsSync(manifestPath)) {
   for (const perm of neededPermissions) {
     if (!manifest.includes(perm)) {
       manifest = manifest.replace(
-        '<application',
-        `    ${perm}\n\n    <application`,
+        '</manifest>',
+        `    ${perm}\n</manifest>`,
       );
     }
   }

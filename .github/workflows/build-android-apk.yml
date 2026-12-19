@@ -46,7 +46,8 @@ jobs:
           --iconBackgroundColor '#081732'
           --iconBackgroundColorDark '#081732'
           --splashBackgroundColor '#081732'
-          --splashBackgroundColorDark '#061126'
+          --splashBackgroundColorDark '#081732'
+          --logoSplashScale 0.35
 
       - name: Sync Capacitor assets
         run: npx cap sync android
@@ -59,13 +60,16 @@ jobs:
             if [ -n "$SDKMANAGER" ]; then
               yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
             fi
+            if [ -d "$SDK_DIR/platforms/android-37.0" ] && [ ! -d "$SDK_DIR/platforms/android-37" ]; then
+              ln -s "$SDK_DIR/platforms/android-37.0" "$SDK_DIR/platforms/android-37"
+            fi
           fi
 
       - name: Build standalone Android APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Prepare APK artifact
         run: |
