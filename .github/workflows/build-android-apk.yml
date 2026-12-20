@@ -3,6 +3,9 @@ name: Build Android APK
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - 'website/**'
+      - '.github/workflows/deploy-website.yml'
   workflow_dispatch:
 
 jobs:
@@ -126,8 +129,9 @@ jobs:
           TAG="v1.0.0"
           APK="release-output/Dalibin-Sunnah-v1.0.0.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
-            gh release edit "$TAG" --latest
+            echo "Release $TAG already exists — skipping overwrite to preserve download counter."
+            echo "### Public Release Preserved" >> "$GITHUB_STEP_SUMMARY"
+            echo "Kept existing \`$TAG\` APK so the download counter is never reset." >> "$GITHUB_STEP_SUMMARY"
           else
             gh release create "$TAG" "$APK" \
               --title "Ɗalibin Sunnah $TAG" \
