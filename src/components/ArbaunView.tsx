@@ -4,7 +4,8 @@ import {ARBAUN_HADITHS} from '../data/arbaunData';
 import {BookmarkButton} from './BookmarkButton';
 import {ShareButton} from './ShareButton';
 import {recordLastRead} from '../utils/bookmarks';
-import {restoreScroll, saveScroll, scrollToTopInstant} from '../utils/scrollMemory';
+import {restoreScroll, saveScroll} from '../utils/scrollMemory';
+import {useReadingPositionMemory} from '../hooks/useReadingPositionMemory';
 
 interface ArbaunViewProps {
   largeText: boolean;
@@ -70,6 +71,12 @@ export const ArbaunView: React.FC<ArbaunViewProps> = ({
     [selectedHadithNumber],
   );
 
+  useReadingPositionMemory({
+    key: selectedHadith ? `hadith:${selectedHadith.number}` : null,
+    isReady: Boolean(selectedHadith),
+    headerOffset: 76,
+  });
+
   useEffect(() => {
     const prev = prevHadithRef.current;
     if (selectedHadith) {
@@ -79,7 +86,6 @@ export const ArbaunView: React.FC<ArbaunViewProps> = ({
         title: `Hadisi na ${selectedHadith.number} · ${selectedHadith.hausaTitle}`,
         subtitle: `${formatHausaNarrator(selectedHadith.narrator)} · ${formatHausaSource(selectedHadith.source)}`,
       });
-      scrollToTopInstant();
     } else if (prev !== null && selectedHadithNumber === null) {
       restoreScroll('hadith:list');
     }

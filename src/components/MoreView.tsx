@@ -33,6 +33,7 @@ import {TAUHIDI_LESSONS, type TauhidiLesson} from '../data/tauhidiData';
 import {type UserLocation} from '../utils/prayerService';
 import {recordLastRead, type BookmarkEntry} from '../utils/bookmarks';
 import {restoreScroll, saveScroll, scrollToTopInstant} from '../utils/scrollMemory';
+import {useReadingPositionMemory} from '../hooks/useReadingPositionMemory';
 import {BookmarkButton} from './BookmarkButton';
 import {ShareButton} from './ShareButton';
 import {BookmarksTool} from './tools/BookmarksTool';
@@ -238,6 +239,19 @@ export const MoreView: React.FC<MoreViewProps> = ({
     );
   }
 
+  const readerMemoryKey =
+    isQaOpen && selectedQaItem
+      ? `qa:${selectedQaItem.id}`
+      : deepCurriculum && selectedDeepLesson
+        ? `lesson:${selectedDeepLesson.id}`
+        : null;
+
+  useReadingPositionMemory({
+    key: readerMemoryKey,
+    isReady: Boolean(readerMemoryKey),
+    headerOffset: 76,
+  });
+
   useEffect(() => {
     const prev = prevViewKeyRef.current;
     if (prev !== currentViewKey) {
@@ -246,10 +260,12 @@ export const MoreView: React.FC<MoreViewProps> = ({
         currentViewKey === 'more:qa' && prev === 'qa:detail';
       const returningToModuleList =
         currentViewKey.startsWith('more:module:') && prev === 'lesson:detail';
+      const enteringReader =
+        currentViewKey === 'qa:detail' || currentViewKey === 'lesson:detail';
 
       if (returningToHome || returningToQaList || returningToModuleList) {
         restoreScroll(currentViewKey);
-      } else {
+      } else if (!enteringReader) {
         scrollToTopInstant();
       }
       prevViewKeyRef.current = currentViewKey;

@@ -39,6 +39,7 @@ import {MobileMenuDrawer, type DrawerDestination} from './components/MobileMenuD
 import {MoreView, type MoreToolId} from './components/MoreView';
 import {OfflineIndicator} from './components/OfflineIndicator';
 import {PWAInstallButton} from './components/PWAInstallButton';
+import {ShareButton} from './components/ShareButton';
 import {
   SettingsDocView,
   SettingsLegalAndDataSection,
@@ -125,6 +126,7 @@ function AppShell() {
   const [selectedSurahNumber, setSelectedSurahNumber] = useState<number | null>(
     null,
   );
+  const [isSurahAudioBarVisible, setIsSurahAudioBarVisible] = useState(false);
   const [selectedHadithNumber, setSelectedHadithNumber] = useState<
     number | null
   >(null);
@@ -245,6 +247,7 @@ function AppShell() {
         const parsed = JSON.parse(saved) as AppPrefs;
         return {
           ...parsed,
+          themeMode: parsed.themeMode ?? 'system',
           splashDurationMs: Math.max(4500, parsed.splashDurationMs ?? 4500),
         };
       }
@@ -274,21 +277,49 @@ function AppShell() {
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
 
-    const applyTheme = () => {
+    const getSystemDark = (overrideDark?: boolean): boolean => {
+      if (typeof overrideDark === 'boolean') return overrideDark;
+      const nativeBridge = (
+        window as unknown as {DalibinDevice?: {isDarkMode?: () => boolean}}
+      ).DalibinDevice;
+      if (nativeBridge && typeof nativeBridge.isDarkMode === 'function') {
+        try {
+          return Boolean(nativeBridge.isDarkMode());
+        } catch {
+          // Fall back to media query
+        }
+      }
+      return media.matches;
+    };
+
+    const applyTheme = (overrideSystemDark?: boolean) => {
       const useDark =
         prefs.themeMode === 'dark' ||
-        (prefs.themeMode === 'system' && media.matches);
+        (prefs.themeMode === 'system' && getSystemDark(overrideSystemDark));
       document.documentElement.classList.toggle('dark', useDark);
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (themeMeta) {
         themeMeta.setAttribute('content', useDark ? '#050D1E' : '#081732');
       }
+      const surfaceBg = showSplash ? '#081732' : useDark ? '#050D1E' : '#F6F8FC';
+      document.documentElement.style.backgroundColor = surfaceBg;
+      document.body.style.backgroundColor = surfaceBg;
+    };
+
+    const onMediaChange = () => applyTheme();
+    const onNativeThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent<{isDark?: boolean}>).detail;
+      applyTheme(detail?.isDark);
     };
 
     applyTheme();
-    media.addEventListener('change', applyTheme);
-    return () => media.removeEventListener('change', applyTheme);
-  }, [prefs.themeMode]);
+    media.addEventListener('change', onMediaChange);
+    window.addEventListener('dalibin-system-theme', onNativeThemeChange);
+    return () => {
+      media.removeEventListener('change', onMediaChange);
+      window.removeEventListener('dalibin-system-theme', onNativeThemeChange);
+    };
+  }, [prefs.themeMode, showSplash]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -1042,9 +1073,12 @@ function AppShell() {
     settingsSubView,
   ]);
 
-  const showMiniPlayer =
+  const isViewingActiveSurah =
+    activeTab === 'quran' &&
     activeTrack !== null &&
-    !(activeTab === 'quran' && selectedSurahNumber === activeTrack.surahNumber);
+    selectedSurahNumber === activeTrack.surahNumber;
+  const showMiniPlayer =
+    activeTrack !== null && (!isViewingActiveSurah || !isSurahAudioBarVisible);
 
   const desktopNavItems: {id: AppTab; label: string; icon: React.ReactNode}[] = [
     {id: 'dashboard', label: 'Home', icon: <Home className="h-5 w-5" />},
@@ -1439,6 +1473,47 @@ function AppShell() {
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </button>
+
+                {/* 5. Featured Hadith Card — fills lower dashboard with Prophetic guidance */}
+                <section
+                  aria-label="Hadisi na Ranar"
+                  style={{animationDelay: '280ms'}}
+                  className="animate-card-enter relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#081732] via-[#0B1F42] to-[#0E244D] p-4 sm:p-5 text-white border border-[#C9A227]/35 shadow-sm"
+                >
+                  <div
+                    className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-[#C9A227]/12 blur-2xl"
+                    aria-hidden="true"
+                  />
+                  <div className="relative z-10 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[11px] font-semibold tracking-wide text-[#E2C15A]">
+                        Hadisi mai Girma
+                      </span>
+                      <ShareButton
+                        variant="dark"
+                        title="Hadisi · Sahihul Bukhari (5027)"
+                        text={`خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ\n\n«Mafifici a cikin ku shi ne wanda ya koyi Alƙur’ani kuma ya koyar da shi.»\n\n— Manzon Allah (ﷺ), Sahihul Bukhari (5027)`}
+                      />
+                    </div>
+
+                    <p
+                      dir="rtl"
+                      className="text-center text-xl sm:text-2xl font-normal leading-[1.95] text-[#F3DC94]"
+                    >
+                      خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ
+                    </p>
+
+                    <div className="mx-auto h-[1px] w-16 bg-gradient-to-r from-transparent via-[#C9A227]/60 to-transparent" />
+
+                    <p className="font-reading text-center text-xs sm:text-sm text-slate-100 leading-relaxed">
+                      «Mafifici a cikin ku shi ne wanda ya koyi Alƙur’ani kuma ya koyar da shi.»
+                    </p>
+
+                    <p className="text-center text-[11px] font-medium text-[#E2C15A]/90">
+                      Manzon Allah (ﷺ) · Sahihul Bukhari (5027)
+                    </p>
+                  </div>
+                </section>
               </div>
             )}
 
@@ -1457,6 +1532,7 @@ function AppShell() {
                 largeText={prefs.largeText}
                 selectedSurahNumber={selectedSurahNumber}
                 onSelectSurahNumber={setSelectedSurahNumber}
+                onAudioBarVisibilityChange={setIsSurahAudioBarVisible}
               />
             )}
 
@@ -1885,11 +1961,15 @@ function AppShell() {
         </div>
       </div>
 
-      {/* Persistent Background Mini Player when away from active Surah */}
+      {/* Persistent Background Mini Player (always available while away OR scrolling inside active Surah) */}
       {showMiniPlayer && (
         <MiniAudioPlayer
           hasBottomNav={activeTab === 'dashboard'}
           onOpenSurah={(surahNum) => {
+            if (activeTab === 'quran' && selectedSurahNumber === surahNum) {
+              window.scrollTo({top: 0, behavior: 'smooth'});
+              return;
+            }
             setActiveTab('quran');
             setSelectedSurahNumber(surahNum);
           }}

@@ -17,7 +17,8 @@ import {SurahAudioBar} from './SurahAudioBar';
 import {BookmarkButton} from './BookmarkButton';
 import {ShareButton} from './ShareButton';
 import {recordLastRead} from '../utils/bookmarks';
-import {restoreScroll, saveScroll, scrollToTopInstant} from '../utils/scrollMemory';
+import {restoreScroll, saveScroll} from '../utils/scrollMemory';
+import {useReadingPositionMemory} from '../hooks/useReadingPositionMemory';
 
 type RevelationFilter = 'All' | 'Meccan' | 'Medinan';
 
@@ -32,12 +33,14 @@ interface QuranViewProps {
   largeText: boolean;
   selectedSurahNumber: number | null;
   onSelectSurahNumber: (surahNumber: number | null) => void;
+  onAudioBarVisibilityChange?: (visible: boolean) => void;
 }
 
 export const QuranView: React.FC<QuranViewProps> = ({
   largeText,
   selectedSurahNumber,
   onSelectSurahNumber,
+  onAudioBarVisibilityChange,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [revelationFilter, setRevelationFilter] =
@@ -48,6 +51,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
   const fullQuranCacheRef = useRef<Record<number, AyahItem[]> | null>(null);
   const prevSurahRef = useRef<number | null>(selectedSurahNumber);
+  const surahHeaderCardRef = useRef<HTMLDivElement | null>(null);
   const [prevSurahForAnim, setPrevSurahForAnim] = useState<number | null>(
     selectedSurahNumber,
   );
@@ -168,6 +172,40 @@ export const QuranView: React.FC<QuranViewProps> = ({
     }
   };
 
+  useReadingPositionMemory({
+    key: selectedSurah ? `surah:${selectedSurah.number}` : null,
+    isReady: Boolean(selectedSurah) && !loadingSurah && !fetchError && ayahs.length > 0,
+    anchorSelector: '[data-reading-anchor]',
+    headerOffset: 76,
+  });
+
+  useEffect(() => {
+    if (!selectedSurah) {
+      onAudioBarVisibilityChange?.(false);
+      return;
+    }
+    const el = surahHeaderCardRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      onAudioBarVisibilityChange?.(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        onAudioBarVisibilityChange?.(entry ? entry.isIntersecting : true);
+      },
+      {
+        rootMargin: '-60px 0px 0px 0px',
+        threshold: 0.05,
+      },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      onAudioBarVisibilityChange?.(false);
+    };
+  }, [selectedSurah, onAudioBarVisibilityChange]);
+
   useEffect(() => {
     const prev = prevSurahRef.current;
     if (selectedSurah) {
@@ -178,7 +216,6 @@ export const QuranView: React.FC<QuranViewProps> = ({
         subtitle: `${selectedSurah.meaning} · ${selectedSurah.versesCount} Verses`,
       });
       void loadSurahVerses(selectedSurah);
-      scrollToTopInstant();
     } else if (prev !== null && selectedSurahNumber === null) {
       restoreScroll('quran:list');
     }
@@ -200,7 +237,10 @@ export const QuranView: React.FC<QuranViewProps> = ({
         key={`surah-${selectedSurah.number}`}
         className={`${detailAnim} space-y-4`}
       >
-        <div className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white shadow-sm border border-transparent dark:border-[#1B3566]">
+        <div
+          ref={surahHeaderCardRef}
+          className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white shadow-sm border border-transparent dark:border-[#1B3566]"
+        >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <p className="text-xs font-medium text-[#E2C15A] tabular-nums">
@@ -301,7 +341,9 @@ export const QuranView: React.FC<QuranViewProps> = ({
               {ayahs.map((ayah) => (
                 <article
                   key={ayah.numberInSurah}
-                  className="p-5 sm:p-6 space-y-3.5 transition-colors duration-200 hover:bg-[#F8FAFD]/70 dark:hover:bg-[#0D2146]/45"
+                  id={`ayah-${selectedSurah.number}-${ayah.numberInSurah}`}
+                  data-reading-anchor={`ayah-${selectedSurah.number}-${ayah.numberInSurah}`}
+                  className="scroll-mt-20 p-5 sm:p-6 space-y-3.5 transition-colors duration-200 hover:bg-[#F8FAFD]/70 dark:hover:bg-[#0D2146]/45"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex flex-col items-center gap-1.5 shrink-0">

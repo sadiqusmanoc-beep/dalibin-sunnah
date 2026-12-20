@@ -2,7 +2,8 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ChevronLeft, ChevronRight, Feather} from 'lucide-react';
 import {HAYATUKA_SECTIONS, type HayatukaSection} from '../data/hayatukaData';
 import {recordLastRead} from '../utils/bookmarks';
-import {restoreScroll, saveScroll, scrollToTopInstant} from '../utils/scrollMemory';
+import {restoreScroll, saveScroll} from '../utils/scrollMemory';
+import {useReadingPositionMemory} from '../hooks/useReadingPositionMemory';
 import {BookmarkButton} from './BookmarkButton';
 import {ShareButton} from './ShareButton';
 
@@ -100,15 +101,19 @@ export const HayatukaView: React.FC<HayatukaViewProps> = ({
     return HAYATUKA_SECTIONS.find((s) => s.id === selectedSectionId) ?? null;
   }, [selectedSectionId]);
 
+  useReadingPositionMemory({
+    key: selectedSection ? `hayatuka:${selectedSection.id}` : null,
+    isReady: Boolean(selectedSection),
+    headerOffset: 76,
+  });
+
   useEffect(() => {
     const prev = prevSectionRef.current;
-    if (selectedSection) {
-      scrollToTopInstant();
-    } else if (prev !== null && selectedSectionId === null) {
+    if (prev !== null && selectedSectionId === null) {
       restoreScroll('hayatuka:list');
     }
     prevSectionRef.current = selectedSectionId;
-  }, [selectedSection, selectedSectionId]);
+  }, [selectedSectionId]);
 
   useEffect(() => {
     if (selectedSection) {

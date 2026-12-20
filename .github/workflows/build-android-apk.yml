@@ -49,6 +49,9 @@ jobs:
           --splashBackgroundColorDark '#081732'
           --logoSplashScale 0.35
 
+      - name: Apply flash-free navy launch theme and notification icon
+        run: node scripts/configure-android.mjs --post-assets
+
       - name: Sync Capacitor assets
         run: npx cap sync android
 

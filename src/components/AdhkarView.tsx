@@ -19,7 +19,8 @@ import {getShortAdhkarTitle} from '../data/hisnShortTitles';
 import {BookmarkButton} from './BookmarkButton';
 import {ShareButton} from './ShareButton';
 import {recordLastRead} from '../utils/bookmarks';
-import {restoreScroll, saveScroll, scrollToTopInstant} from '../utils/scrollMemory';
+import {restoreScroll, saveScroll} from '../utils/scrollMemory';
+import {useReadingPositionMemory} from '../hooks/useReadingPositionMemory';
 
 type SectionFilter = 'All' | HisnSection;
 
@@ -113,7 +114,6 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
   useEffect(() => {
     const prev = prevChapterRef.current;
     if (selectedChapterId !== null) {
-      scrollToTopInstant();
       if (!archiveLoadedRef.current) {
         void loadFullHisnArchive();
       }
@@ -146,6 +146,13 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
   const selectedChapter = selectedChapterId
     ? archiveMap[selectedChapterId] ?? null
     : null;
+
+  useReadingPositionMemory({
+    key: selectedMeta ? `adhkar:${selectedMeta.id}` : null,
+    isReady: Boolean(selectedMeta && selectedChapter),
+    anchorSelector: '[data-reading-anchor]',
+    headerOffset: 76,
+  });
 
   const filteredChapters = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -277,7 +284,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
               return (
                 <article
                   key={item.id}
-                  className="rounded-2xl bg-white dark:bg-[#0A1935] p-5 sm:p-6 border border-slate-200/85 dark:border-[#1A3361] space-y-5 shadow-xs transition-colors duration-200"
+                  id={`adhkar-${selectedMeta.id}-${item.id}`}
+                  data-reading-anchor={`adhkar-${selectedMeta.id}-${item.id}`}
+                  className="scroll-mt-20 rounded-2xl bg-white dark:bg-[#0A1935] p-5 sm:p-6 border border-slate-200/85 dark:border-[#1A3361] space-y-5 shadow-xs transition-colors duration-200"
                 >
                   {/* Item Index & Tasbih Counter */}
                   <div className="space-y-2.5">

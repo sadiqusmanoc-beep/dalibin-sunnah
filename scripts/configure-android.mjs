@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 
 const root = process.cwd();
+const isPostAssets = process.argv.includes('--post-assets');
+
 const packagePath = path.join(
   root,
   'android',
@@ -13,6 +15,117 @@ const packagePath = path.join(
   'dalibinsunnah',
   'app',
 );
+
+const resDir = path.join(root, 'android', 'app', 'src', 'main', 'res');
+
+function writeLaunchThemesAndNotificationIcon() {
+  // Branded monochrome small notification icon (open book + crescent silhouette)
+  const drawableDir = path.join(resDir, 'drawable');
+  fs.mkdirSync(drawableDir, {recursive: true});
+  const icStatXml = `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Refined crescent above open book -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M13.6,3.2c-1.1,0.3 -1.9,1.3 -1.9,2.5c0,1.4 1.1,2.6 2.6,2.6c0.5,0 1,-0.2 1.4,-0.4c-0.7,1 -1.9,1.5 -3.2,1.2c-1.6,-0.4 -2.6,-2 -2.2,-3.6c0.3,-1.3 1.5,-2.3 3.3,-2.3z" />
+    <!-- Left page of open Qur'an -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M3.5,11.2c2.8,-0.9 5.5,-0.5 7.7,0.9v7.8c-2.2,-1.3 -4.9,-1.6 -7.7,-0.8z" />
+    <!-- Right page of open Qur'an -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20.5,11.2c-2.8,-0.9 -5.5,-0.5 -7.7,0.9v7.8c2.2,-1.3 4.9,-1.6 7.7,-0.8z" />
+</vector>
+`;
+  fs.writeFileSync(path.join(drawableDir, 'ic_stat_dalibin.xml'), icStatXml, 'utf8');
+
+  // Force deep navy #081732 launch background (zero blinding white flash) + DayNight support
+  const valuesDir = path.join(resDir, 'values');
+  fs.mkdirSync(valuesDir, {recursive: true});
+
+  const colorsXml = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#081732</color>
+    <color name="colorPrimaryDark">#061126</color>
+    <color name="colorAccent">#C9A227</color>
+    <color name="dalibin_splash_bg">#081732</color>
+    <color name="ic_launcher_background">#081732</color>
+</resources>
+`;
+  fs.writeFileSync(path.join(valuesDir, 'colors.xml'), colorsXml, 'utf8');
+
+  const stylesXml = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowBackground">@color/dalibin_splash_bg</item>
+        <item name="android:statusBarColor">@color/dalibin_splash_bg</item>
+        <item name="android:navigationBarColor">@color/dalibin_splash_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/dalibin_splash_bg</item>
+        <item name="android:statusBarColor">@color/dalibin_splash_bg</item>
+        <item name="android:navigationBarColor">@color/dalibin_splash_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/dalibin_splash_bg</item>
+        <item name="android:background">@color/dalibin_splash_bg</item>
+        <item name="android:statusBarColor">@color/dalibin_splash_bg</item>
+        <item name="android:navigationBarColor">@color/dalibin_splash_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
+`;
+  fs.writeFileSync(path.join(valuesDir, 'styles.xml'), stylesXml, 'utf8');
+
+  // Ensure Android 12+ (API 31+) system splash also paints deep navy #081732 with zero white flash
+  const valuesV31Dir = path.join(resDir, 'values-v31');
+  fs.mkdirSync(valuesV31Dir, {recursive: true});
+  const stylesV31Xml = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/dalibin_splash_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/dalibin_splash_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/dalibin_splash_bg</item>
+        <item name="android:statusBarColor">@color/dalibin_splash_bg</item>
+        <item name="android:navigationBarColor">@color/dalibin_splash_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
+`;
+  fs.writeFileSync(path.join(valuesV31Dir, 'styles.xml'), stylesV31Xml, 'utf8');
+
+  // Mirror values-night styles so night mode also stays flash-free
+  const valuesNightDir = path.join(resDir, 'values-night');
+  fs.mkdirSync(valuesNightDir, {recursive: true});
+  fs.writeFileSync(path.join(valuesNightDir, 'styles.xml'), stylesXml, 'utf8');
+
+  console.log('Configured flash-free navy Android themes and ic_stat_dalibin notification icon.');
+}
+
+if (isPostAssets) {
+  writeLaunchThemesAndNotificationIcon();
+  process.exit(0);
+}
 
 // 1. Prepare clean assets/ folder with logo.png so @capacitor/assets generateFromLogo
 // creates adaptive foreground+background mipmaps, legacy icons, and splash screens consistently.
@@ -58,7 +171,7 @@ if (fs.existsSync(manifestPath)) {
   }
 
   const serviceDecl =
-    '<service\n            android:name=".QuranAudioService"\n            android:exported="false"\n            android:foregroundServiceType="mediaPlayback" />';
+    '<service\n            android:name=".QuranAudioService"\n            android:exported="false"\n            android:stopWithTask="true"\n            android:foregroundServiceType="mediaPlayback" />';
 
   if (!manifest.includes('android:name=".QuranAudioService"')) {
     manifest = manifest.replace(
@@ -108,20 +221,60 @@ if (fs.existsSync(packagePath)) {
   const mainActivityPath = path.join(packagePath, 'MainActivity.java');
   const mainActivityContent = `package com.dalibinsunnah.app;
 
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+
+    private boolean isSystemDarkMode() {
+        int nightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return nightMode == Configuration.UI_MODE_NIGHT_YES;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#081732")));
         registerPlugin(QuranAudioPlugin.class);
         registerPlugin(GoogleAuthPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            WebView webView = getBridge().getWebView();
+            webView.setBackgroundColor(Color.parseColor("#081732"));
+            webView.addJavascriptInterface(new Object() {
+                @JavascriptInterface
+                public boolean isDarkMode() {
+                    return isSystemDarkMode();
+                }
+            }, "DalibinDevice");
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        final boolean dark = (newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().post(() ->
+                getBridge().getWebView().evaluateJavascript(
+                    "window.dispatchEvent(new CustomEvent('dalibin-system-theme', { detail: { isDark: " + dark + " } }));",
+                    null
+                )
+            );
+        }
     }
 }
 `;
   fs.writeFileSync(mainActivityPath, mainActivityContent, 'utf8');
-  console.log('Configured MainActivity.java with QuranAudioPlugin & GoogleAuthPlugin.');
+  console.log('Configured MainActivity.java with plugins, navy boot background, and system theme bridge.');
 }
+
+// 5. Write notification icon and flash-free themes (also re-run after @capacitor/assets with --post-assets)
+writeLaunchThemesAndNotificationIcon();

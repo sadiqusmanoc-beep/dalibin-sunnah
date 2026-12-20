@@ -22,6 +22,34 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      html, body {
+        background-color: #081732;
+        margin: 0;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var mode = 'system';
+          var raw = localStorage.getItem('dalibin_prefs_v3');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && (parsed.themeMode === 'light' || parsed.themeMode === 'dark' || parsed.themeMode === 'system')) {
+              mode = parsed.themeMode;
+            }
+          }
+          var systemDark = false;
+          if (window.DalibinDevice && typeof window.DalibinDevice.isDarkMode === 'function') {
+            systemDark = !!window.DalibinDevice.isDarkMode();
+          } else if (window.matchMedia) {
+            systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          }
+          var useDark = mode === 'dark' || (mode === 'system' && systemDark);
+          document.documentElement.classList.toggle('dark', useDark);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -29,7 +57,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#F6F8FC] text-[#0A1931] antialiased selection:bg-[#C9A227]/25 selection:text-[#081732]">
+  <body class="bg-[#081732] text-[#0A1931] antialiased selection:bg-[#C9A227]/25 selection:text-[#081732]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
