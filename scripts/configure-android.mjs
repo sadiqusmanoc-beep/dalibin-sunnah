@@ -54,7 +54,6 @@ function writeLaunchThemesAndNotificationIcon() {
     <color name="colorPrimaryDark">#061126</color>
     <color name="colorAccent">#C9A227</color>
     <color name="dalibin_splash_bg">#081732</color>
-    <color name="ic_launcher_background">#081732</color>
 </resources>
 `;
   fs.writeFileSync(path.join(valuesDir, 'colors.xml'), colorsXml, 'utf8');

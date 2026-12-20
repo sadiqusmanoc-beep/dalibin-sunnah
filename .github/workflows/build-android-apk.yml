@@ -97,7 +97,9 @@ jobs:
           if ! ./gradlew assembleDebug --no-daemon 2>&1 | tee ../gradle-build.log; then
             echo "### Gradle Build Error Summary" >> "$GITHUB_STEP_SUMMARY"
             echo '```text' >> "$GITHUB_STEP_SUMMARY"
-            grep -E "FAILURE:|What went wrong:|^\* |> |error:|ERROR:|Duplicate class|AAPT|Caused by:" ../gradle-build.log | tail -n 60 | tee -a "$GITHUB_STEP_SUMMARY" || tail -n 40 ../gradle-build.log | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "----- EXACT GRADLE ERRORS -----"
+            grep -E "FAILURE:|What went wrong:|^\* |> |error:|ERROR:|Duplicate class|Duplicate resources|AAPT|Caused by:" ../gradle-build.log | tail -n 60 | tee -a "$GITHUB_STEP_SUMMARY" || tail -n 40 ../gradle-build.log | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "-------------------------------"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi

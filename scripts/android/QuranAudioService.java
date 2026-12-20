@@ -25,7 +25,16 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 
 public class QuranAudioService extends Service {
 
@@ -73,6 +82,7 @@ public class QuranAudioService extends Service {
     private AudioFocusRequest audioFocusRequest;
     private WifiManager.WifiLock wifiLock;
     private Bitmap appLargeIcon;
+    private final Set<String> activeDownloads = Collections.synchronizedSet(new HashSet<>());
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Runnable progressTicker = new Runnable() {
@@ -274,9 +284,18 @@ public class QuranAudioService extends Service {
         updateMediaSessionPlaybackState();
         emitState();
 
+        File cachedFile = getCachedAudioFile(url);
+        boolean playFromCache = cachedFile.exists() && cachedFile.length() > 16384L;
+        String playbackSource = playFromCache ? cachedFile.getAbsolutePath() : url;
+
         releasePlayerOnly();
         requestFocus();
-        acquireWifiLock();
+        if (!playFromCache) {
+            acquireWifiLock();
+            if (url.startsWith("https://")) {
+                cacheAudioInBackground(url, cachedFile);
+            }
+        }
 
         mediaPlayer = new MediaPlayer();
         mediaPlayer.setAudioAttributes(
@@ -338,7 +357,7 @@ public class QuranAudioService extends Service {
         });
 
         try {
-            mediaPlayer.setDataSource(url);
+            mediaPlayer.setDataSource(playbackSource);
             mediaPlayer.prepareAsync();
         } catch (IOException | IllegalStateException e) {
             isBuffering = false;
@@ -347,6 +366,78 @@ public class QuranAudioService extends Service {
                 activeListener.onError("Unable to start recitation stream.");
             }
         }
+    }
+
+    private File getCachedAudioFile(String url) {
+        File cacheDir = new File(getFilesDir(), "quran_audio");
+        if (!cacheDir.exists()) {
+            cacheDir.mkdirs();
+        }
+        String hashHex = String.format(Locale.US, "%08x", url.hashCode());
+        return new File(cacheDir, "surah_" + hashHex + ".mp3");
+    }
+
+    private void cacheAudioInBackground(final String urlStr, final File targetFile) {
+        if (targetFile.exists() || !activeDownloads.add(urlStr)) {
+            return;
+        }
+        new Thread(() -> {
+            File tmpFile = new File(targetFile.getParentFile(), targetFile.getName() + ".tmp");
+            HttpURLConnection conn = null;
+            InputStream in = null;
+            FileOutputStream out = null;
+            boolean success = false;
+            try {
+                URL url = new URL(urlStr);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(25000);
+                conn.setInstanceFollowRedirects(true);
+                conn.connect();
+                if (conn.getResponseCode() == HttpURLConnection.HTTP_OK) {
+                    in = conn.getInputStream();
+                    out = new FileOutputStream(tmpFile);
+                    byte[] buffer = new byte[8192];
+                    int bytesRead;
+                    long total = 0L;
+                    while ((bytesRead = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, bytesRead);
+                        total += bytesRead;
+                    }
+                    out.flush();
+                    out.close();
+                    out = null;
+                    if (total > 16384L) {
+                        success = tmpFile.renameTo(targetFile);
+                    }
+                }
+            } catch (Exception ignored) {
+                // Silent best-effort offline cache
+            } finally {
+                if (in != null) {
+                    try {
+                        in.close();
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (out != null) {
+                    try {
+                        out.close();
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (conn != null) {
+                    try {
+                        conn.disconnect();
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (!success && tmpFile.exists()) {
+                    tmpFile.delete();
+                }
+                activeDownloads.remove(urlStr);
+            }
+        }).start();
     }
 
     private void resumeInternal() {
