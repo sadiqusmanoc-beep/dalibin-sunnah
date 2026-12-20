@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ha">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Ƙididdigar Sauke App — Ɗalibin Sunnah</title>
+    <meta name="theme-color" content="#081732" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Noto+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #061126;
+        --card: #0b1d3d;
+        --border: #1a3361;
+        --gold: #c9a227;
+        --gold-light: #f3dc94;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Noto Sans', system-ui, -apple-system, sans-serif;
+        color: var(--text);
+        background: linear-gradient(180deg, #061126 0%, #081732 60%, #061126 100%);
+        padding: 28px 18px 48px;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        display: grid;
+        gap: 16px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        margin: 0;
+        font-family: 'Merriweather', Georgia, serif;
+        font-size: 1.5rem;
+        color: #fff;
+      }
+      .sub {
+        margin: 4px 0 0;
+        font-size: 0.85rem;
+        color: var(--gold-light);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(201, 162, 39, 0.55);
+        background: rgba(201, 162, 39, 0.14);
+        color: var(--gold-light);
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 160ms ease, background-color 160ms ease;
+      }
+      .btn:hover {
+        background: rgba(201, 162, 39, 0.24);
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+      }
+      .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+      }
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .stat-val {
+        margin-top: 6px;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--gold-light);
+        font-variant-numeric: tabular-nums;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+      }
+      .panel h2 {
+        margin: 0 0 12px;
+        font-size: 1rem;
+        color: #fff;
+      }
+      .release-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .release-row:first-of-type {
+        border-top: none;
+        padding-top: 4px;
+      }
+      .rel-title {
+        font-weight: 700;
+        font-size: 0.94rem;
+        color: #fff;
+      }
+      .rel-meta {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      .rel-count {
+        font-weight: 800;
+        color: var(--gold-light);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .note {
+        font-size: 0.84rem;
+        color: #cbd5e1;
+        margin: 0;
+      }
+      .error {
+        color: #fda4af;
+        font-size: 0.86rem;
+        margin: 0;
+      }
+      a.text-link {
+        color: var(--gold-light);
+        font-size: 0.84rem;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="header">
+        <div>
+          <h1>Ƙididdigar Ɗalibin Sunnah</h1>
+          <p class="sub">Yawan waɗanda suka sauke APK kai-tsaye (kai tsaye daga GitHub)</p>
+        </div>
+        <button id="refresh-btn" class="btn" type="button">↻ Sabunta</button>
+      </div>
+
+      <div class="grid">
+        <div class="stat-card">
+          <div class="stat-label">Jimillar Downloads</div>
+          <div class="stat-val" id="total-downloads">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sabon Sifa</div>
+          <div class="stat-val" id="latest-tag">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Girman APK</div>
+          <div class="stat-val" id="apk-size">—</div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2>Tarihin Sifofin App (Releases)</h2>
+        <div id="release-list">
+          <p class="note">Ana ɗauko ƙididdiga...</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Ƙarin Wuraren Duba Ziyara</h2>
+        <div class="links">
+          <a
+            class="btn"
+            href="https://github.com/sadiqusmanoc-beep/dalibin-sunnah/graphs/traffic"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub Traffic (Kwanaki 14)
+          </a>
+          <a
+            class="btn"
+            href="https://search.google.com/search-console"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Search Console
+          </a>
+          <a class="btn" href="./index.html">← Koma Website</a>
+        </div>
+        <p class="note" style="margin-top: 12px">
+          Lura: Wannan shafin na sirri ne (ba ya bayyana a Google Search). Ana ƙirga duk wanda ya sauke fayil ɗin APK daga website ko GitHub Releases.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const API = 'https://api.github.com/repos/sadiqusmanoc-beep/dalibin-sunnah/releases';
+        const totalEl = document.getElementById('total-downloads');
+        const tagEl = document.getElementById('latest-tag');
+        const sizeEl = document.getElementById('apk-size');
+        const listEl = document.getElementById('release-list');
+        const btn = document.getElementById('refresh-btn');
+
+        function formatDate(iso) {
+          try {
+            return new Date(iso).toLocaleDateString('en-GB', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            });
+          } catch (_) {
+            return '';
+          }
+        }
+
+        async function loadStats() {
+          listEl.innerHTML = '<p class="note">Ana ɗauko ƙididdiga...</p>';
+          try {
+            const res = await fetch(API, {
+              headers: {Accept: 'application/vnd.github+json'},
+              cache: 'no-store',
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const releases = await res.json();
+            if (!Array.isArray(releases) || releases.length === 0) {
+              totalEl.textContent = '0';
+              listEl.innerHTML = '<p class="note">Babu release tukuna.</p>';
+              return;
+            }
+
+            let total = 0;
+            const rows = [];
+            let latestTag = '—';
+            let latestSize = '—';
+
+            releases.forEach((rel, idx) => {
+              const assets = Array.isArray(rel.assets) ? rel.assets : [];
+              const apk = assets.find((a) => a && typeof a.name === 'string' && a.name.endsWith('.apk')) || assets[0];
+              const count = apk ? Number(apk.download_count || 0) : 0;
+              total += count;
+
+              if (idx === 0) {
+                latestTag = rel.tag_name || 'v1.0.0';
+                if (apk && apk.size > 0) {
+                  latestSize = (apk.size / (1024 * 1024)).toFixed(1) + ' MB';
+                }
+              }
+
+              const metaParts = [];
+              if (rel.published_at) metaParts.push(formatDate(rel.published_at));
+              if (apk && apk.size > 0) metaParts.push((apk.size / (1024 * 1024)).toFixed(1) + ' MB');
+
+              rows.push(
+                '<div class="release-row">' +
+                  '<div>' +
+                    '<div class="rel-title">' + (rel.name || rel.tag_name) + '</div>' +
+                    '<div class="rel-meta">' + metaParts.join(' · ') + '</div>' +
+                  '</div>' +
+                  '<div class="rel-count">' + count.toLocaleString() + ' downloads</div>' +
+                '</div>'
+              );
+            });
+
+            totalEl.textContent = total.toLocaleString();
+            tagEl.textContent = latestTag;
+            sizeEl.textContent = latestSize;
+            listEl.innerHTML = rows.join('');
+          } catch (_) {
+            listEl.innerHTML =
+              '<p class="error">Ba a iya ɗauko ƙididdiga yanzu ba. Duba intanet ka sake danna Sabunta.</p>';
+          }
+        }
+
+        if (btn) btn.addEventListener('click', loadStats);
+        loadStats();
+      })();
+    </script>
+  </body>
+</html>
