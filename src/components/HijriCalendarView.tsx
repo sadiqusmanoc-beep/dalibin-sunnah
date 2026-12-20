@@ -148,7 +148,10 @@ export const HijriCalendarView: React.FC = () => {
           </div>
 
           {/* Day Cells */}
-          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+          <div
+            key={`${selectedYear}-${selectedMonth}`}
+            className="animate-fade-up grid grid-cols-7 gap-1 sm:gap-1.5"
+          >
             {Array.from({length: leadingEmptySlots}).map((_, idx) => (
               <div key={`empty-${idx}`} aria-hidden="true" />
             ))}
@@ -210,7 +213,10 @@ export const HijriCalendarView: React.FC = () => {
 
           {/* Selected Day Detail */}
           {selectedDay && (
-            <div className="rounded-xl bg-[#F6F8FC] dark:bg-[#061126] p-3.5 border border-slate-200/80 dark:border-[#183160] flex items-center justify-between gap-3">
+            <div
+              key={selectedDay.isoKey}
+              className="animate-fade-up rounded-xl bg-[#F6F8FC] dark:bg-[#061126] p-3.5 border border-slate-200/80 dark:border-[#183160] flex items-center justify-between gap-3"
+            >
               <div className="min-w-0 space-y-0.5">
                 <div className="font-reading text-sm font-bold text-[#081732] dark:text-white truncate">
                   {selectedDay.hijriDay} ga {activeMonth.meta.hausaName}{' '}

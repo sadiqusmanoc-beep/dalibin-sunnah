@@ -93,7 +93,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
           </button>
         </div>
 
-        <div className="overflow-y-auto px-6 py-5 space-y-6">
+        <div className="overflow-y-auto px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-6">
           <div>
             <button
               type="button"

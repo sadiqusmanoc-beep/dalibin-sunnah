@@ -124,7 +124,11 @@ export const QiblaCompassTool: React.FC<QiblaCompassToolProps> = ({
 
           {/* Rotating Dial (rotates opposite to phone heading when live) */}
           <div
-            className="relative h-60 w-60 rounded-full border-4 border-[#081732] dark:border-[#1E3A6E] bg-[#F6F8FC] dark:bg-[#061126] transition-transform duration-200 ease-out flex items-center justify-center"
+            className={`relative h-60 w-60 rounded-full border-4 bg-[#F6F8FC] dark:bg-[#061126] transition-[transform,border-color,box-shadow] duration-200 ease-out flex items-center justify-center ${
+              aligned
+                ? 'border-emerald-500 shadow-[0_0_32px_-6px_rgba(16,185,129,0.45)]'
+                : 'border-[#081732] dark:border-[#1E3A6E]'
+            }`}
             style={{
               transform: `rotate(${heading !== null ? -heading : 0}deg)`,
             }}

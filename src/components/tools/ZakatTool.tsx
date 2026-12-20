@@ -248,7 +248,7 @@ export const ZakatTool: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowRateEdit((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-[#081732] dark:hover:text-[#F3DC94]"
+          className="tap-press inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-[#081732] dark:hover:text-[#F3DC94]"
         >
           <span>
             {showRateEdit
@@ -292,7 +292,7 @@ export const ZakatTool: React.FC = () => {
           <button
             type="button"
             onClick={handleReset}
-            className="min-h-[40px] px-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#1F3A6D] text-xs font-semibold text-[#081732] dark:text-white hover:border-[#C9A227]"
+            className="tap-press min-h-[40px] px-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#1F3A6D] text-xs font-semibold text-[#081732] dark:text-white hover:border-[#C9A227]"
           >
             <RotateCcw className="h-3.5 w-3.5 text-[#C9A227]" />
             <span>Clear</span>
@@ -352,7 +352,7 @@ export const ZakatTool: React.FC = () => {
         <div className="space-y-1.5">
           <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
             <div
-              className={`h-full rounded-full transition-[width] duration-300 ${
+              className={`h-full rounded-full transition-[width,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 calc.eligible ? 'bg-[#C9A227]' : 'bg-[#F3DC94]/70'
               }`}
               style={{width: `${calc.nisabProgress}%`}}

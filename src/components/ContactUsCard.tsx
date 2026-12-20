@@ -50,7 +50,7 @@ const CONTACT_ITEMS: ContactItem[] = [
   {
     id: 'whatsapp',
     label: 'WhatsApp',
-    href: 'https://whatsapp.com/channel/0029Vb8AkXy11ulMTnmLOo3Z',
+    href: 'https://whatsapp.com/channel/0029VbBps7a4tRrrMcPSYy2a',
     external: true,
     iconBg: 'bg-[#25D366]/12 text-[#16A34A] dark:bg-[#25D366]/20 dark:text-[#4ADE80]',
     icon: (
@@ -71,24 +71,25 @@ const CONTACT_ITEMS: ContactItem[] = [
 
 export const ContactUsCard: React.FC = () => {
   return (
-    <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3">
+    <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3 shadow-xs">
       <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
         Contact Us
       </h2>
 
       <div className="space-y-2">
-        {CONTACT_ITEMS.map((item) => (
+        {CONTACT_ITEMS.map((item, idx) => (
           <a
             key={item.id}
             href={item.href}
+            style={{animationDelay: `${idx * 30}ms`}}
             {...(item.external
               ? {target: '_blank', rel: 'noopener noreferrer'}
               : {})}
-            className="soft-card tap-press group flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-[#1A3361] bg-[#F6F8FC] dark:bg-[#061126] px-3.5 py-2.5 min-h-[50px] hover:border-[#C9A227]"
+            className="animate-card-enter soft-card tap-press group flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-[#1A3361] bg-[#F6F8FC] dark:bg-[#061126] px-3.5 py-2.5 min-h-[50px] hover:border-[#C9A227]"
           >
             <div className="flex items-center gap-3 min-w-0">
               <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${item.iconBg}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${item.iconBg}`}
               >
                 {item.icon}
               </div>
@@ -96,7 +97,7 @@ export const ContactUsCard: React.FC = () => {
                 {item.label}
               </span>
             </div>
-            <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#C9A227] shrink-0 transition-colors" />
+            <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#C9A227] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0 transition-all duration-200" />
           </a>
         ))}
       </div>

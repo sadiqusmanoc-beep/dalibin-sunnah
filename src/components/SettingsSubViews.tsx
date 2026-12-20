@@ -11,6 +11,7 @@ import {
 import {useAuth} from '../context/AuthContext';
 import {clearLocalBookmarksAndLastRead} from '../utils/bookmarks';
 import {BrandEmblem} from './BrandEmblem';
+import {SHOW_GMAIL_UI} from '../config/features';
 
 export const APP_VERSION = '1.0.0';
 
@@ -91,15 +92,17 @@ export const SettingsDocView: React.FC<SettingsDocViewProps> = ({kind}) => {
             </p>
           </section>
 
-          <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1">
-            <h2 className="font-bold text-[#081732] dark:text-white">
-              3. Optional Cloud Sync
-            </h2>
-            <p className="text-slate-600 dark:text-slate-300">
-              If you sign in with Gmail, your profile and saved progress sync
-              privately to your account and can be deleted anytime from Settings.
-            </p>
-          </section>
+          {SHOW_GMAIL_UI && (
+            <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1">
+              <h2 className="font-bold text-[#081732] dark:text-white">
+                3. Optional Cloud Sync
+              </h2>
+              <p className="text-slate-600 dark:text-slate-300">
+                If you sign in with Gmail, your profile and saved progress sync
+                privately to your account and can be deleted anytime from Settings.
+              </p>
+            </section>
+          )}
         </article>
       </div>
     );
@@ -265,10 +268,10 @@ export const SettingsLegalAndDataSection: React.FC<
           <button
             type="button"
             onClick={() => onOpenDoc('about')}
-            className="w-full min-h-[46px] py-2 flex items-center justify-between gap-3 text-left group"
+            className="tap-press w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-left group rounded-xl px-1 -mx-1 hover:bg-[#F6F8FC]/70 dark:hover:bg-[#061126]/50"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8FC] dark:bg-[#061126] text-[#081732] dark:text-[#F3DC94]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8FC] dark:bg-[#061126] text-[#081732] dark:text-[#F3DC94] transition-transform duration-200 group-hover:scale-105">
                 <Info className="h-4 w-4" />
               </div>
               <span className="text-sm font-semibold text-[#081732] dark:text-white">
@@ -279,40 +282,40 @@ export const SettingsLegalAndDataSection: React.FC<
               <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 v{APP_VERSION}
               </span>
-              <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-[#C9A227]" />
+              <ChevronRight className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#C9A227]" />
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => onOpenDoc('privacy')}
-            className="w-full min-h-[46px] py-2 flex items-center justify-between gap-3 text-left group"
+            className="tap-press w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-left group rounded-xl px-1 -mx-1 hover:bg-[#F6F8FC]/70 dark:hover:bg-[#061126]/50"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8FC] dark:bg-[#061126] text-[#081732] dark:text-[#F3DC94]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8FC] dark:bg-[#061126] text-[#081732] dark:text-[#F3DC94] transition-transform duration-200 group-hover:scale-105">
                 <ShieldCheck className="h-4 w-4" />
               </div>
               <span className="text-sm font-semibold text-[#081732] dark:text-white">
                 Privacy Policy
               </span>
             </div>
-            <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-[#C9A227] shrink-0" />
+            <ChevronRight className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#C9A227] shrink-0" />
           </button>
 
           <button
             type="button"
             onClick={() => onOpenDoc('terms')}
-            className="w-full min-h-[46px] py-2 flex items-center justify-between gap-3 text-left group"
+            className="tap-press w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-left group rounded-xl px-1 -mx-1 hover:bg-[#F6F8FC]/70 dark:hover:bg-[#061126]/50"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8FC] dark:bg-[#061126] text-[#081732] dark:text-[#F3DC94]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8FC] dark:bg-[#061126] text-[#081732] dark:text-[#F3DC94] transition-transform duration-200 group-hover:scale-105">
                 <FileText className="h-4 w-4" />
               </div>
               <span className="text-sm font-semibold text-[#081732] dark:text-white">
                 Terms of Use
               </span>
             </div>
-            <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-[#C9A227] shrink-0" />
+            <ChevronRight className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#C9A227] shrink-0" />
           </button>
         </div>
       </section>
@@ -343,7 +346,7 @@ export const SettingsLegalAndDataSection: React.FC<
               <span>Clear Local Data</span>
             </button>
 
-            {user && user.emailVerified && (
+            {SHOW_GMAIL_UI && user && user.emailVerified && (
               <button
                 type="button"
                 disabled={authLoading}

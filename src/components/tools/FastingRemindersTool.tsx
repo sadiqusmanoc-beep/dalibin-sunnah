@@ -214,7 +214,8 @@ export const FastingRemindersTool: React.FC = () => {
           {SUNNAH_FAST_TYPES.map((item, idx) => (
             <article
               key={item.id}
-              className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-2 shadow-xs"
+              style={{animationDelay: `${Math.min(idx, 6) * 35}ms`}}
+              className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-2 shadow-xs"
             >
               <div className="flex items-start gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-xs font-bold text-[#F3DC94] tabular-nums mt-0.5">
@@ -287,7 +288,7 @@ export const FastingRemindersTool: React.FC = () => {
                 key={day.isoKey}
                 type="button"
                 onClick={() => toggleFastDate(day.isoKey)}
-                className={`soft-card min-h-[60px] flex items-center justify-between gap-3 rounded-2xl p-3.5 border text-left shadow-xs ${
+                className={`soft-card tap-press min-h-[60px] flex items-center justify-between gap-3 rounded-2xl p-3.5 border text-left shadow-xs ${
                   done
                     ? 'bg-[#081732] dark:bg-[#0F2652] border-[#C9A227] text-white'
                     : 'bg-white dark:bg-[#0A1935] border-slate-200/90 dark:border-[#1A3361] hover:border-[#C9A227]'
@@ -311,9 +312,9 @@ export const FastingRemindersTool: React.FC = () => {
                   </div>
                 </div>
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-colors duration-200 ${
                     done
-                      ? 'bg-[#C9A227] border-[#C9A227] text-[#061126]'
+                      ? 'animate-pop bg-[#C9A227] border-[#C9A227] text-[#061126]'
                       : 'border-slate-200 dark:border-[#1F3A6D] text-slate-300'
                   }`}
                 >

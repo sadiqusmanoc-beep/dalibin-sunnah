@@ -1623,7 +1623,7 @@ function AppShell() {
                 <PWAInstallButton variant="card" />
 
                 {/* Appearance Theme */}
-                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3">
+                <section className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3 shadow-xs">
                   <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
                     Appearance
                   </h2>
@@ -1671,7 +1671,7 @@ function AppShell() {
                 </section>
 
                 {/* Location */}
-                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] flex items-center justify-between gap-4">
+                <section style={{animationDelay: '40ms'}} className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] flex items-center justify-between gap-4 shadow-xs">
                   <div className="min-w-0">
                     <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
                       Location
@@ -1726,7 +1726,7 @@ function AppShell() {
                 </section>
 
                 {/* Prayer Alerts, Adhan & Friday Surah al-Kahf */}
-                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3.5">
+                <section style={{animationDelay: '80ms'}} className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3.5 shadow-xs">
                   <div className="flex items-center justify-between gap-4">
                     <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
                       Prayer Alerts
@@ -1868,7 +1868,7 @@ function AppShell() {
                 </section>
 
                 {/* Clock Format */}
-                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3">
+                <section style={{animationDelay: '120ms'}} className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3 shadow-xs">
                   <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
                     Clock Format
                   </h2>
@@ -1898,7 +1898,7 @@ function AppShell() {
                 </section>
 
                 {/* Text Size */}
-                <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3">
+                <section style={{animationDelay: '160ms'}} className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3 shadow-xs">
                   <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
                     Text Size
                   </h2>

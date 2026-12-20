@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   Minus,
   RotateCcw,
-  Sparkles,
   Smartphone,
   Volume2,
   VolumeX,
@@ -469,7 +468,7 @@ export const TasbihTool: React.FC = () => {
       )}
 
       {/* Main Tactile Counter Surface */}
-      <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-5 sm:p-6 border border-slate-200/90 dark:border-[#1A3361] flex flex-col items-center text-center space-y-5 shadow-xs">
+      <section className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-5 sm:p-6 border border-slate-200/90 dark:border-[#1A3361] flex flex-col items-center text-center space-y-5 shadow-xs">
         <div className="space-y-1">
           <p
             dir="rtl"
@@ -487,7 +486,11 @@ export const TasbihTool: React.FC = () => {
           type="button"
           onClick={handleTap}
           aria-label={`Count ${preset.label}`}
-          className="relative flex h-56 w-56 items-center justify-center rounded-full active:scale-[0.94] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] select-none touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227]"
+          className={`relative flex h-56 w-56 items-center justify-center rounded-full active:scale-[0.94] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] select-none touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] ${
+            justCompleted || chainDone
+              ? 'shadow-[0_0_36px_-8px_rgba(201,162,39,0.5)]'
+              : ''
+          }`}
         >
           <svg
             className="h-full w-full -rotate-90"

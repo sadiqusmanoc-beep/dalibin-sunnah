@@ -8,6 +8,7 @@ import {
   type BookmarkEntry,
 } from '../../utils/bookmarks';
 import {useAuth} from '../../context/AuthContext';
+import {SHOW_GMAIL_UI} from '../../config/features';
 
 interface BookmarksToolProps {
   onOpenBookmark: (entry: BookmarkEntry) => void;
@@ -59,7 +60,7 @@ export const BookmarksTool: React.FC<BookmarksToolProps> = ({onOpenBookmark}) =>
         </div>
       </section>
 
-      {!user && (
+      {SHOW_GMAIL_UI && !user && (
         <section className="rounded-2xl bg-white dark:bg-[#0A1935] border border-[#C9A227]/45 p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94]">
@@ -120,10 +121,11 @@ export const BookmarksTool: React.FC<BookmarksToolProps> = ({onOpenBookmark}) =>
           </div>
         ) : (
           <div className="space-y-2.5">
-            {bookmarks.map((item) => (
+            {bookmarks.map((item, idx) => (
               <div
                 key={item.key}
-                className="soft-card flex items-center justify-between gap-2 rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs"
+                style={{animationDelay: `${Math.min(idx, 6) * 35}ms`}}
+                className="animate-card-enter soft-card flex items-center justify-between gap-2 rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs"
               >
                 <button
                   type="button"

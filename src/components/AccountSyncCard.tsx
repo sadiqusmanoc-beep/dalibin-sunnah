@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import {useAuth} from '../context/AuthContext';
+import {SHOW_GMAIL_UI} from '../config/features';
 
 function formatSyncTime(ts: number | null): string {
   if (!ts) return 'Not synced yet';
@@ -62,6 +63,10 @@ export const AccountSyncCard: React.FC = () => {
     clearAuthError,
   } = useAuth();
   const [avatarFailed, setAvatarFailed] = useState(false);
+
+  if (!SHOW_GMAIL_UI) {
+    return null;
+  }
 
   const initials = (user?.displayName || user?.email || 'D')
     .trim()

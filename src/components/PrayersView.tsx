@@ -75,24 +75,31 @@ export const PrayersView: React.FC<PrayersViewProps> = ({
             disabled={detectingGps}
             className="tap-press min-h-[44px] px-2.5 inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold text-[#0E244D] dark:text-[#E2C15A] hover:bg-slate-100 dark:hover:bg-[#112752] hover:text-[#9A7815] whitespace-nowrap disabled:opacity-60"
           >
-            <Navigation className="h-3.5 w-3.5" />
+            <Navigation className={`h-3.5 w-3.5 ${detectingGps ? 'animate-spin' : ''}`} />
             <span>{detectingGps ? 'Locating...' : 'Refresh GPS'}</span>
           </button>
         </div>
 
         <div className="rounded-2xl bg-white dark:bg-[#0A1935] border border-slate-200/85 dark:border-[#1A3361] divide-y divide-slate-100 dark:divide-[#1A3361]/80 overflow-hidden shadow-xs">
-          {prayers.entries.map((prayer) => {
+          {prayers.entries.map((prayer, idx) => {
             const isSunrise = prayer.id === 'sunrise';
             return (
               <div
                 key={prayer.id}
-                className={`flex items-center justify-between px-5 py-4 transition-colors duration-200 ${
+                style={{animationDelay: `${idx * 35}ms`}}
+                className={`animate-card-enter flex items-center justify-between px-5 py-4 transition-colors duration-200 ${
                   prayer.isNext
-                    ? 'bg-[#081732] dark:bg-[#132C5C] text-white'
+                    ? 'bg-[#081732] dark:bg-[#132C5C] text-white border-l-[3px] border-l-[#C9A227]'
                     : 'bg-white dark:bg-[#0A1935] text-[#0A1931] dark:text-white hover:bg-[#F8FAFD] dark:hover:bg-[#0D2146]/60'
                 }`}
               >
                 <div className="flex items-center gap-3">
+                  {prayer.isNext && (
+                    <span
+                      className="h-2 w-2 rounded-full bg-[#C9A227] animate-gold-aura shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
                   <span
                     className={`text-sm font-semibold ${
                       prayer.isNext
