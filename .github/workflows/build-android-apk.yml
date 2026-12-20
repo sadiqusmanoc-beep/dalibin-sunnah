@@ -8,6 +8,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -115,3 +117,22 @@ jobs:
           name: Dalibin-Sunnah-APK
           path: release-output/Dalibin-Sunnah-v1.0.0.apk
           retention-days: 30
+
+      - name: Publish public APK to GitHub Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0"
+          APK="release-output/Dalibin-Sunnah-v1.0.0.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --latest
+          else
+            gh release create "$TAG" "$APK" \
+              --title "Ɗalibin Sunnah $TAG" \
+              --notes "Sabon sigar manhajar Ɗalibin Sunnah ta Android (tana aiki offline). Danna fayil ɗin APK da ke ƙasa domin saukewa kyauta." \
+              --latest
+          fi
+          echo "### Direct Public Download Link" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${{ github.repository }}/releases/latest/download/Dalibin-Sunnah-v1.0.0.apk" >> "$GITHUB_STEP_SUMMARY"
