@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Hayatuka Ya Ghulam — Littafin Buga da Photocopy (A4 PDF)</title>
+  <meta name="description" content="Littafin Hayatuka Ya Ghulam (Rayuwarka Ya Yaro) na Sadiq Usman Muhammad — cikakken bugu na A4 domin ajiyewa a matsayin PDF da yin photocopy ga ɗalibai." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ffffff;
+      --ink: #111111;
+      --ink-soft: #333333;
+      --ink-muted: #555555;
+      --accent: #0f4c3a;
+      --accent-soft: #f2f6f4;
+      --gold: #8c6d23;
+      --border: #1e293b;
+      --border-soft: #cbd5e1;
+      --bg-screen: #e8ecea;
+    }
+
+    body.mono-mode {
+      --accent: #111111;
+      --accent-soft: #f7f7f7;
+      --gold: #222222;
+      --border: #111111;
+      --border-soft: #b8b8b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-screen);
+      color: var(--ink);
+      font-family: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Non-printing top toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f4c3a;
+      color: #ffffff;
+      padding: 12px 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    .toolbar-inner {
+      max-width: 210mm;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toolbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .toolbar-sub {
+      font-size: 12px;
+      color: #d8ece4;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #f4d35e;
+      color: #111111;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .toolbar-guide {
+      max-width: 210mm;
+      margin: 8px auto 0;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e6f4ee;
+    }
+
+    .book-shell {
+      max-width: 210mm;
+      margin: 20px auto 40px;
+      padding: 0 10px;
+    }
+
+    /* A4 page sheet simulation on screen */
+    .cover-page,
+    .toc-page,
+    .chapter-page,
+    .closing-page {
+      background: var(--paper);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+      margin-bottom: 22px;
+      position: relative;
+    }
+
+    /* Cover Page */
+    .cover-page {
+      padding: 18mm 16mm;
+      min-height: 272mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-frame {
+      flex: 1;
+      border: 2.5px solid var(--accent);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .cover-frame-inner {
+      flex: 1;
+      border: 1px solid var(--gold);
+      padding: 16mm 12mm 14mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+    }
+
+    .corner {
+      position: absolute;
+      color: var(--accent);
+    }
+    .corner.tl { top: 4px; left: 4px; }
+    .corner.tr { top: 4px; right: 4px; transform: rotate(90deg); }
+    .corner.br { bottom: 4px; right: 4px; transform: rotate(180deg); }
+    .corner.bl { bottom: 4px; left: 4px; transform: rotate(270deg); }
+
+    .cover-bismillah {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 20pt;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.8;
+    }
+
+    .cover-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 10mm 0;
+    }
+
+    .cover-emblem {
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .cover-title-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 40pt;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .cover-title-ha {
+      font-size: 24pt;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .cover-title-gloss {
+      font-size: 13pt;
+      font-style: italic;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    .cover-rule {
+      width: 68mm;
+      height: 1.5px;
+      background: var(--gold);
+      margin: 4mm auto;
+    }
+
+    .cover-sub-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 15pt;
+      color: var(--ink-soft);
+      margin: 0;
+      line-height: 1.75;
+    }
+
+    .cover-sub-ha {
+      font-size: 11pt;
+      color: var(--ink-soft);
+      max-width: 120mm;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .cover-footer {
+      width: 100%;
+      border-top: 1px solid var(--border-soft);
+      padding-top: 6mm;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .cover-author-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 15pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .cover-author-ha {
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .cover-edition {
+      font-size: 9.5pt;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Table of Contents */
+    .toc-page {
+      padding: 15mm 14mm;
+      min-height: 260mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toc-head {
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .toc-head-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 21pt;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .toc-head-ha {
+      font-size: 12.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+    }
+
+    .toc-item {
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6.5px 4px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .toc-num {
+      display: inline-block;
+      min-width: 24px;
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toc-ha {
+      font-size: 10pt;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .toc-dots {
+      flex: 1;
+      border-bottom: 1px dotted #94a3b8;
+      margin: 0 4px;
+      transform: translateY(-3px);
+    }
+
+    .toc-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 13pt;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .student-card {
+      margin-top: 16px;
+      border: 1.4px solid var(--border);
+      border-radius: 4px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+    }
+
+    .student-card-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+
+    .student-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 10px;
+      font-size: 9.5pt;
+      font-weight: 600;
+    }
+
+    .student-row:last-child { margin-bottom: 0; }
+
+    .student-field {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .student-line {
+      flex: 1;
+      border-bottom: 1px solid #333333;
+      height: 15px;
+    }
+
+    /* Chapters */
+    .chapter-page {
+      padding: 14mm 13mm 15mm;
+    }
+
+    .chapter-header {
+      text-align: center;
+      border-top: 2.5px solid var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 10px 9px;
+      margin-bottom: 12px;
+      background: var(--accent-soft);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .chapter-badge {
+      display: inline-block;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 1.5px 9px;
+      border-radius: 99px;
+      margin-bottom: 4px;
+    }
+
+    .chapter-title-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 20pt;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--ink);
+      margin: 2px 0;
+    }
+
+    .chapter-title-ha {
+      font-size: 13pt;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .chapter-subtitle {
+      font-size: 9pt;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .section-kicker {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.4px solid var(--border);
+      padding-bottom: 3px;
+      margin: 10px 0 8px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .kicker-ha {
+      font-size: 9.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .kicker-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .bismillah {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 16pt;
+      text-align: center;
+      margin: 6px 0 10px;
+      line-height: 1.8;
+      color: var(--ink);
+    }
+
+    .prose-ar p {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 13.5pt;
+      line-height: 2.05;
+      margin: 0 0 7px;
+      text-align: justify;
+      color: var(--ink);
+    }
+
+    .prose-ha p {
+      font-size: 10pt;
+      line-height: 1.62;
+      margin: 0 0 6px;
+      text-align: justify;
+      color: var(--ink);
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .qa-card {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 6px 10px;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .qa-ar {
+      border-right: 3px solid var(--accent);
+    }
+
+    .qa-ha {
+      border-left: 3px solid var(--accent);
+    }
+
+    .qa-num-badge {
+      flex-shrink: 0;
+      min-width: 21px;
+      height: 21px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .qa-ar .qa-num-badge {
+      font-family: 'Amiri', serif;
+      font-size: 11.5pt;
+      line-height: 1;
+    }
+
+    .qa-ha .qa-num-badge {
+      font-size: 8.5pt;
+    }
+
+    .qa-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .qa-q, .qa-a {
+      margin: 0;
+    }
+
+    .qa-ar .qa-q {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 12.5pt;
+      font-weight: 700;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+
+    .qa-ar .qa-a {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 12pt;
+      line-height: 1.85;
+      color: #1f2937;
+    }
+
+    .qa-ha .qa-q {
+      font-size: 9.5pt;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--ink);
+      margin-bottom: 1.5px;
+    }
+
+    .qa-ha .qa-a {
+      font-size: 9.3pt;
+      line-height: 1.5;
+      color: #222222;
+    }
+
+    .qa-prefix {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .qa-prefix-a {
+      color: var(--gold);
+    }
+
+    .evidence-box,
+    .reflection-box,
+    .explain-box {
+      margin-top: 8px;
+      padding: 7px 11px;
+      border-radius: 4px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .evidence-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+    }
+
+    .reflection-box {
+      border: 1px dashed var(--border);
+      background: #fafafa;
+    }
+
+    .explain-box {
+      margin-top: 10px;
+      border: 1.3px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: #fcfcfc;
+      padding: 8px 12px;
+    }
+
+    .box-label,
+    .explain-label {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .evidence-box[dir="rtl"] .box-label,
+    .reflection-box[dir="rtl"] .box-label {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 11.5pt;
+      line-height: 1.6;
+    }
+
+    .evidence-box[dir="ltr"] .box-label,
+    .reflection-box[dir="ltr"] .box-label,
+    .explain-label {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .evidence-box[dir="rtl"] .evidence-text,
+    .reflection-box[dir="rtl"] .reflection-text {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 12pt;
+      line-height: 1.9;
+      margin: 0 0 3px;
+      color: var(--ink);
+    }
+
+    .evidence-box[dir="ltr"] .evidence-text,
+    .reflection-box[dir="ltr"] .reflection-text {
+      font-size: 9.2pt;
+      line-height: 1.5;
+      margin: 0 0 3px;
+      color: var(--ink);
+    }
+
+    .evidence-text:last-child,
+    .reflection-text:last-child { margin-bottom: 0; }
+
+    .write-lines {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .write-line {
+      border-bottom: 1px solid #888888;
+      height: 1px;
+    }
+
+    .explain-box p {
+      font-size: 9.4pt;
+      line-height: 1.58;
+      margin: 0;
+      text-align: justify;
+      color: var(--ink);
+    }
+
+    .orn-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 8px;
+      color: var(--gold);
+    }
+
+    .orn-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border-soft);
+    }
+
+    /* Closing page / colophon */
+    .closing-page {
+      padding: 16mm 14mm;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .closing-box {
+      border: 1.6px solid var(--border);
+      padding: 12mm 10mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .closing-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 18pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.8;
+    }
+
+    .closing-ha {
+      font-size: 10pt;
+      color: var(--ink-soft);
+      max-width: 135mm;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .closing-perm {
+      margin-top: 6px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 9.2pt;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .closing-meta {
+      margin-top: 4px;
+      font-size: 8.8pt;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* Exact A4 Print & Photocopy Rules */
+    @page {
+      size: A4 portrait;
+      margin: 12mm 12mm 14mm 12mm;
+      @top-left {
+        content: "حَيَاتُكَ يَا غُلَامُ";
+        font-family: 'Amiri', serif;
+        font-size: 9pt;
+        color: #444444;
+      }
+      @top-right {
+        content: "Hayatuka Ya Ghulam · Ɗalibin Sunnah";
+        font-family: 'Noto Sans', sans-serif;
+        font-size: 7.5pt;
+        color: #444444;
+      }
+      @bottom-center {
+        content: "Shafi na " counter(page);
+        font-family: 'Noto Sans', sans-serif;
+        font-size: 8.5pt;
+        color: #333333;
+      }
+    }
+
+    @page cover {
+      margin: 8mm;
+      @top-left { content: none; }
+      @top-right { content: none; }
+      @bottom-center { content: none; }
+    }
+
+    @media print {
+      :root {
+        --accent: #000000;
+        --accent-soft: #f5f5f5;
+        --gold: #222222;
+        --border: #000000;
+        --border-soft: #999999;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print { display: none !important; }
+
+      .book-shell {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .cover-page,
+      .toc-page,
+      .chapter-page,
+      .closing-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+      }
+
+      .cover-page {
+        page: cover;
+        min-height: 278mm !important;
+        padding: 4mm !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .toc-page {
+        page-break-after: always;
+        break-after: page;
+        padding-top: 2mm !important;
+      }
+
+      .chapter-page {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .closing-page {
+        page-break-before: always;
+        break-before: page;
+        padding-top: 28mm !important;
+      }
+
+      .toc-link { color: #000000 !important; }
+    }
+
+    @media (max-width: 680px) {
+      .cover-page, .toc-page, .chapter-page, .closing-page {
+        padding: 18px 14px;
+        min-height: auto;
+      }
+      .cover-frame-inner { padding: 24px 14px; }
+      .cover-title-ar { font-size: 30pt; }
+      .cover-title-ha { font-size: 19pt; }
+      .toc-ar { font-size: 11.5pt; }
+      .toc-ha { font-size: 9pt; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="toolbar-brand">
+        <div class="toolbar-title">📘 Hayatuka Ya Ghulam — Bugin PDF &amp; Photocopy (A4)</div>
+        <div class="toolbar-sub">Cikakkun Darussa 16 (Muƙaddima + Babi 15) · Tambaya da Amsa 60 · Larabci da Hausa</div>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Ajiye a Matsayin PDF / Zana</button>
+        <button type="button" class="btn btn-secondary" id="monoToggle">Baki da Fari (Photocopy)</button>
+        <a class="btn btn-secondary" href="./index.html">← Komawa</a>
+      </div>
+    </div>
+    <div class="toolbar-guide">
+      <strong>Yadda za ka fitar da PDF mai kyau:</strong> A cikin Chrome, danna maɓallin <strong>“Ajiye a Matsayin PDF / Zana”</strong> → a zaɓin Printer ka zaɓi <strong>Save as PDF</strong> → a <strong>Paper size</strong> ka zaɓi <strong>A4</strong> → ka danna Save. Idan an buga, dukkan rubutun zai fito baki da fari garai-garai don photocopy mai kyau ga ɗalibai!
+    </div>
+  </div>
+
+  <main class="book-shell">
+    <!-- COVER PAGE -->
+    <section class="cover-page" aria-label="Bangon Littafi">
+      <div class="cover-frame">
+        <div class="cover-frame-inner">
+          
+<svg class="corner tl" width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M2 2H26V6H6V26H2V2Z" fill="currentColor"/>
+  <path d="M10 10H20V12H12V20H10V10Z" fill="currentColor" opacity="0.55"/>
+</svg>
+          
+<svg class="corner tr" width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M2 2H26V6H6V26H2V2Z" fill="currentColor"/>
+  <path d="M10 10H20V12H12V20H10V10Z" fill="currentColor" opacity="0.55"/>
+</svg>
+          
+<svg class="corner br" width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M2 2H26V6H6V26H2V2Z" fill="currentColor"/>
+  <path d="M10 10H20V12H12V20H10V10Z" fill="currentColor" opacity="0.55"/>
+</svg>
+          
+<svg class="corner bl" width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M2 2H26V6H6V26H2V2Z" fill="currentColor"/>
+  <path d="M10 10H20V12H12V20H10V10Z" fill="currentColor" opacity="0.55"/>
+</svg>
+
+          <p class="cover-bismillah" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+
+          <div class="cover-center">
+            <div class="cover-emblem">
+<svg width="92" height="92" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <rect x="25" y="25" width="70" height="70" rx="2"/>
+    <rect x="25" y="25" width="70" height="70" rx="2" transform="rotate(45 60 60)"/>
+    <circle cx="60" cy="60" r="20" stroke-width="1.4"/>
+    <circle cx="60" cy="60" r="6" fill="currentColor" fill-opacity="0.14" stroke-width="1.4"/>
+  </g>
+</svg></div>
+            <h1 class="cover-title-ar" dir="rtl" lang="ar">حَيَاتُكَ يَا غُلَامُ</h1>
+            <div class="cover-title-ha">Hayatuka Ya Ghulam</div>
+            <p class="cover-title-gloss">(Rayuwarka Ya Yaro)</p>
+            <div class="cover-rule"></div>
+            <p class="cover-sub-ar" dir="rtl" lang="ar">آدَابٌ وَأَخْلَاقٌ إِسْلَامِيَّةٌ فِي سُؤَالٍ وَجَوَابٍ</p>
+            <p class="cover-sub-ha">Littafin Tarbiyya da Kyawawan Halayen Musulunci a Tsarin Tambaya da Amsa (Larabci da Fassarar Hausa tare da Dalilai da Bayani)</p>
+          </div>
+
+          <div class="cover-footer">
+            <p class="cover-author-ar" dir="rtl" lang="ar">الْمُؤَلِّفُ: صَادِقُ عُثْمَانَ مُحَمَّدٍ</p>
+            <p class="cover-author-ha">Marubuci: Sadiq Usman Muhammad</p>
+            <div class="cover-edition">Ɗalibin Sunnah · Bugu na Musamman don Koyarwa da Ɗalibai (A4)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLE OF CONTENTS -->
+    <section class="toc-page" aria-label="Abubuwan da Ke Ciki">
+      <div class="toc-head">
+        <h2 class="toc-head-ar" dir="rtl" lang="ar">فِهْرِسُ الْمَوْضُوعَاتِ</h2>
+        <div class="toc-head-ha">Abubuwan da Ke Ciki</div>
+      </div>
+      <ol class="toc-list">
+        
+  <li class="toc-item">
+    <a href="#sec-muqaddima" class="toc-link">
+      <span class="toc-num">00</span>
+      <span class="toc-ha">Muƙaddima</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">مُقَدِّمَةُ الْكِتَابِ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-1" class="toc-link">
+      <span class="toc-num">01</span>
+      <span class="toc-ha">Son Allah da Manzonsa</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">مَحَبَّةُ اللَّهِ وَرَسُولِهِ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-2" class="toc-link">
+      <span class="toc-num">02</span>
+      <span class="toc-ha">Biye wa Allah da Manzonsa</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">طَاعَةُ اللَّهِ وَرَسُولِهِ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-3" class="toc-link">
+      <span class="toc-num">03</span>
+      <span class="toc-ha">Biyayya ga Iyaye</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">بِرُّ الْوَالِدَيْنِ وَالرَّحْمَةُ بِهِمَا</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-4" class="toc-link">
+      <span class="toc-num">04</span>
+      <span class="toc-ha">Kiyaye Ibada</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">الْمُحَافَظَةُ عَلَى الْعِبَادَةِ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-5" class="toc-link">
+      <span class="toc-num">05</span>
+      <span class="toc-ha">Kyautata Mu’amala</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">حُسْنُ مُعَامَلَةِ النَّاسِ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-6" class="toc-link">
+      <span class="toc-num">06</span>
+      <span class="toc-ha">Haƙuri da Juriya</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">الصَّبْرُ وَالْحِلْمُ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-7" class="toc-link">
+      <span class="toc-num">07</span>
+      <span class="toc-ha">Dogaro ga Allah</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">التَّوَكُّلُ عَلَى اللَّهِ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-8" class="toc-link">
+      <span class="toc-num">08</span>
+      <span class="toc-ha">Gode wa Allah</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">شُكْرُ اللَّهِ عَلَى نِعَمِهِ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-9" class="toc-link">
+      <span class="toc-num">09</span>
+      <span class="toc-ha">Gaskiya da Amana</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">الصِّدْقُ وَالْأَمَانَةُ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-10" class="toc-link">
+      <span class="toc-num">10</span>
+      <span class="toc-ha">Ladabin Neman Ilimi</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">طَلَبُ الْعِلْمِ وَأَدَبُهُ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-11" class="toc-link">
+      <span class="toc-num">11</span>
+      <span class="toc-ha">Kiyaye Harshe</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">حِفْظُ اللِّسَانِ وَاجْتِنَابُ الْغِيبَةِ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-12" class="toc-link">
+      <span class="toc-num">12</span>
+      <span class="toc-ha">Kunya da Tawali’u</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">الْحَيَاءُ وَالتَّوَاضُعُ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-13" class="toc-link">
+      <span class="toc-num">13</span>
+      <span class="toc-ha">Tsafta da Tsarki</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">النَّظَافَةُ وَالطَّهَارَةُ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-14" class="toc-link">
+      <span class="toc-num">14</span>
+      <span class="toc-ha">Kiyaye Lokaci</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">حِفْظُ الْوَقْتِ وَصُحْبَةُ الْأَخْيَارِ</span>
+    </a>
+  </li>
+
+  <li class="toc-item">
+    <a href="#sec-chapter-15" class="toc-link">
+      <span class="toc-num">15</span>
+      <span class="toc-ha">Tuba da Rufe Littafi</span>
+      <span class="toc-dots"></span>
+      <span class="toc-ar" dir="rtl" lang="ar">التَّوْبَةُ وَخَاتِمَةُ الْكِتَابِ</span>
+    </a>
+  </li>
+      </ol>
+
+      <div class="student-card">
+        <p class="student-card-title">Bayanin Ɗalibi (Wurin Rubutawa Bayan Photocopy)</p>
+        <div class="student-row">
+          <div class="student-field"><span>Sunan Ɗalibi:</span><span class="student-line"></span></div>
+        </div>
+        <div class="student-row">
+          <div class="student-field"><span>Aji / Makaranta:</span><span class="student-line"></span></div>
+          <div class="student-field" style="max-width:60mm;"><span>Lamba:</span><span class="student-line"></span></div>
+        </div>
+        <div class="student-row">
+          <div class="student-field"><span>Sunan Malami:</span><span class="student-line"></span></div>
+          <div class="student-field" style="max-width:60mm;"><span>Kwanan Wata:</span><span class="student-line"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTERS -->
+    
+  <section class="chapter-page" id="sec-muqaddima">
+    <header class="chapter-header">
+      <div class="chapter-badge">Muƙaddima · 00</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">مُقَدِّمَةُ الْكِتَابِ</h2>
+      <div class="chapter-title-ha">Muƙaddima</div>
+      <div class="chapter-subtitle">Gabatarwar Littafi</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <p class="bismillah" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><div class="prose-ar" dir="rtl" lang="ar"><p>الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى نَبِيِّنَا مُحَمَّدٍ، وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ.</p><p>أَمَّا بَعْدُ:</p><p>يَا غُلَامُ، هَذَا كِتَابٌ صَغِيرٌ، جَمَعْتُ لَكَ فِيهِ جُمْلَةً مِنَ الْآدَابِ وَالْأَخْلَاقِ الْإِسْلَامِيَّةِ، لِتَتَعَلَّمَ دِينَكَ، وَتَحْسُنَ أَخْلَاقُكَ، وَتَكُونَ عَبْدًا صَالِحًا لِلَّهِ.</p><p>سَتَتَعَلَّمُ فِيهِ مَحَبَّةَ اللَّهِ وَرَسُولِهِ، وَبِرَّ وَالِدَيْكَ، وَحُسْنَ مُعَامَلَةِ النَّاسِ، وَالصَّبْرَ، وَالتَّوَكُّلَ عَلَى اللَّهِ، وَشُكْرَهُ عَلَى نِعَمِهِ.</p><p>فَاحْرِصْ عَلَى قِرَاءَتِهِ، وَالْعَمَلِ بِمَا تَتَعَلَّمُهُ فِيهِ.</p><p>نَسْأَلُ اللَّهَ أَنْ يَنْفَعَكَ بِهَذَا الْكِتَابِ، وَأَنْ يَرْزُقَكَ الْعِلْمَ النَّافِعَ، وَالْعَمَلَ الصَّالِحَ، وَالْأَخْلَاقَ الْحَسَنَةَ. آمِينَ.</p><p>الْمُؤَلِّفُ: صَادِقُ عُثْمَانَ مُحَمَّدٍ</p></div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="prose-ha" dir="ltr" lang="ha"><p>Da sunan Allah, Mai rahama, Mai jin ƙai.</p><p>Godiya ta tabbata ga Allah Ubangijin talikai. Tsira da aminci su tabbata ga Annabinmu Muhammadu, da iyalansa da sahabbansa baki ɗaya.</p><p>Bayan haka:</p><p>Ya yaro (saurayi), wannan ƙaramin littafi ne da na tattara maka a cikinsa jimlar ɗabi’u da kyawawan halayen Musulunci, domin ka koyi addininka, halayenka su kyautatu, kuma ka zama bawa na gari a wajen Allah.</p><p>Za ka koya a cikinsa son Allah da Manzonsa, da biyayya ga iyayenka, da kyautata mu’amala da mutane, da haƙuri, da dogaro ga Allah, da gode masa a kan ni’imominsa.</p><p>Don haka ka ƙwadaitu wajen karanta shi da yin aiki da abin da ka koya a cikinsa.</p><p>Muna roƙon Allah Ya amfanar da kai da wannan littafi, Ya kuma azurta ka da ilimi mai amfani, da aiki na gari, da kyawawan halaye. Amin.</p><p>Marubuci: Sadiq Usman Muhammad</p></div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Wannan muƙaddima tana buɗe mana ƙofar littafin Hayatuka Ya Ghulam (Rayuwarka Ya Yaro). Mawallafin ya fara da Bismillah, godiya ga Allah da salati ga Annabi (SAW) kamar yadda yake sunnar malamai wajen fara rubutu. Daga nan sai ya bayyana manufar littafin: tarbiyyantar da matashi da ɗalibin ilimi a kan kyawawan halaye, son Allah da Manzonsa, biyayya ga iyaye, haƙuri, tawakkali da godiya ga ni’imar Allah. Babban darasin muƙaddimar shi ne cewa ilimi ba kawai na karantawa ba ne, a’a an nemi shi ne domin a yi aiki da shi a rayuwa ta yau da kullum.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-1">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 01</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">مَحَبَّةُ اللَّهِ وَرَسُولِهِ</h2>
+      <div class="chapter-title-ha">Son Allah da Manzonsa</div>
+      
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَنْ أَحَقُّ بِالْمَحَبَّةِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> اللَّهُ تَعَالَى، فَهُوَ أَحَقُّ مَنْ يُحَبُّ، وَأَعْظَمُهُمْ حَقًّا فِي ذَلِكَ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ تُظْهِرُ مَحَبَّتَكَ لِلَّهِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِعِبَادَتِهِ وَطَاعَتِهِ وَامْتِثَالِ أَوَامِرِهِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ تُظْهِرُ مَحَبَّتَكَ لِرَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِاتِّبَاعِ سُنَّتِهِ وَطَاعَتِهِ وَالِاقْتِدَاءِ بِهِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا قَالَ اللَّهُ تَعَالَى عَنْ مَحَبَّتِهِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> قَالَ اللَّهُ تَعَالَى:</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">﴿قُلْ إِنْ كُنْتُمْ تُحِبُّونَ اللَّهَ فَاتَّبِعُونِي يُحْبِبْكُمُ اللَّهُ وَيَغْفِرْ لَكُمْ ذُنُوبَكُمْ وَاللَّهُ غَفُورٌ رَحِيمٌ﴾ [آلِ عِمْرَانَ: ٣١].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى أَكُونَ أَحَبَّ إِلَيْهِ مِنْ وَالِدِهِ وَوَلَدِهِ وَالنَّاسِ أَجْمَعِينَ». مُتَّفَقٌ عَلَيْهِ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: كَيْفَ تَسْتَطِيعُ أَنْ تُظْهِرَ مَحَبَّتَكَ لِلَّهِ وَرَسُولِهِ فِي حَيَاتِكَ الْيَوْمِيَّةِ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Wane ne ya fi cancanta da so?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Allah Maɗaukaki, domin Shi ne wanda ya fi cancanta a so, kuma mafi girman haƙƙi a cikin hakan.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya za ka nuna sonka ga Allah?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ta hanyar bauta masa, da yi masa ɗa’a, da bin umarninsa.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya za ka nuna sonka ga Manzon Allah (ﷺ)?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ta hanyar bin Sunnarsa, da yi masa ɗa’a, da koyi da shi.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me Allah Maɗaukaki Ya ce game da sonsa?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Allah Maɗaukaki Ya ce:</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">“Ka ce (ya Muhammad): Idan kun kasance kuna son Allah, to ku bi ni; Allah Ya so ku kuma Ya gafarta muku zunubanku. Kuma Allah Mai gafara ne, Mai jin ƙai.” [Suratul Ali Imrana: 31].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Ɗayanku ba zai cika imani ba har sai na kasance mafi soyuwa a gare shi fiye da mahaifinsa, da ɗansa, da mutane baki ɗaya.” [Bukhari da Muslim sun ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ta yaya za ka iya nuna sonka ga Allah da Manzonsa a cikin rayuwarka ta yau da kullum?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Son Allah da Manzonsa (ﷺ) su ne ginshiƙin imani da tushen dukkan kyawawan ayyuka. Musulmi ba ya taƙaita so a baki kawai ba; gaskiyar son Allah tana bayyana ne ta hanyar ibada, bin dokokinsa da nisantar abin da ya hana. Haka ma son Annabi (ﷺ) ba ya tabbata sai an bi Sunnarsa aka yi koyi da halayensa da shiriyarsa. A cikin ayar Ali Imrana ta 31, Allah Ya sanya bin Annabi (ﷺ) a matsayin sharadin samun son Allah da gafarar zunubai. Saboda haka, kowane ɗalibin ilimi ya kamata ya riƙa auna son da yake wa Allah da Manzon Allah ta yawan biyayyarsa a sallah, gaskiya, girmama iyaye da kiyaye Sunnah.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-2">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 02</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">طَاعَةُ اللَّهِ وَرَسُولِهِ</h2>
+      <div class="chapter-title-ha">Biye wa Allah da Manzonsa</div>
+      <div class="chapter-subtitle">Ɗa’a ga Allah da Manzonsa</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَنْ يَجِبُ عَلَيْنَا أَنْ نُطِيعَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يَجِبُ عَلَيْنَا أَنْ نُطِيعَ اللَّهَ وَرَسُولَهُ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ نُطِيعُ اللَّهَ تَعَالَى؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِامْتِثَالِ أَوَامِرِهِ وَاجْتِنَابِ نَوَاهِيهِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ نُطِيعُ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِاتِّبَاعِ سُنَّتِهِ وَالْعَمَلِ بِهَدْيِهِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا يَجِبُ عَلَيْنَا إِذَا أَمَرَنَا اللَّهُ وَرَسُولُهُ بِأَمْرٍ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يَجِبُ عَلَيْنَا السَّمْعُ وَالطَّاعَةُ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا أَطِيعُوا اللَّهَ وَأَطِيعُوا الرَّسُولَ﴾ [النِّسَاءِ: ٥٩].</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: مَاذَا تَفْعَلُ إِذَا أَمَرَكَ وَالِدَاكَ بِأَمْرٍ يُوَافِقُ طَاعَةَ اللَّهِ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Wane ne ya wajaba a kanmu mu yi masa ɗa’a?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ya wajaba a kanmu mu yi wa Allah da Manzonsa (ﷺ) ɗa’a.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya muke yi wa Allah Maɗaukaki ɗa’a?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ta hanyar bin umarninsa da nisantar abubuwan da ya hana.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya muke yi wa Manzon Allah (ﷺ) ɗa’a?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ta hanyar bin Sunnarsa da yin aiki da shiriyarsa.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me ya wajaba a kanmu idan Allah da Manzonsa suka umarce mu da wani abu?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ya wajaba a kanmu ji da ɗa’a (biyayya).</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Ya ku waɗanda suka yi imani! Ku yi ɗa’a ga Allah, kuma ku yi ɗa’a ga Manzo.” [Suratun Nisa’i: 59].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Me za ka yi idan iyayenka suka umarce ka da wani abu da ya dace da ɗa’ar Allah?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Biyayya (ɗa’a) ga Allah da Manzonsa (ﷺ) ita ce alamar gaskiya ta son su. Allah ba Ya umartar bayinsa da wani abu sai abin da yake da alheri a gare su a duniya da lahira, kuma ba Ya hana wani abu sai abin da ke da cutarwa. Idan umarnin Allah ko na Annabi (ﷺ) ya zo wa mumini, ba ya neman uzuri ko musu; yana karɓa da “Sami’na wa aṭa’na” (mun ji kuma mun bi). Tambayar tunanin da ke ƙarshen babin tana koya mana dangantakar da ke tsakanin ɗa’ar iyaye da ɗa’ar Allah: idan iyaye suka umurci ɗa da aikin alheri, ya wajaba ya yi musu biyayya da gaggawa da ladabi.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-3">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 03</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">بِرُّ الْوَالِدَيْنِ وَالرَّحْمَةُ بِهِمَا</h2>
+      <div class="chapter-title-ha">Biyayya ga Iyaye</div>
+      <div class="chapter-subtitle">Biyayya ga Iyaye da Jinƙai a Gare su</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَنْ أَحَقُّ النَّاسِ بِحُسْنِ صَحَابَتِي؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أُمِّي، ثُمَّ أُمِّي، ثُمَّ أُمِّي، ثُمَّ أَبِي.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ أُحْسِنُ إِلَى وَالِدَيَّ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِطَاعَتِهِمَا فِي الْمَعْرُوفِ، وَاحْتِرَامِهِمَا، وَخِدْمَتِهِمَا، وَالدُّعَاءِ لَهُمَا.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> هَلْ يَجُوزُ لِي أَنْ أَرْفَعَ صَوْتِي عَلَى وَالِدَيَّ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> لَا يَجُوزُ لِي أَنْ أُؤْذِيَهُمَا بِقَوْلٍ أَوْ فِعْلٍ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا أَفْعَلُ إِذَا كَبِرَ وَالِدَايَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أَرْحَمُهُمَا، وَأَخْدُمُهُمَا، وَأُحْسِنُ إِلَيْهِمَا.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا﴾ [الْإِسْرَاءِ: ٢٣].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «أُمُّكَ، ثُمَّ أُمُّكَ، ثُمَّ أُمُّكَ، ثُمَّ أَبُوكَ». مُتَّفَقٌ عَلَيْهِ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: كَيْفَ تُدْخِلُ السُّرُورَ عَلَى قَلْبِ وَالِدَيْكَ كُلَّ يَوْمٍ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Wane ne ya fi kowa cancanta da kyautata zamantakewa a wajena?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Mahaifiyata, sannan mahaifiyata, sannan mahaifiyata, sannan mahaifina.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya zan kyautata wa iyayena?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ta hanyar yi musu ɗa’a a cikin alheri, da girmama su, da hidima a gare su, da yi musu addu’a.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Shin ya halatta in ɗaga murya a kan iyayena?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Bai halatta in cuce su ko in ɓata musu rai da magana ko aiki ba.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me zan yi idan iyayena suka tsufa?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Zan ji tausayinsu, in yi musu hidima, kuma in kyautata musu.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Kuma Ubangijinka Ya hukunta cewa kada ku bauta wa kowa sai Shi, kuma ga iyaye ku yi kyautatawa.” [Suratul Isra’i: 23].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Mahaifiyarka, sannan mahaifiyarka, sannan mahaifiyarka, sannan mahaifinka.” [Bukhari da Muslim sun ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ta yaya za ka sanya farin ciki a zukatan iyayenka a kowace rana?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Kyautata wa iyaye yana daga cikin manyan ayyukan da Allah Ya haɗa su kusa da bautarsa shi kaɗai (Tauhidi). Saboda girman wahalar da uwa take sha wajen ɗaukar ciki, haihuwa, shayarwa da raino, Annabi (ﷺ) ya maimaita “mahaifiyarka” har sau uku kafin uba. Biyayya ga iyaye ta ƙunshi tausasa murya, girmama su, taimaka musu da aikin gida, da yawan yi musu addu’ar rahama (Rabbir-ḥamhumā kamā rabbayānī ṣaghīrā). Musamman lokacin da suka tsufa, suna buƙatar haƙuri da tausayi fiye da kowane lokaci. Kuma kada a manta: babu ɗa’a ga kowa idan ya umarci abin da yake saɓo ne ga Allah, amma ko a lokacin ma ana mu’amala da iyaye da ladabi da mutunci.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-4">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 04</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">الْمُحَافَظَةُ عَلَى الْعِبَادَةِ</h2>
+      <div class="chapter-title-ha">Kiyaye Ibada</div>
+      
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> لِمَاذَا خَلَقَنَا اللَّهُ تَعَالَى؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> خَلَقَنَا لِنَعْبُدَهُ وَحْدَهُ لَا شَرِيكَ لَهُ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا أَعْظَمُ الْعِبَادَاتِ بَعْدَ الشَّهَادَتَيْنِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> الصَّلَوَاتُ الْخَمْسُ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> هَلْ يَجُوزُ لِي تَرْكُ الصَّلَاةِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> لَا يَجُوزُ لِي تَرْكُهَا، بَلْ أُحَافِظُ عَلَيْهَا فِي أَوْقَاتِهَا.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا بَعْضُ الْعِبَادَاتِ الَّتِي أَتَقَرَّبُ بِهَا إِلَى اللَّهِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> الصَّلَاةُ، وَالصِّيَامُ، وَالدُّعَاءُ، وَقِرَاءَةُ الْقُرْآنِ، وَالذِّكْرُ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿وَمَا خَلَقْتُ الْجِنَّ وَالْإِنْسَ إِلَّا لِيَعْبُدُونِ﴾ [الذَّارِيَاتِ: ٥٦].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ». مُتَّفَقٌ عَلَيْهِ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: مَا الْعِبَادَةُ الَّتِي تُحَافِظُ عَلَيْهَا كُلَّ يَوْمٍ، وَكَيْفَ تَزِيدُ مِنْهَا؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me ya sa Allah Maɗaukaki Ya halicce mu?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ya halicce mu ne domin mu bauta masa Shi kaɗai, ba tare da abokin tarayya ba.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Wace ce mafi girman ibadu bayan kalmomin shahada guda biyu?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Salloli biyar na farilla.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Shin ya halatta in bar sallah?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Bai halatta in bar ta ba, sai dai in kiyaye ta a lokutanta.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Waɗanne ne wasu daga cikin ibadun da zan kusanci Allah da su?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Sallah, da azumi, da addu’a, da karatun Alƙur’ani, da ambaton Allah (zikiri).</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Ban halicci aljanu da mutane ba sai domin su bauta mini.” [Suratuz Zariyat: 56].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Mafi soyuwar ayyuka a wajen Allah su ne waɗanda aka fi dawwama a kansu ko da kuwa kaɗan ne.” [Bukhari da Muslim sun ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Wace ibada ce kake kiyaye ta a kowace rana, kuma ta yaya za ka ƙara kaimi a kanta?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Babbar hikimar halittar ɗan Adam da aljanu ita ce bauta wa Allah shi kaɗai (Tauhidi). Sallah ita ce ginshiƙin addini kuma mafi girman ibada bayan shahada, don haka bai kamata musulmi ya yi wasa da ita ko ya jinkirta ta ba. Bayan farillai, bawa yana ƙara kusantar Allah ta hanyar azumi, addu’a, karatun Alƙur’ani da azkar na safe da yamma. Hadisin Annabi (ﷺ) ya koya mana babbar ƙa’ida: aikin alheri mai ɗorewa ko da kaɗan ne (kamar shafukan Alƙur’ani guda biyu ko zikiri kaɗan kowace rana) ya fi soyuwa a wajen Allah fiye da aiki mai yawa da za a bari bayan ’yan kwanaki.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-5">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 05</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">حُسْنُ مُعَامَلَةِ النَّاسِ</h2>
+      <div class="chapter-title-ha">Kyautata Mu’amala</div>
+      <div class="chapter-subtitle">Kyautata Mu’amala da Mutane</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ يُعَامِلُ الْمُسْلِمُ النَّاسَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يُعَامِلُهُمْ بِاللُّطْفِ وَالِاحْتِرَامِ وَالْأَخْلَاقِ الْحَسَنَةِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا أَقُولُ عِنْدَمَا أَلْقَى إِخْوَانِي؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أُفْشِي السَّلَامَ، وَأَتَبَسَّمُ فِي وُجُوهِهِمْ، وَأُكَلِّمُهُمْ بِطِيبِ الْكَلَامِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> هَلْ يَجُوزُ لِي أَنْ أُؤْذِيَ جِيرَانِي أَوْ زُمَلَائِي؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> لَا يَجُوزُ لِي أَنْ أُؤْذِيَ أَحَدًا بِلِسَانِي أَوْ يَدِي.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا ثَمَرَةُ حُسْنِ الْخُلُقِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> مَحَبَّةُ اللَّهِ، وَمَحَبَّةُ النَّاسِ، وَثِقَلُ الْمِيزَانِ يَوْمَ الْقِيَامَةِ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿وَقُولُوا لِلنَّاسِ حُسْنًا﴾ [الْبَقَرَةِ: ٨٣].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ، وَأَتْبِعِ السَّيِّئَةَ الْحَسَنَةَ تَمْحُهَا، وَخَالِقِ النَّاسَ بِخُلُقٍ حَسَنٍ». رَوَاهُ التِّرْمِذِيُّ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: مَا الْكَلِمَةُ الطَّيِّبَةُ أَوِ الْمُسَاعَدَةُ الَّتِي تُقَدِّمُهَا لِغَيْرِكَ الْيَوْمَ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya Musulmi yake mu’amala da mutane?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Yana mu’amala da su da tausasawa, da girmamawa, da kyawawan halaye.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me zan ce idan na haɗu da ’yan’uwana?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Zan yaɗa sallama, in yi murmushi a fuskokinsu, kuma in yi musu magana mai daɗi.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Shin ya halatta in cuci maƙwabtana ko abokan karatuna?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Bai halatta in cuci kowa da harshena ko da hannuna ba.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne amfanin kyawawan halaye?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Samun son Allah, da soyayyar mutane, da nauyin mizani a ranar Alƙiyama.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Kuma ku faɗi kyakkyawar magana ga mutane.” [Suratul Baƙara: 83].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Ka ji tsoron Allah a duk inda kake, kuma ka bi mummunan aiki da kyakkyawa sai ya shafe shi, kuma ka yi mu’amala da mutane da kyawawan halaye.” [Tirmizi ya ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Wace magana ce mai daɗi ko taimako da za ka yi wa wani a yau?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Addinin Musulunci addini ne na kyawawan halaye da zamantakewa mai tsafta. Musulmi na gari ba ya cutar da maƙwabtansa, ba ya zagin mutane, kuma ba ya wulaƙanta ƙanana ko tsofaffi. Yaɗa sallama, sakin fuska, tausasawa wajen magana da taimakon mai buƙata suna jawo soyayyar Allah da amincin al’umma. Saboda haka, ka kiyaye harshenka daga ɓatanci da gulma, ka zama mai haɗa kai da yafiya ga ’yan’uwanka.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-6">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 06</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">الصَّبْرُ وَالْحِلْمُ</h2>
+      <div class="chapter-title-ha">Haƙuri da Juriya</div>
+      
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا هُوَ الصَّبْرُ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> حَبْسُ النَّفْسِ عَلَى طَاعَةِ اللَّهِ، وَعَنْ مَعْصِيَتِهِ، وَعَلَى أَقْدَارِهِ الْمُؤْلِمَةِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا يَفْعَلُ الْمُؤْمِنُ إِذَا أَصَابَتْهُ مُصِيبَةٌ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يَصْبِرُ وَيَقُولُ: إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ أَتَصَرَّفُ عِنْدَ الْغَضَبِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أَكْظِمُ غَيْظِي، وَأَتَعَوَّذُ بِاللَّهِ مِنَ الشَّيْطَانِ، وَأَتَجَنَّبُ الْإِسَاءَةَ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا جَزَاءُ الصَّابِرِينَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> مَعِيَّةُ اللَّهِ وَمَحَبَّتُهُ وَالْأَجْرُ الْعَظِيمُ فِي الْجَنَّةِ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ﴾ [الْبَقَرَةِ: ١٥٣].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «عَجَبًا لِأَمْرِ الْمُؤْمِنِ، إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ، وَلَيْسَ ذَاكَ لِأَحَدٍ إِلَّا لِلْمُؤْمِنِ، إِنْ أَصَابَتْهُ سَرَّاءُ شَكَرَ فَكَانَ خَيْرًا لَهُ، وَإِنْ أَصَابَتْهُ ضَرَّاءُ صَبَرَ فَكَانَ خَيْرًا لَهُ». رَوَاهُ مُسْلِمٌ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: كَيْفَ تَضْبِطُ نَفْسَكَ إِذَا أَغْضَبَكَ أَحَدُ أَصْدِقَائِكَ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne haƙuri?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Kame kai a kan ɗa’ar Allah, da barin saɓonsa, da juriya a kan ƙaddarorinsa masu zafi.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me mumini yake yi idan masifa ta same shi?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Yana yin haƙuri ya ce: “Innā lillāhi wa innā ilayhi rāji’ūn” (Daga Allah muke kuma zuwa gare Shi za mu koma).</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Yaya zan yi idan na yi fushi?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Zan haɗiye fushina, in nemi tsarin Allah daga Shaiɗan, kuma in guji yin mugun aiki.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne sakamakon masu haƙuri?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Kasancewar Allah tare da su, da sonsa, da lada mai girma a cikin Aljanna.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Ya ku waɗanda suka yi imani! Ku nemi taimako da haƙuri da sallah. Lallai Allah yana tare da masu haƙuri.” [Suratul Baƙara: 153].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Abin mamaki ne ga al’amarin mumini! Lallai dukkan al’amarinsa alheri ne, kuma hakan ba ya samuwa ga kowa sai mumini: idan farin ciki ya same shi sai ya gode wa Allah, sai ya zama alheri gare shi; idan kuma tsanani ya same shi sai ya yi haƙuri, sai ya zama alheri gare shi.” [Muslim ya ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ta yaya za ka mallaki zuciyarka idan wani abokinka ya fusata ka?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Haƙuri yana da fuskoki uku: haƙuri a kan yin ibada (kamar sallah da azumi da neman ilimi), haƙuri a kan barin zunubai, da haƙuri a kan jarrabawar rayuwa kamar rashin lafiya ko rashi ko cutarwar mutane. Hakika rayuwa ba ta tafiya a kan jin daɗi kullum; sai an haɗa da juriya da danne fushi. Duk wanda ya koya wa kansa haƙuri tun yana ƙarami, zai girma da natsuwa, hikima da kusanci ga Allah.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-7">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 07</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">التَّوَكُّلُ عَلَى اللَّهِ</h2>
+      <div class="chapter-title-ha">Dogaro ga Allah</div>
+      
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا مَعْنَى التَّوَكُّلِ عَلَى اللَّهِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> صِدْقُ اعْتِمَادِ الْقَلْبِ عَلَى اللَّهِ تَعَالَى مَعَ الْأَخْذِ بِالْأَسْبَابِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> هَلْ يَتْرُكُ الْمُتَوَكِّلُ الْعَمَلَ وَالسَّعْيَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> لَا، بَلْ يَجْتَهِدُ فِي دُرُوسِهِ وَعَمَلِهِ ثُمَّ يَتَوَكَّلُ عَلَى اللَّهِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا أَقُولُ عِنْدَ الْخُرُوجِ مِنَ الْبَيْتِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا فَائِدَةُ التَّوَكُّلِ عَلَى اللَّهِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يَكْفِي اللَّهُ الْعَبْدَ وَيَحْفَظُهُ وَيَرْزُقُهُ الطُّمَأْنِينَةَ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾ [الطَّلَاقِ: ٣].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «لَوْ أَنَّكُمْ تَتَوَكَّلُونَ عَلَى اللَّهِ حَقَّ تَوَكُّلِهِ لَرَزَقَكُمْ كَمَا يَرْزُقُ الطَّيْرَ، تَغْدُو خِمَاصًا وَتَرُوحُ بِطَانًا». رَوَاهُ التِّرْمِذِيُّ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: كَيْفَ تَجْمَعُ بَيْنَ الِاجْتِهَادِ فِي الْمُذَاكَرَةِ وَالتَّوَكُّلِ عَلَى اللَّهِ قَبْلَ الِامْتِحَانِ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne ma’anar dogaro ga Allah (Tawakkali)?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Gaskiyar dogaron zuciya ga Allah Maɗaukaki tare da yin sababi (ƙoƙari).</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Shin mai tawakkali yana barin aiki da nema?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> A’a, yana ƙoƙari a karatunsa da aikinsa sannan ya dogara ga Allah.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me zan ce idan ina fita daga gida?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> “Bismillāh, tawakkaltu ‘alallāh, wa lā ḥawla wa lā quwwata illā billāh.”</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne amfanin dogaro ga Allah?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Allah Yana isar wa bawa, Ya kare shi, kuma Ya ba shi natsuwar zuciya.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Kuma duk wanda ya dogara ga Allah, to Shi ne mai isar masa.” [Suratuṭ Ṭalaƙ: 3].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Da kun kasance kuna dogara ga Allah haƙiƙanin dogaro, da Ya azurta ku kamar yadda Yake azurta tsuntsaye; suna fita da safe da yunwa, su dawo da yamma a ƙoshe.” [Tirmizi ya ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ta yaya za ka haɗa tsakanin ƙoƙarin karatu da dogaro ga Allah kafin jarabawa?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Tawakkali ba ya nufin kasala ko zama a gida ba tare da aiki ba. Tsuntsaye ma suna tashi da sassafe don neman abinci, sannan Allah Yana ba su rabo. Haka ɗalibin ilimi: yana yin bitar karatunsa sosai, yana kiyaye lafiyarsa, kuma yana addu’a da dogaro cewa nasara tana hannun Allah Shi kaɗai. Wanda zuciyarsa take dogare ga Allah ba ya tsoron talauci ko gazawa, domin ya san Allah ba Ya tozarta wanda ya dogara gare Shi.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-8">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 08</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">شُكْرُ اللَّهِ عَلَى نِعَمِهِ</h2>
+      <div class="chapter-title-ha">Gode wa Allah</div>
+      <div class="chapter-subtitle">Gode wa Allah a Kan Ni’imominsa</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا هِيَ نِعَمُ اللَّهِ عَلَيْنَا؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> نِعَمُ اللَّهِ كَثِيرَةٌ لَا تُحْصَى، كَالْإِسْلَامِ وَالصِّحَّةِ وَالْعَقْلِ وَالرِّزْقِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ نَشْكُرُ اللَّهَ تَعَالَى؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِالِاعْتِرَافِ بِالْقَلْبِ، وَالْحَمْدِ بِاللِّسَانِ، وَطَاعَةِ اللَّهِ بِالْجَوَارِحِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> هَلْ نَشْكُرُ النَّاسَ إِذَا أَحْسَنُوا إِلَيْنَا؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> نَعَمْ، نَشْكُرُهُمْ وَنَدْعُو لَهُمْ وَنَقُولُ: جَزَاكُمُ اللَّهُ خَيْرًا.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا وَعَدَ اللَّهُ الشَّاكِرِينَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> وَعَدَهُمْ بِالْمَزِيدِ مِنَ النِّعَمِ وَالْبَرَكَةِ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِنْ شَكَرْتُمْ لَأَزِيدَنَّكُمْ﴾ [إِبْرَاهِيمَ: ٧].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «مَنْ لَا يَشْكُرِ النَّاسَ لَا يَشْكُرِ اللَّهَ». رَوَاهُ التِّرْمِذِيُّ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: اذْكُرْ ثَلَاثَ نِعَمٍ أَنْعَمَ اللَّهُ بِهَا عَلَيْكَ الْيَوْمَ، وَكَيْفَ تَشْكُرُهُ عَلَيْهَا؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Waɗanne ne ni’imomin Allah a kanmu?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ni’imomin Allah suna da yawa ba sa ƙirguwa, kamar Musulunci, da lafiya, da hankali, da arziki.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya muke gode wa Allah Maɗaukaki?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ta hanyar shaida ni’imar a zuciya, da gode masa da harshe (Alhamdulillāh), da yin ɗa’a da gaɓɓai.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Shin muna gode wa mutane idan suka kyautata mana?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Na’am, muna gode musu, muna yi musu addu’a muna cewa: “Jazākumullāhu khayran.”</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me Allah Ya yi wa masu godiya alƙawari?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ya yi musu alƙawarin ƙarin ni’imomi da albarka.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Kuma a lokacin da Ubangijinku Ya sanar cewa: Lallai idan kun gode, haƙiƙa Zan ƙara muku.” [Suratu Ibrahim: 7].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Wanda ba ya gode wa mutane, ba ya gode wa Allah.” [Tirmizi ya ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ka ambaci ni’imomi uku da Allah Ya yi maka a yau, kuma ta yaya za ka gode masa a kansu?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Godiya (Shukru) ita ce maɓallin kiyaye ni’ima da jawo ƙarin albarka. Shukru ba yana tsayawa a faɗin “Alhamdulillāh” da baki kawai ba; yana nufin amfani da kowace ni’ima a abin da Allah Yake so: idanu su kalli alheri, kunnuwa su ji karatu da wa’azi, dukiya ta taimaki marasa ƙarfi, lafiya kuma ta taimaka wajen ibada. Haka nan girmama mutanen da Allah Ya sanya su silar alheri a gare mu—kamar iyaye da malamai—yana cikin cikar godiya ga Allah.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-9">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 09</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">الصِّدْقُ وَالْأَمَانَةُ</h2>
+      <div class="chapter-title-ha">Gaskiya da Amana</div>
+      <div class="chapter-subtitle">Gaskiya da Riƙon Amana</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا هُوَ الصِّدْقُ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> مُطَابَقَةُ الْقَوْلِ لِلْحَقِيقَةِ، وَالْإِخْلَاصُ فِي الْعَمَلِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> هَلْ يَكْذِبُ الْمُؤْمِنُ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> لَا، لِأَنَّ الْكَذِبَ مِنْ صِفَاتِ الْمُنَافِقِينَ وَيَهْدِي إِلَى الْفُجُورِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ أَكُونُ أَمِينًا؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِأَدَاءِ الْحُقُوقِ، وَحِفْظِ الْأَسْرَارِ، وَعَدَمِ الْغِشِّ فِي الْعَمَلِ وَالدِّرَاسَةِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> إِلَى أَيْنَ يَهْدِي الصِّدْقُ صَاحِبَهُ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يَهْدِي إِلَى الْبِرِّ وَإِلَى الْجَنَّةِ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَكُونُوا مَعَ الصَّادِقِينَ﴾ [التَّوْبَةِ: ١١٩].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ». مُتَّفَقٌ عَلَيْهِ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: لِمَاذَا يَنْبَغِي لَكَ أَنْ تَقُولَ الصِّدْقَ وَلَوْ أَخْطَأْتَ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne gaskiya?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Daidaituwar magana da abin da yake haƙiƙa, da ikhlasi a cikin aiki.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Shin mumini yana yin ƙarya?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> A’a, domin ƙarya tana daga cikin halayen munafukai kuma tana jawo ɓarna.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya zan zama mai riƙon amana?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ta hanyar sauke haƙƙoƙi, da kiyaye sirri, da rashin yin ha’inci a aiki da karatu.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ina ne gaskiya take shiryar da ma’abocinta?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Tana shiryarwa zuwa ga aikin alheri da kuma Aljanna.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Ya ku waɗanda suka yi imani! Ku ji tsoron Allah kuma ku kasance tare da masu gaskiya.” [Suratut Tawba: 119].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Lallai gaskiya tana shiryarwa zuwa ga aikin alheri, kuma aikin alheri yana shiryarwa zuwa ga Aljanna.” [Bukhari da Muslim sun ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Me ya sa ya kamata ka faɗi gaskiya ko da kuwa ka yi kuskure?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Gaskiya da amana su ne ado mafi girma a rayuwar Annabi Muhammadu (ﷺ), har mutanen Makka suna kiransa “Aṣ-Ṣādiqul-Amīn” (Mai gaskiya, Mai amana) tun kafin a aiko shi da annabta. Yaro ko ɗalibi da yake faɗin gaskiya kuma ba ya satar amsa ko yaudara a jarabawa, Allah Yana sanya albarka a iliminsa da rayuwarsa, kuma mutane su amince masa. A koda yaushe gaskiya ita ce mafita ko da a lokacin da ake jin tsoron fuskantar gaskiyar.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-10">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 10</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">طَلَبُ الْعِلْمِ وَأَدَبُهُ</h2>
+      <div class="chapter-title-ha">Ladabin Neman Ilimi</div>
+      <div class="chapter-subtitle">Neman Ilimi da Ladabinsa</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا فَضْلُ طَلَبِ الْعِلْمِ النَّافِعِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يَرْفَعُ اللَّهُ بِهِ الدَّرَجَاتِ، وَيُسَهِّلُ بِهِ الطَّرِيقَ إِلَى الْجَنَّةِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> لِمَاذَا نَطْلُبُ الْعِلْمَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> لِرِضَا اللَّهِ تَعَالَى، وَلِنَعْبُدَهُ عَلَى بَصِيرَةٍ، وَلِنَنْفَعَ النَّاسَ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ يَتَأَدَّبُ الطَّالِبُ مَعَ مُعَلِّمِهِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يَحْتَرِمُهُ، وَيُنْصِتُ إِلَيْهِ، وَيَدْعُو لَهُ بِالْخَيْرِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا ثَمَرَةُ الْعِلْمِ الصَّحِيحِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> الْخَشْيَةُ مِنَ اللَّهِ، وَالتَّوَاضُعُ، وَالْعَمَلُ الصَّالِحُ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾ [طَهَ: ١١٤].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ». رَوَاهُ مُسْلِمٌ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: كَيْفَ تَسْتَفِيدُ مِنْ وَقْتِكَ كُلَّ يَوْمٍ فِي تَعَلُّمِ الْقُرْآنِ وَالسُّنَّةِ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne falalar neman ilimi mai amfani?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Allah Yana ɗaukaka darajoji da shi, kuma Ya sauƙaƙe hanyar zuwa Aljanna.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Saboda me muke neman ilimi?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Don neman yardar Allah, da bauta masa bisa sani, da amfanar da mutane.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya ɗalibi yake nuna ladabi ga malaminsa?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Yana girmama shi, yana saurarensa da natsuwa, kuma yana yi masa addu’ar alheri.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne sakamakon ilimi na gaskiya?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Tsoron Allah, da ƙasƙantar da kai, da yin aiki na gari.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Kuma ka ce: Ya Ubangijina, Ka ƙara mini ilimi.” [Suratu Ṭaha: 114].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Wanda ya bi wata hanya yana neman ilimi a cikinta, Allah zai sauƙaƙe masa hanya zuwa Aljanna saboda ita.” [Muslim ya ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ta yaya za ka amfana da lokacinka a kowace rana wajen koyon Alƙur’ani da Sunnah?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Ilimi haske ne da yake shiryar da ɗan Adam a cikin duhun jahilci. Duk ɗalibin da yake son albarka a karatunsa ya tsarkake niyyarsa don Allah, ya girmama malaminsa, ya kiyaye lokacinsa, kuma ya yi aiki da abin da ya koya. Ladabi shi ne riga mafi kyau ga ilimi; idan ilimi ya haɗu da ladabi da tawali’u, yana zama sanadin shiriya da ɗaukaka a duniya da lahira.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-11">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 11</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">حِفْظُ اللِّسَانِ وَاجْتِنَابُ الْغِيبَةِ</h2>
+      <div class="chapter-title-ha">Kiyaye Harshe</div>
+      <div class="chapter-subtitle">Kiyaye Harshe da Nisantar Gulma</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> لِمَاذَا يَجِبُ عَلَيَّ حِفْظُ لِسَانِي؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> لِأَنَّ كُلَّ كَلِمَةٍ أَنْطِقُ بِهَا مَكْتُوبَةٌ عِنْدَ اللَّهِ، وَسَأُحَاسَبُ عَلَيْهَا.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا أَجْتَنِبُ مِنْ آفَاتِ اللِّسَانِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أَجْتَنِبُ الْكَذِبَ، وَالْغِيبَةَ، وَالنَّمِيمَةَ، وَالسَّبَّ، وَالِاسْتِهْزَاءَ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> بِمَاذَا أَسْتَعْمِلُ لِسَانِي فِي الْخَيْرِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِذِكْرِ اللَّهِ، وَتِلَاوَةِ الْقُرْآنِ، وَالصِّدْقِ، وَالْكَلِمَةِ الطَّيِّبَةِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا أَفْعَلُ إِذَا لَمْ يَكُنْ عِنْدِي كَلَامٌ نَافِعٌ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أَصْمُتُ، لِأَنَّ الصَّمْتَ سَلَامَةٌ وَحِكْمَةٌ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿مَا يَلْفِظُ مِنْ قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌ﴾ [ق: ١٨].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ». مُتَّفَقٌ عَلَيْهِ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: كَيْفَ تَحْفَظُ لِسَانَكَ إِذَا سَمِعْتَ مَنْ يَتَكَلَّمُ فِي غَيْرِهِ بِسُوءٍ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me ya sa ya wajaba in kiyaye harshena?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Domin kowace kalma da na furta ana rubuta ta a wajen Allah, kuma za a yi mini hisabi a kanta.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Waɗanne cututtuka na harshe ya kamata in guje musu?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Zan guji ƙarya, da gulma, da annamimanci, da zagi, da izgili.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Da me zan yi amfani da harshena wajen alheri?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Da ambaton Allah, da karatun Alƙur’ani, da gaskiya, da kyakkyawar magana.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me zan yi idan ba ni da magana mai amfani?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Zan yi shiru, domin shiru aminci ne kuma hikima ne.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Ba ya furta wata magana sai akwai mai tsaro a kusa da shi, halartacce.” [Suratu Ƙaf: 18].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Wanda yake yin imani da Allah da ranar Lahira, to ya faɗi alheri ko ya yi shiru.” [Bukhari da Muslim sun ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ta yaya za ka kiyaye harshenka idan ka ji wani yana gulmar ɗan’uwansa?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Harshe ƙaramar gaɓa ce a jikin mutum, amma tana da girman haɗari ko girman alheri. Mala’iku suna rubuta dukkan abin da muke faɗa ko muke rubutawa. Gulma (faɗar aibin mutum bayan idonsa), zagi da yaɗa jita-jita suna cinye ladan ayyukan alheri. Saboda haka, ɗalibin ilimi ya saba da kyakkyawar magana, idan kuma magana ba ta da amfani ya zaɓi shiru don kare mutuncinsa da addininsa.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-12">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 12</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">الْحَيَاءُ وَالتَّوَاضُعُ</h2>
+      <div class="chapter-title-ha">Kunya da Tawali’u</div>
+      <div class="chapter-subtitle">Kunya da Ƙasƙantar da Kai</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا هُوَ الْحَيَاءُ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> خُلُقٌ يَدْعُو إِلَى تَرْكِ الْقَبِيحِ وَفِعْلِ الْجَمِيلِ، وَهُوَ شُعْبَةٌ مِنَ الْإِيمَانِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مِمَّنْ يَسْتَحْيِي الْمُسْلِمُ أَوَّلًا؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يَسْتَحْيِي مِنَ اللَّهِ تَعَالَى أَنْ يَرَاهُ عَلَى مَعْصِيَةٍ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا مَعْنَى التَّوَاضُعِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> لِينُ الْجَانِبِ لِلنَّاسِ، وَقَبُولُ الْحَقِّ، وَتَرْكُ الْكِبْرِ وَالْفَخْرِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا عَاقِبَةُ الْمُتَوَاضِعِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> يَرْفَعُهُ اللَّهُ فِي الدُّنْيَا وَالْآخِرَةِ، وَيُحِبُّهُ النَّاسُ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿وَعِبَادُ الرَّحْمَٰنِ الَّذِينَ يَمْشُونَ عَلَى الْأَرْضِ هَوْنًا﴾ [الْفُرْقَانِ: ٦٣].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «الْحَيَاءُ لَا يَأْتِي إِلَّا بِخَيْرٍ». مُتَّفَقٌ عَلَيْهِ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: كَيْفَ تَتَوَاضَعُ مَعَ أَصْحَابِكَ وَلَا تَتَكَبَّرُ عَلَى أَحَدٍ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne kunya (Haya’)?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Dabi’a ce da take kira zuwa ga barin mummunan abu da aikata kyakkyawa, kuma tana cikin rassan imani.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Wa ya fi cancanta Musulmi ya ji kunyarsa da farko?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ya ji kunyar Allah Maɗaukaki don kada Ya gan shi yana saɓo.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne ma’anar ƙasƙantar da kai (Tawali’u)?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Sauƙin hali ga mutane, da karɓar gaskiya, da barin girman kai da alfahari.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne ƙarshen mai ƙasƙantar da kai?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Allah Yana ɗaukaka shi a duniya da lahira, kuma mutane suna son sa.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Kuma bayin Mai rahama su ne waɗanda suke tafiya a kan ƙasa cikin natsuwa da tawali’u.” [Suratul Furƙan: 63].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Kunya ba ta kawo komai sai alheri.” [Bukhari da Muslim sun ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ta yaya za ka nuna ƙasƙantar da kai ga abokanka ba tare da ka yi wa kowa girman kai ba?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Kunya tana hana mutum aikata abin kunya a fili da a ɓoye, domin ya san Allah Yana ganin sa a ko’ina. Haka kuma tawali’u yana kare zuciya daga girman kai—halin da ya halaka Shaiɗan. Wanda ya ƙasƙantar da kansa saboda Allah ba ya raina talaka ko ƙarami, kuma idan aka nuna masa gaskiya yana karɓa da hannu biyu.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-13">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 13</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">النَّظَافَةُ وَالطَّهَارَةُ</h2>
+      <div class="chapter-title-ha">Tsafta da Tsarki</div>
+      
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا مَكَانَةُ الطَّهَارَةِ فِي الْإِسْلَامِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> الطَّهَارَةُ شَطْرُ الْإِيمَانِ وَشَرْطٌ لِصِحَّةِ الصَّلَاةِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا أُنَظِّفُ كُلَّ يَوْمٍ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أُنَظِّفُ بَدَنِي، وَثِيَابِي، وَفَمِي بِالسِّوَاكِ، وَمَكَانَ نَوْمِي وَدِرَاسَتِي.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> كَيْفَ أُحَافِظُ عَلَى نَظَافَةِ الْمَسْجِدِ وَالْمَدْرَسَةِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> لَا أَرْمِي الْأَوْسَاخَ، وَأُمِيطُ الْأَذَى عَنِ الطَّرِيقِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا طَهَارَةُ الْقَلْبِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> سَلَامَتُهُ مِنَ الشِّرْكِ، وَالْحَسَدِ، وَالْحِقْدِ، وَالْغِلِّ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿إِنَّ اللَّهَ يُحِبُّ التَّوَّابِينَ وَيُحِبُّ الْمُتَطَهِّرِينَ﴾ [الْبَقَرَةِ: ٢٢٢].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «الطُّهُورُ شَطْرُ الْإِيمَانِ». رَوَاهُ مُسْلِمٌ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: كَيْفَ تَجْمَعُ بَيْنَ نَظَافَةِ الظَّاهِرِ وَطَهَارَةِ الْقَلْبِ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Wane matsayi tsarki yake da shi a Musulunci?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Tsarki rabin imani ne kuma sharadi ne na ingancin sallah.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me ya kamata in tsaftace a kowace rana?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Zan tsaftace jikina, da tufafina, da bakina da asuwaki, da wurin kwana da karatu.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Ta yaya zan kiyaye tsaftar masallaci da makaranta?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Ba zan zubar da shara ba, kuma zan kawar da abin cutarwa daga hanya.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne tsarkin zuciya?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Kuɓutarta daga shirka, da hassada, da ƙiyayya, da ƙullaci.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Lallai Allah Yana son masu yawan tuba, kuma Yana son masu yawan tsarkake kansu.” [Suratul Baƙara: 222].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Tsarki rabin imani ne.” [Muslim ya ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ta yaya za ka haɗa tsaftar jiki da tufafi tare da tsarkin zuciya?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Musulunci ya wajabta tsafta a jiki, tufafi da muhalli ta hanyar alwala, wanka, asuwaki da kawar da ƙazanta. A gefe guda kuma, tsarkin zuciya daga hassada, ƙarya da ƙiyayya shi ne tushen hasken ibada. Yaro mai tsafta a jiki da zuciya yana samun lafiya, ƙaunar Allah da girmamawa daga jama’a.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-14">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 14</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">حِفْظُ الْوَقْتِ وَصُحْبَةُ الْأَخْيَارِ</h2>
+      <div class="chapter-title-ha">Kiyaye Lokaci</div>
+      <div class="chapter-subtitle">Kiyaye Lokaci da Abota da Mutanen Kirki</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا قِيمَةُ الْوَقْتِ فِي حَيَاةِ الْمُسْلِمِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> الْوَقْتُ هُوَ الْحَيَاةُ، وَنِعْمَةٌ عَظِيمَةٌ سَيُسْأَلُ عَنْهَا الْإِنْسَانُ يَوْمَ الْقِيَامَةِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> فِيمَ أَقْضِي وَقْتِي كُلَّ يَوْمٍ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> فِي طَاعَةِ اللَّهِ، وَالْمُذَاكَرَةِ، وَمُسَاعَدَةِ أَهْلِي، وَالرَّاحَةِ الْمُبَاحَةِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَنْ أَخْتَارُ لِلصُّحْبَةِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أَخْتَارُ الصَّالِحِينَ الَّذِينَ يُذَكِّرُونَنِي بِاللَّهِ وَيُعِينُونَنِي عَلَى الْخَيْرِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مِمَّنْ أَحْذَرُ فِي الصُّحْبَةِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أَحْذَرُ مِنْ جَلِيسِ السُّوءِ الَّذِي يُضَيِّعُ وَقْتِي وَيَدْعُونِي إِلَى الشَّرِّ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿وَالْعَصْرِ ۝ إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ ۝ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ﴾ [الْعَصْرِ: ١-٣].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ: الصِّحَّةُ وَالْفَرَاغُ». رَوَاهُ الْبُخَارِيُّ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: كَيْفَ تُنَظِّمُ وَقْتَكَ بَيْنَ الصَّلَاةِ وَالدِّرَاسَةِ وَاللَّعِبِ الْمُبَاحِ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Wace ƙima lokaci yake da ita a rayuwar Musulmi?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Lokaci shi ne rayuwa, kuma babbar ni’ima ce da za a tambayi mutum a kanta ranar Alƙiyama.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> A me zan ciyar da lokacina a kowace rana?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> A ɗa’ar Allah, da karatu, da taimaka wa iyalina, da hutu na halal.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Wa zan zaɓa don abota?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Zan zaɓi mutanen kirki waɗanda suke tunatar da ni Allah suna taimaka mini a kan alheri.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Wa zan kiyaye kaina da shi wajen abota?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Zan guji mugun aboki wanda yake ɓata mini lokaci yana kira na zuwa ga sharri.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Ina rantsuwa da zamani (lokaci). Lallai mutum yana cikin hasara. Sai waɗanda suka yi imani kuma suka aikata ayyuka na gari.” [Suratul Asr: 1–3].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Ni’imomi biyu da mutane da yawa suke yin hasararsu: lafiya da lokacin hutu.” [Bukhari ya ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Ta yaya za ka tsara lokacinka tsakanin sallah, da karatu, da wasa na halal?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Lokaci kamar zinariya yake; duk ranar da ta wuce ba ta dawowa har abada. Aboki nagari yana taimaka maka wajen sallah, karatu da kiyaye lokaci, yayin da mugun aboki yake jan mutum zuwa wasa da sakaci. Saboda haka, ka tsara jadawalin rayuwarka tun kana ƙarami, ka rage ɓata lokaci a waya ko wasannin da ba su da amfani.</p>
+    </div>
+  </section>
+
+  <section class="chapter-page" id="sec-chapter-15">
+    <header class="chapter-header">
+      <div class="chapter-badge">Babi na 15</div>
+      <h2 class="chapter-title-ar" dir="rtl" lang="ar">التَّوْبَةُ وَخَاتِمَةُ الْكِتَابِ</h2>
+      <div class="chapter-title-ha">Tuba da Rufe Littafi</div>
+      <div class="chapter-subtitle">Tuba da Kammala Littafi</div>
+    </header>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">1. Larabci</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">النَّصُّ الْعَرَبِيُّ</span>
+      </div>
+      <div class="qa-list" dir="rtl" lang="ar">
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">١</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَاذَا أَفْعَلُ إِذَا وَقَعْتُ فِي خَطَأٍ أَوْ ذَنْبٍ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أُسَارِعُ إِلَى التَّوْبَةِ وَالِاسْتِغْفَارِ، وَلَا أَيَأْسُ مِنْ رَحْمَةِ اللَّهِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٢</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا شُرُوطُ التَّوْبَةِ الصَّادِقَةِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> الْإِقْلَاعُ عَنِ الذَّنْبِ، وَالنَّدَمُ عَلَيْهِ، وَالْعَزْمُ عَلَى عَدَمِ الْعَوْدِ إِلَيْهِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٣</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> مَا وَاجِبِي بَعْدَ قِرَاءَةِ هَذَا الْكِتَابِ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> أَنْ أَعْمَلَ بِمَا تَعَلَّمْتُهُ، وَأَسْأَلَ اللَّهَ الثَّبَاتَ عَلَى الدِّينِ.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ar">
+          <div class="qa-num-badge">٤</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">س:</span> بِمَاذَا نَخْتِمُ هَذَا الْكِتَابَ الْمُبَارَكَ؟</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">ج:</span> بِالدُّعَاءِ لِأَنْفُسِنَا وَوَالِدِينَا وَالْمُسْلِمِينَ، وَالْحَمْدِ لِلَّهِ رَبِّ الْعَالَمِينَ.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="rtl" lang="ar">
+        <div class="box-label">الدَّلِيلُ مِنَ الْكِتَابِ وَالسُّنَّةِ</div>
+        <p class="evidence-text">قَالَ اللَّهُ تَعَالَى: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا تُوبُوا إِلَى اللَّهِ تَوْبَةً نَصُوحًا﴾ [التَّحْرِيمِ: ٨].</p><p class="evidence-text">وَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: «كُلُّ ابْنِ آدَمَ خَطَّاءٌ، وَخَيْرُ الْخَطَّائِينَ التَّوَّابُونَ». رَوَاهُ التِّرْمِذِيُّ.</p>
+      </div>
+      <div class="reflection-box" dir="rtl" lang="ar">
+        <div class="box-label">يَا غُلَامُ، فَكِّرْ!</div>
+        <p class="reflection-text">السُّؤَالُ: مَا أَجْمَلُ دَرْسٍ تَعَلَّمْتَهُ مِنْ هَذَا الْكِتَابِ وَتَعْزِمُ عَلَى الْعَمَلِ بِهِ؟</p>
+      </div>
+    </div>
+
+    
+<div class="orn-divider" aria-hidden="true">
+  <span class="orn-line"></span>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span class="orn-line"></span>
+</div>
+
+    <div class="lang-block">
+      <div class="section-kicker">
+        <span class="kicker-ha">2. Fassara da Hausa</span>
+        <span class="kicker-ar" dir="rtl" lang="ar">التَّرْجَمَةُ</span>
+      </div>
+      <div class="qa-list" dir="ltr" lang="ha">
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">1</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Me zan yi idan na faɗa cikin kuskure ko zunubi?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Zan gaggauta yin tuba da istigfari, kuma ba zan yanke ƙauna daga rahamar Allah ba.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">2</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Waɗanne ne sharuɗɗan tuba ta gaskiya?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Barin zunubin, da nadama a kansa, da ƙudurin rashin komawa gare shi.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">3</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Mene ne wajibina bayan karanta wannan littafi?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Yin aiki da abin da na koya, da roƙon Allah tabbatuwa a kan addini.</p>
+          </div>
+        </div>
+        <div class="qa-card qa-ha">
+          <div class="qa-num-badge">4</div>
+          <div class="qa-content">
+            <p class="qa-q"><span class="qa-prefix">T:</span> Da me za mu rufe wannan littafi mai albarka?</p>
+            <p class="qa-a"><span class="qa-prefix qa-prefix-a">A:</span> Da addu’a ga kanmu, da iyayenmu, da Musulmai, da godiya ga Allah Ubangijin talikai.</p>
+          </div>
+        </div></div>
+      <div class="evidence-box" dir="ltr" lang="ha">
+        <div class="box-label">Dalili daga Alƙur’ani da Sunnah</div>
+        <p class="evidence-text">Allah Maɗaukaki Ya ce: “Ya ku waɗanda suka yi imani! Ku tuba zuwa ga Allah tuba ta gaskiya.” [Suratut Tahrim: 8].</p><p class="evidence-text">Kuma Manzon Allah (ﷺ) ya ce: “Duk ɗan Adam mai yawan kuskure ne, kuma mafificin masu kuskure su ne masu yawan tuba.” [Tirmizi ya ruwaito].</p>
+      </div>
+      <div class="reflection-box reflection-workbook" dir="ltr" lang="ha">
+        <div class="box-label">Ya Yaro, Ka Yi Tunani!</div>
+        <p class="reflection-text">Tambaya: Wane darasi ne ya fi burge ka a cikin wannan littafi da kake ƙudurin yin aiki da shi?</p>
+        <div class="write-lines" aria-label="Wurin rubuta amsa">
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="explain-box" dir="ltr" lang="ha">
+      <div class="explain-label">Bayani da Fashin Baƙi</div>
+      <p>Kowane ɗan Adam yana iya yin kuskure, amma abin da Allah Yake so shi ne saurin komawa gare Shi da tuba da istigfari. Idan kuma haƙƙin wani mutum aka taɓa, ana mayar masa ko a nemi gafararsa. A ƙarshen wannan littafi na Hayatuka Ya Ghulam, muna roƙon Allah Ya amfanar da mai karatu da mawallafi da waɗanda suka taimaka wajen yaɗa wannan ilimi, Ya sanya mu cikin bayinsa na gari.<br /><br />Alhamdulillāhi Rabbil-‘Ālamīn.<br /><br />Marubuci: Sadiq Usman Muhammad</p>
+    </div>
+  </section>
+
+    <!-- CLOSING / COLOPHON -->
+    <section class="closing-page" aria-label="Kammalawa">
+      <div class="closing-box">
+        
+<svg width="64" height="64" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <rect x="25" y="25" width="70" height="70" rx="2"/>
+    <rect x="25" y="25" width="70" height="70" rx="2" transform="rotate(45 60 60)"/>
+    <circle cx="60" cy="60" r="20" stroke-width="1.4"/>
+    <circle cx="60" cy="60" r="6" fill="currentColor" fill-opacity="0.14" stroke-width="1.4"/>
+  </g>
+</svg>
+        <p class="closing-ar" dir="rtl" lang="ar">وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</p>
+        <p class="closing-ha">
+          Godiya ta tabbata ga Allah Ubangijin talikai. Tsira da aminci su tabbata ga Annabinmu Muhammadu (ﷺ), da iyalansa, da sahabbansa baki ɗaya. Muna roƙon Allah Ya sanya albarka a cikin wannan littafi, Ya amfanar da ɗalibai da malamai da shi, Ya kuma sanya shi a cikin mizanin kyawawan ayyuka. Amin.
+        </p>
+        <div class="closing-perm">
+          An ba da izinin bugawa da yin photocopy domin koyarwa da neman ilimin addinin Musulunci.
+        </div>
+        <div class="closing-meta">
+          <strong>Littafin:</strong> Hayatuka Ya Ghulam (Rayuwarka Ya Yaro)<br />
+          <strong>Marubuci:</strong> Sadiq Usman Muhammad (صَادِقُ عُثْمَانَ مُحَمَّدٍ)<br />
+          <strong>Manhaja:</strong> Ɗalibin Sunnah · sadiqusmanoc-beep.github.io/dalibin-sunnah<br />
+          <strong>Imel:</strong> sadiqusmanoc@gmail.com
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('monoToggle');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var on = document.body.classList.toggle('mono-mode');
+        btn.textContent = on ? 'Kalar Littafi' : 'Baki da Fari (Photocopy)';
+      });
+    })();
+  </script>
+</body>
+</html>
