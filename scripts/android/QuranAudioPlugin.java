@@ -18,6 +18,7 @@ import org.json.JSONException;
 public class QuranAudioPlugin extends Plugin {
 
     private static final int REQ_NOTIFICATIONS = 9001;
+    private volatile JSObject pendingNotificationTarget = null;
 
     @Override
     public void load() {
@@ -79,6 +80,45 @@ public class QuranAudioPlugin extends Plugin {
                 notifyListeners("error", payload);
             }
         });
+
+        if (getActivity() != null) {
+            handleLaunchOrNewIntent(getActivity().getIntent());
+        }
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        handleLaunchOrNewIntent(intent);
+    }
+
+    private void handleLaunchOrNewIntent(Intent intent) {
+        if (intent == null) return;
+        boolean shouldOpen =
+            QuranAudioService.ACTION_OPEN_PLAYING_QURAN.equals(intent.getAction()) ||
+            intent.getBooleanExtra(QuranAudioService.EXTRA_OPEN_PLAYING_QURAN, false);
+
+        if (!shouldOpen) return;
+
+        // Clear extra so screen rotation does not re-trigger the jump
+        intent.removeExtra(QuranAudioService.EXTRA_OPEN_PLAYING_QURAN);
+        if (QuranAudioService.ACTION_OPEN_PLAYING_QURAN.equals(intent.getAction())) {
+            intent.setAction(Intent.ACTION_MAIN);
+        }
+
+        QuranAudioService.PlaybackSnapshot snap = QuranAudioService.getActivePlaybackSnapshot();
+        if (snap.surahNumber <= 0) return;
+
+        JSObject payload = new JSObject();
+        payload.put("surahNumber", snap.surahNumber);
+        payload.put("surahName", snap.surahName);
+        payload.put("currentTime", snap.currentTime);
+        payload.put("duration", snap.duration);
+        payload.put("isPlaying", snap.isPlaying);
+        payload.put("token", System.currentTimeMillis());
+
+        pendingNotificationTarget = payload;
+        notifyListeners("notificationOpenSurah", payload);
     }
 
     @Override
@@ -113,11 +153,33 @@ public class QuranAudioPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void prepareUrl(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url != null && url.startsWith("https://")) {
+            QuranAudioService.prewarmUrlAsync(url);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void consumePendingNotificationTarget(PluginCall call) {
+        JSObject target = pendingNotificationTarget;
+        pendingNotificationTarget = null;
+        if (target != null) {
+            call.resolve(target);
+        } else {
+            JSObject empty = new JSObject();
+            empty.put("surahNumber", 0);
+            call.resolve(empty);
+        }
+    }
+
+    @PluginMethod
     public void play(PluginCall call) {
         String url = call.getString("url", "");
         String title = call.getString("title", "Noble Qur'an");
-        String artist = call.getString("artist", "Dalibin Sunnah");
-        String album = call.getString("album", "Dalibin Sunnah · Noble Qur'an");
+        String artist = call.getString("artist", "Ɗalibin Sunnah");
+        String album = call.getString("album", "Ɗalibin Sunnah · Noble Qur’an");
         Integer surahNumber = call.getInt("surahNumber", 0);
         String reciterServer = call.getString("reciterServer", "");
         Boolean repeat = call.getBoolean("repeat", false);

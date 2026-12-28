@@ -433,7 +433,7 @@ export const SettingsLegalAndDataSection: React.FC<
             )}
           </div>
         ) : (
-          <div className="rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/70 p-3.5 space-y-2.5">
+          <div className="animate-fade-up rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/70 p-3.5 space-y-2.5">
             <p className="text-xs text-rose-900 dark:text-rose-200">
               {confirmMode === 'cloud'
                 ? 'Permanently delete your synced cloud data and sign out?'

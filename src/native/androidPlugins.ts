@@ -13,7 +13,18 @@ export interface QuranAudioErrorEvent {
   message: string;
 }
 
+export interface QuranNotificationTargetEvent {
+  surahNumber: number;
+  surahName?: string;
+  currentTime: number;
+  duration: number;
+  isPlaying?: boolean;
+  token: number;
+}
+
 export interface QuranAudioPluginInterface {
+  prepareUrl(options: {url: string}): Promise<void>;
+  consumePendingNotificationTarget(): Promise<QuranNotificationTargetEvent>;
   play(options: {
     url: string;
     title: string;
@@ -40,6 +51,10 @@ export interface QuranAudioPluginInterface {
   addListener(
     eventName: 'trackChanged',
     listenerFunc: (event: {surahNumber: number; surahName: string}) => void,
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: 'notificationOpenSurah',
+    listenerFunc: (event: QuranNotificationTargetEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
     eventName: 'ended',

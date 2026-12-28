@@ -241,6 +241,47 @@ export const MoreView: React.FC<MoreViewProps> = ({
     );
   }
 
+  const [prevQaIdForAnim, setPrevQaIdForAnim] = useState<string | null>(selectedQaId);
+  const [qaDetailAnim, setQaDetailAnim] = useState<
+    'animate-view-in' | 'animate-view-back'
+  >('animate-view-in');
+  if (prevQaIdForAnim !== selectedQaId) {
+    const prevIdx = prevQaIdForAnim
+      ? QA_ITEMS.findIndex((item) => item.id === prevQaIdForAnim)
+      : -1;
+    const nextIdx = selectedQaId
+      ? QA_ITEMS.findIndex((item) => item.id === selectedQaId)
+      : -1;
+    setPrevQaIdForAnim(selectedQaId);
+    setQaDetailAnim(
+      prevIdx >= 0 && nextIdx >= 0 && nextIdx < prevIdx
+        ? 'animate-view-back'
+        : 'animate-view-in',
+    );
+  }
+
+  const [prevLessonIdForAnim, setPrevLessonIdForAnim] = useState<string | null>(
+    selectedCurriculumLessonId,
+  );
+  const [lessonDetailAnim, setLessonDetailAnim] = useState<
+    'animate-view-in' | 'animate-view-back'
+  >('animate-view-in');
+  if (prevLessonIdForAnim !== selectedCurriculumLessonId) {
+    const lessonsList = deepCurriculum?.lessons ?? [];
+    const prevIdx = prevLessonIdForAnim
+      ? lessonsList.findIndex((l) => l.id === prevLessonIdForAnim)
+      : -1;
+    const nextIdx = selectedCurriculumLessonId
+      ? lessonsList.findIndex((l) => l.id === selectedCurriculumLessonId)
+      : -1;
+    setPrevLessonIdForAnim(selectedCurriculumLessonId);
+    setLessonDetailAnim(
+      prevIdx >= 0 && nextIdx >= 0 && nextIdx < prevIdx
+        ? 'animate-view-back'
+        : 'animate-view-in',
+    );
+  }
+
   const readerMemoryKey =
     isQaOpen && selectedQaItem
       ? `qa:${selectedQaItem.id}`
@@ -303,21 +344,21 @@ export const MoreView: React.FC<MoreViewProps> = ({
   // 0. Daily Utility Tools View
   if (activeTool === 'tasbih') {
     return (
-      <div key="tool-tasbih" className="animate-view-in">
+      <div key="tool-tasbih" className={viewAnim}>
         <TasbihTool />
       </div>
     );
   }
   if (activeTool === 'zakat') {
     return (
-      <div key="tool-zakat" className="animate-view-in">
+      <div key="tool-zakat" className={viewAnim}>
         <ZakatTool />
       </div>
     );
   }
   if (activeTool === 'qibla') {
     return (
-      <div key="tool-qibla" className="animate-view-in">
+      <div key="tool-qibla" className={viewAnim}>
         <QiblaCompassTool
           location={location}
           onOpenLocationModal={onOpenLocationModal}
@@ -327,14 +368,14 @@ export const MoreView: React.FC<MoreViewProps> = ({
   }
   if (activeTool === 'fasting') {
     return (
-      <div key="tool-fasting" className="animate-view-in">
+      <div key="tool-fasting" className={viewAnim}>
         <FastingRemindersTool />
       </div>
     );
   }
   if (activeTool === 'bookmarks') {
     return (
-      <div key="tool-bookmarks" className="animate-view-in">
+      <div key="tool-bookmarks" className={viewAnim}>
         <BookmarksTool onOpenBookmark={onOpenBookmark} />
       </div>
     );
@@ -350,7 +391,7 @@ export const MoreView: React.FC<MoreViewProps> = ({
     return (
       <div
         key={`qa-detail-${selectedQaItem.id}`}
-        className="animate-view-in space-y-4"
+        className={`${qaDetailAnim} space-y-4`}
       >
         <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white shadow-sm border border-transparent dark:border-[#1B3566]">
           <div className="flex items-start justify-between gap-3">
@@ -610,7 +651,7 @@ export const MoreView: React.FC<MoreViewProps> = ({
     return (
       <div
         key={`lesson-detail-${selectedDeepLesson.id}`}
-        className="animate-view-in space-y-4"
+        className={`${lessonDetailAnim} space-y-4`}
       >
         <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white shadow-sm border border-transparent dark:border-[#1B3566]">
           <div className="flex items-start justify-between gap-3">
@@ -919,7 +960,7 @@ export const MoreView: React.FC<MoreViewProps> = ({
                 saveScroll('more:home');
                 onSelectModuleId(mod.id);
               }}
-              style={{animationDelay: `${idx * 45}ms`}}
+              style={{animationDelay: `${idx * 22}ms`}}
               className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 sm:p-4 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-3 min-h-[100px]"
             >
               <div className="flex items-center justify-between gap-2">
@@ -1009,7 +1050,7 @@ export const MoreView: React.FC<MoreViewProps> = ({
             key={tool.id}
             type="button"
             onClick={tool.onClick}
-            style={{animationDelay: `${idx * 30}ms`}}
+            style={{animationDelay: `${idx * 18}ms`}}
             className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 sm:p-4 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-3 min-h-[100px]"
           >
             <div className="flex items-center justify-between gap-2">

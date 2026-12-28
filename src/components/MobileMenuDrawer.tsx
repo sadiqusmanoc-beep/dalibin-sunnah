@@ -60,7 +60,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
       const timer = window.setTimeout(() => {
         setRendered(false);
         setClosing(false);
-      }, 240);
+      }, 145);
       return () => window.clearTimeout(timer);
     }
   }, [isOpen, rendered]);

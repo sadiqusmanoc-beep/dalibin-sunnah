@@ -170,6 +170,29 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
 
   const [duasSearch, setDuasSearch] = useState('');
 
+  const [prevSubPageForAnim, setPrevSubPageForAnim] =
+    useState<RamadanSubPage | null>(activeSubPage);
+  const [subPageAnim, setSubPageAnim] = useState<
+    'animate-view-in' | 'animate-view-back'
+  >('animate-view-in');
+  if (prevSubPageForAnim !== activeSubPage) {
+    const returningToHub = activeSubPage === null;
+    setPrevSubPageForAnim(activeSubPage);
+    setSubPageAnim(returningToHub ? 'animate-view-back' : 'animate-view-in');
+  }
+
+  const [prevStatusDayForAnim, setPrevStatusDayForAnim] =
+    useState<number>(statusDay);
+  const [statusCardAnim, setStatusCardAnim] = useState<
+    'animate-view-in' | 'animate-view-back'
+  >('animate-view-in');
+  if (prevStatusDayForAnim !== statusDay) {
+    setStatusCardAnim(
+      statusDay < prevStatusDayForAnim ? 'animate-view-back' : 'animate-view-in',
+    );
+    setPrevStatusDayForAnim(statusDay);
+  }
+
   useEffect(() => saveKhatamState(khatamMap), [khatamMap]);
   useEffect(() => saveLastTenState(lastTen), [lastTen]);
   useEffect(() => saveShawwalState(shawwal), [shawwal]);
@@ -328,7 +351,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
     ];
 
     return (
-      <div key="ramadan-status" className="animate-view-in space-y-4">
+      <div key="ramadan-status" className={`${subPageAnim} space-y-4`}>
         <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white border border-[#C9A227]/35 shadow-sm">
           <h1 className="font-display text-xl sm:text-2xl font-bold text-white">
             Katunan Status na WhatsApp
@@ -365,7 +388,8 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
         {/* Live Luxury Card Preview (matches exported 1080x1350 PNG — name only, NO link!) */}
         <div className="mx-auto max-w-[430px]">
           <div
-            className="relative overflow-hidden rounded-2xl p-3 shadow-lg transition-colors duration-300"
+            key={`status-card-${activeCard.day}`}
+            className={`${statusCardAnim} relative overflow-hidden rounded-2xl p-3 shadow-lg transition-colors duration-300`}
             style={{
               background: `linear-gradient(155deg, ${activePalette.bgTop}, ${activePalette.bgBottom})`,
             }}
@@ -669,7 +693,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
   // ========================================================================
   if (activeSubPage === 'khatam') {
     return (
-      <div key="ramadan-khatam" className="animate-view-in space-y-4">
+      <div key="ramadan-khatam" className={`${subPageAnim} space-y-4`}>
         <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white border border-[#C9A227]/35 shadow-sm space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -883,7 +907,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
   // ========================================================================
   if (activeSubPage === 'fiqh') {
     return (
-      <div key="ramadan-fiqh" className="animate-view-in space-y-4">
+      <div key="ramadan-fiqh" className={`${subPageAnim} space-y-4`}>
         <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white border border-[#C9A227]/35 shadow-sm">
           <h1 className="font-display text-xl sm:text-2xl font-bold text-white">
             Fiƙihun Azumi &amp; Tarihin Ramadan
@@ -929,7 +953,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
         </div>
 
         {fiqhMode === 'fiqh' && (
-          <div className="space-y-3">
+          <div key="tab-fiqh" className="animate-fade-up space-y-3">
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -998,7 +1022,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
                         )}
                       </button>
                       {open && (
-                        <div className="px-4 pb-4 pt-3 border-t border-slate-100 dark:border-[#182F5B] space-y-3">
+                        <div className="animate-fade-up px-4 pb-4 pt-3 border-t border-slate-100 dark:border-[#182F5B] space-y-3">
                           <ul className="space-y-2.5">
                             {topic.points.map((pt, idx) => (
                               <li
@@ -1042,7 +1066,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
         )}
 
         {fiqhMode === 'mistakes' && (
-          <div className="space-y-3">
+          <div key="tab-mistakes" className="animate-fade-up space-y-3">
             {RAMADAN_COMMON_MISTAKES.map((item, idx) => (
               <article
                 key={item.id}
@@ -1079,7 +1103,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
         )}
 
         {fiqhMode === 'history' && (
-          <div className="relative space-y-3 pl-5 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[#C9A227]/35">
+          <div key="tab-history" className="animate-fade-up relative space-y-3 pl-5 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[#C9A227]/35">
             {RAMADAN_HISTORY_EVENTS.map((ev) => (
               <article
                 key={ev.id}
@@ -1118,7 +1142,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
   // ========================================================================
   if (activeSubPage === 'duas') {
     return (
-      <div key="ramadan-duas" className="animate-view-in space-y-4">
+      <div key="ramadan-duas" className={`${subPageAnim} space-y-4`}>
         <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white border border-[#C9A227]/35 shadow-sm">
           <h1 className="font-display text-xl sm:text-2xl font-bold text-white">
             Addu’o’in Ramadan
@@ -1214,7 +1238,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
   if (activeSubPage === 'last-ten') {
     const oddPct = Math.round((oddDoneCount / ODD_NIGHTS.length) * 100);
     return (
-      <div key="ramadan-last-ten" className="animate-view-in space-y-4">
+      <div key="ramadan-last-ten" className={`${subPageAnim} space-y-4`}>
         <section className="rounded-2xl bg-gradient-to-br from-[#081732] via-[#0B1F42] to-[#0F2A56] p-5 text-white border border-[#C9A227]/45 space-y-3 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-[#F3DC94]">
@@ -1471,7 +1495,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
   if (activeSubPage === 'shawwal') {
     const pct = Math.round((shawwalDoneCount / 6) * 100);
     return (
-      <div key="ramadan-shawwal" className="animate-view-in space-y-4">
+      <div key="ramadan-shawwal" className={`${subPageAnim} space-y-4`}>
         <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white border border-[#C9A227]/35 space-y-3 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -1579,7 +1603,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
   // ========================================================================
   if (activeSubPage === 'excuses') {
     return (
-      <div key="ramadan-excuses" className="animate-view-in space-y-4">
+      <div key="ramadan-excuses" className={`${subPageAnim} space-y-4`}>
         <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white border border-[#C9A227]/35 shadow-sm">
           <h1 className="font-display text-xl sm:text-2xl font-bold text-white">
             Masu Uzuri, Ramuwa (Qada) &amp; Fidya
@@ -1738,7 +1762,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
   // ========================================================================
   if (activeSubPage === 'fitr') {
     return (
-      <div key="ramadan-fitr" className="animate-view-in space-y-4">
+      <div key="ramadan-fitr" className={`${subPageAnim} space-y-4`}>
         <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white border border-[#C9A227]/35 shadow-sm">
           <h1 className="font-display text-xl sm:text-2xl font-bold text-white">
             Zakatul Fitr
@@ -1805,7 +1829,7 @@ export const RamadanView: React.FC<RamadanViewProps> = ({
   ];
 
   return (
-    <div key="ramadan-home" className="animate-view-in space-y-4">
+    <div key="ramadan-home" className={`${subPageAnim} space-y-4`}>
       {/* Clean Minimal Hero: Sahur & Buɗa-baki Only */}
       <section className="relative overflow-hidden rounded-3xl bg-[#081732] text-white border border-[#C9A227]/45 shadow-md">
         <img

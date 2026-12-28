@@ -43,7 +43,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
       const timer = window.setTimeout(() => {
         setRendered(false);
         setClosing(false);
-      }, 230);
+      }, 145);
       return () => window.clearTimeout(timer);
     }
   }, [isOpen, rendered]);

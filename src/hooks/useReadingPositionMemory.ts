@@ -18,6 +18,8 @@ interface UseReadingPositionMemoryOptions {
   headerOffset?: number;
   /** How long to remember reading position after leaving (default 60s). */
   ttlMs?: number;
+  /** Skip restoring previous scroll position (used when jumping straight to active Ayah). */
+  skipRestore?: boolean;
 }
 
 function findTopVisibleAnchor(
@@ -49,6 +51,7 @@ export function useReadingPositionMemory({
   anchorSelector,
   headerOffset = 72,
   ttlMs = READING_POSITION_TTL_MS,
+  skipRestore = false,
 }: UseReadingPositionMemoryOptions): void {
   const restoredKeyRef = useRef<string | null>(null);
   const trackingAllowedRef = useRef(false);
@@ -79,6 +82,15 @@ export function useReadingPositionMemory({
     restoredKeyRef.current = key;
     trackingAllowedRef.current = false;
     hasMeaningfulScrollRef.current = false;
+
+    if (skipRestore) {
+      lastScrollYRef.current = 0;
+      lastAnchorIdRef.current = undefined;
+      const enableTimer = window.setTimeout(() => {
+        trackingAllowedRef.current = true;
+      }, 450);
+      return () => window.clearTimeout(enableTimer);
+    }
 
     const saved = getFreshReadingPosition(key, ttlMs);
     if (!saved || (saved.scrollY < 48 && !saved.anchorId)) {
@@ -122,7 +134,7 @@ export function useReadingPositionMemory({
     return () => {
       cancelAnimationFrame(raf1);
     };
-  }, [key, isReady, headerOffset, ttlMs]);
+  }, [key, isReady, headerOffset, ttlMs, skipRestore]);
 
   // Continuously capture position while scrolling and stamp timestamp on hide / unmount
   useEffect(() => {

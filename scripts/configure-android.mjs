@@ -240,7 +240,10 @@ if (fs.existsSync(appBuildGradlePath)) {
     implementation "androidx.annotation:annotation:1.9.1"
     implementation "androidx.credentials:credentials:1.6.0"
     implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
-    implementation "com.google.android.libraries.identity.googleid:googleid:1.2.1"`,
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.2.1"
+    implementation "androidx.media3:media3-exoplayer:1.4.1"
+    implementation "androidx.media3:media3-common:1.4.1"
+    implementation "androidx.media3:media3-datasource:1.4.1"`,
     );
   }
   gradle = gradle
@@ -270,6 +273,7 @@ if (fs.existsSync(packagePath)) {
   const mainActivityPath = path.join(packagePath, 'MainActivity.java');
   const mainActivityContent = `package com.dalibinsunnah.app;
 
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -305,6 +309,12 @@ public class MainActivity extends BridgeActivity {
                 }
             }, "DalibinDevice");
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        setIntent(intent);
+        super.onNewIntent(intent);
     }
 
     @Override

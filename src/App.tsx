@@ -67,7 +67,7 @@ import {
 } from './utils/nativeAlertScheduler';
 import {formatHausaHijriDate} from './utils/hijriCalendar';
 import {PrayersView} from './components/PrayersView';
-import {QuranView} from './components/QuranView';
+import {QuranView, type AyahJumpTarget} from './components/QuranView';
 import {
   RAMADAN_SUBPAGE_TITLES,
   RamadanView,
@@ -140,7 +140,13 @@ interface AppPrefs {
 }
 
 function AppShell() {
-  const {activeTrack} = useAudio();
+  const {
+    activeTrack,
+    currentTime,
+    duration,
+    notificationTarget,
+    clearNotificationTarget,
+  } = useAudio();
   const {user, authReady, hydratedPrefs, clearHydratedPrefs} = useAuth();
   const prefsReadyToSyncRef = useRef(false);
   const prefsSyncTimerRef = useRef<number | null>(null);
@@ -228,6 +234,28 @@ function AppShell() {
   const [showKahfBanner, setShowKahfBanner] = useState(false);
   const [kahfClosing, setKahfClosing] = useState(false);
   const [navDir, setNavDir] = useState<'forward' | 'back'>('forward');
+  const [ayahJumpTarget, setAyahJumpTarget] = useState<AyahJumpTarget | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (!notificationTarget || notificationTarget.surahNumber <= 0) return;
+    setShowSplash(false);
+    setIsMenuOpen(false);
+    setIsLocationModalOpen(false);
+    setOpenedFromMenu(false);
+    setMenuReturnItemId(null);
+    setNavDir('forward');
+    setActiveTab('quran');
+    setSelectedSurahNumber(notificationTarget.surahNumber);
+    setAyahJumpTarget({
+      surahNumber: notificationTarget.surahNumber,
+      currentTime: notificationTarget.currentTime,
+      duration: notificationTarget.duration,
+      token: notificationTarget.token,
+    });
+    clearNotificationTarget();
+  }, [notificationTarget, clearNotificationTarget]);
 
   const dismissAdhanBanner = () => {
     stopAdhan();
@@ -235,7 +263,7 @@ function AppShell() {
     window.setTimeout(() => {
       setActiveAdhanAlert(null);
       setAdhanClosing(false);
-    }, 220);
+    }, 150);
   };
 
   const dismissKahfBanner = (onAfter?: () => void) => {
@@ -244,7 +272,7 @@ function AppShell() {
       setShowKahfBanner(false);
       setKahfClosing(false);
       onAfter?.();
-    }, 220);
+    }, 150);
   };
 
   useEffect(() => subscribeAdhanState(setAdhanPlaying), []);
@@ -814,6 +842,7 @@ function AppShell() {
     origin: 'dashboard' | 'menu' = 'dashboard',
   ) => {
     saveScroll('tab:dashboard');
+    setNavDir('forward');
     setSelectedMoreTopic(null);
     setSelectedCurriculumLessonId(null);
     setIsQaOpen(false);
@@ -827,6 +856,7 @@ function AppShell() {
 
   const openQaFromDashboard = (origin: 'dashboard' | 'menu' = 'dashboard') => {
     saveScroll('tab:dashboard');
+    setNavDir('forward');
     setSelectedMoreTopic(null);
     setSelectedCurriculumLessonId(null);
     setActiveMoreTool(null);
@@ -895,6 +925,7 @@ function AppShell() {
   };
 
   const handleOpenBookmark = (entry: BookmarkEntry) => {
+    setNavDir('forward');
     setActiveMoreTool(null);
     if (entry.kind === 'quran') {
       setActiveTab('quran');
@@ -1007,6 +1038,7 @@ function AppShell() {
       }
     }
     if (activeTab === 'settings' && settingsSubView !== null) {
+      setNavDir('back');
       setSettingsSubView(null);
       restoreScroll('settings:main');
       return;
@@ -1503,7 +1535,7 @@ function AppShell() {
                 <button
                   type="button"
                   onClick={() => navigateToTab('prayers')}
-                  style={{animationDelay: '60ms'}}
+                  style={{animationDelay: '20ms'}}
                   className="animate-card-enter soft-card group w-full text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3 sm:p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -1534,7 +1566,7 @@ function AppShell() {
                   <button
                     type="button"
                     onClick={() => navigateToTab('quran')}
-                    style={{animationDelay: '60ms'}}
+                    style={{animationDelay: '25ms'}}
                     className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -1552,7 +1584,7 @@ function AppShell() {
                   <button
                     type="button"
                     onClick={() => navigateToTab('hadith')}
-                    style={{animationDelay: '90ms'}}
+                    style={{animationDelay: '45ms'}}
                     className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -1570,7 +1602,7 @@ function AppShell() {
                   <button
                     type="button"
                     onClick={() => navigateToTab('adhkar')}
-                    style={{animationDelay: '120ms'}}
+                    style={{animationDelay: '65ms'}}
                     className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -1588,7 +1620,7 @@ function AppShell() {
                   <button
                     type="button"
                     onClick={() => navigateToTab('ramadan')}
-                    style={{animationDelay: '150ms'}}
+                    style={{animationDelay: '85ms'}}
                     className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -1608,7 +1640,7 @@ function AppShell() {
                 <button
                   type="button"
                   onClick={() => navigateToTab('more')}
-                  style={{animationDelay: '180ms'}}
+                  style={{animationDelay: '105ms'}}
                   className="animate-card-enter soft-card group w-full text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3 sm:p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -1628,7 +1660,7 @@ function AppShell() {
                 {/* 5. Featured Hadith Card — complete translation with crisp spacing */}
                 <section
                   aria-label="Hadisi na Ranar"
-                  style={{animationDelay: '210ms'}}
+                  style={{animationDelay: '120ms'}}
                   className="animate-card-enter relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#081732] via-[#0B1F42] to-[#0E244D] p-4 sm:p-5 text-white border border-[#C9A227]/35 shadow-sm"
                 >
                   <div
@@ -1697,6 +1729,8 @@ function AppShell() {
                 selectedSurahNumber={selectedSurahNumber}
                 onSelectSurahNumber={setSelectedSurahNumber}
                 onAudioBarVisibilityChange={setIsSurahAudioBarVisible}
+                ayahJumpTarget={ayahJumpTarget}
+                onAyahJumpHandled={() => setAyahJumpTarget(null)}
               />
             )}
 
@@ -1795,7 +1829,12 @@ function AppShell() {
               )}
 
             {activeTab === 'settings' && settingsSubView === null && (
-              <div key="settings" className="animate-view-in max-w-2xl space-y-3.5">
+              <div
+                key="settings"
+                className={`${
+                  navDir === 'back' ? 'animate-view-back' : 'animate-view-in'
+                } max-w-2xl space-y-3.5`}
+              >
                 <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#081732] dark:text-white">
                   Settings
                 </h1>
@@ -1879,6 +1918,7 @@ function AppShell() {
                   tabIndex={0}
                   onClick={() => {
                     saveScroll('settings:main');
+                    setNavDir('forward');
                     setSettingsSubView('calendar');
                     scrollToTopInstant();
                   }}
@@ -1886,6 +1926,7 @@ function AppShell() {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       saveScroll('settings:main');
+                      setNavDir('forward');
                       setSettingsSubView('calendar');
                       scrollToTopInstant();
                     }
@@ -2054,6 +2095,7 @@ function AppShell() {
                 <SettingsLegalAndDataSection
                   onOpenDoc={(kind) => {
                     saveScroll('settings:main');
+                    setNavDir('forward');
                     setSettingsSubView(kind);
                     scrollToTopInstant();
                   }}
@@ -2124,12 +2166,15 @@ function AppShell() {
         <MiniAudioPlayer
           hasBottomNav={activeTab === 'dashboard'}
           onOpenSurah={(surahNum) => {
-            if (activeTab === 'quran' && selectedSurahNumber === surahNum) {
-              window.scrollTo({top: 0, behavior: 'smooth'});
-              return;
-            }
+            setNavDir('forward');
             setActiveTab('quran');
             setSelectedSurahNumber(surahNum);
+            setAyahJumpTarget({
+              surahNumber: surahNum,
+              currentTime,
+              duration,
+              token: Date.now(),
+            });
           }}
         />
       )}

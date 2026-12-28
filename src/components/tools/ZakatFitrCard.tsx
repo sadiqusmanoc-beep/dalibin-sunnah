@@ -246,7 +246,7 @@ export const ZakatFitrCard: React.FC = () => {
         </button>
 
         {showGuide && (
-          <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-[#162D57] space-y-3.5 text-xs sm:text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
+          <div className="animate-fade-up px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-[#162D57] space-y-3.5 text-xs sm:text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
             <div className="rounded-xl bg-[#F6F8FC] dark:bg-[#061126] p-3 border border-slate-200/75 dark:border-[#182F5B] space-y-1">
               <div className="text-[11px] font-bold text-[#9A7815] dark:text-[#E2C15A]">
                 Hadisin Ibn Abbas (ra) — Sunan Abi Dawud (1609) &amp; Ibn Majah

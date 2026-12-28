@@ -15,6 +15,7 @@ export const HijriCalendarView: React.FC = () => {
   const [selectedMonth, setSelectedMonth] = useState<number>(todayHijri.month);
   const [pickedDayKey, setPickedDayKey] = useState<string | null>(null);
   const [showMonthsGuide, setShowMonthsGuide] = useState(false);
+  const [monthAnim, setMonthAnim] = useState<'animate-view-in' | 'animate-view-back'>('animate-view-in');
 
   const yearMonths = useMemo(
     () => getHijriYearMonths(selectedYear),
@@ -39,6 +40,7 @@ export const HijriCalendarView: React.FC = () => {
   const leadingEmptySlots = activeMonth?.days[0]?.weekday ?? 0;
 
   const goPrevMonth = () => {
+    setMonthAnim('animate-view-back');
     setPickedDayKey(null);
     if (selectedMonth > 1) {
       setSelectedMonth((m) => m - 1);
@@ -49,6 +51,7 @@ export const HijriCalendarView: React.FC = () => {
   };
 
   const goNextMonth = () => {
+    setMonthAnim('animate-view-in');
     setPickedDayKey(null);
     if (selectedMonth < 12) {
       setSelectedMonth((m) => m + 1);
@@ -59,6 +62,10 @@ export const HijriCalendarView: React.FC = () => {
   };
 
   const jumpToToday = () => {
+    const isGoingBack =
+      todayHijri.year < selectedYear ||
+      (todayHijri.year === selectedYear && todayHijri.month < selectedMonth);
+    setMonthAnim(isGoingBack ? 'animate-view-back' : 'animate-view-in');
     setSelectedYear(todayHijri.year);
     setSelectedMonth(todayHijri.month);
     setPickedDayKey(null);
@@ -151,7 +158,7 @@ export const HijriCalendarView: React.FC = () => {
           {/* Day Cells */}
           <div
             key={`${selectedYear}-${selectedMonth}`}
-            className="animate-fade-up grid grid-cols-7 gap-1 sm:gap-1.5"
+            className={`${monthAnim} grid grid-cols-7 gap-1 sm:gap-1.5`}
           >
             {Array.from({length: leadingEmptySlots}).map((_, idx) => (
               <div key={`empty-${idx}`} aria-hidden="true" />
@@ -270,6 +277,7 @@ export const HijriCalendarView: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                setMonthAnim('animate-view-back');
                 setPickedDayKey(null);
                 setSelectedYear((y) => y - 1);
               }}
@@ -284,6 +292,7 @@ export const HijriCalendarView: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                setMonthAnim('animate-view-in');
                 setPickedDayKey(null);
                 setSelectedYear((y) => y + 1);
               }}
@@ -305,6 +314,9 @@ export const HijriCalendarView: React.FC = () => {
                 key={m.meta.number}
                 type="button"
                 onClick={() => {
+                  setMonthAnim(
+                    m.meta.number < selectedMonth ? 'animate-view-back' : 'animate-view-in',
+                  );
                   setPickedDayKey(null);
                   setSelectedMonth(m.meta.number);
                   window.scrollTo({top: 0, behavior: 'smooth'});
@@ -377,7 +389,7 @@ export const HijriCalendarView: React.FC = () => {
         </button>
 
         {showMonthsGuide && (
-          <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-[#162D57] space-y-3.5 text-xs sm:text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
+          <div className="animate-fade-up px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-[#162D57] space-y-3.5 text-xs sm:text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
             <div className="space-y-1">
               <h3 className="font-bold text-[#9A7815] dark:text-[#E2C15A]">
                 Watanni 4 Masu Alfarma (Ashhurul Hurum · Suratul Taubah: 36)

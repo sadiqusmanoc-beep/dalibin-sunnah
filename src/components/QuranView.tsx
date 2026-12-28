@@ -29,11 +29,20 @@ interface CompactSurahPayload {
 
 const LAST_SURAH_KEY = 'dalibin_last_surah_v1';
 
+export interface AyahJumpTarget {
+  surahNumber: number;
+  currentTime: number;
+  duration: number;
+  token: number;
+}
+
 interface QuranViewProps {
   largeText: boolean;
   selectedSurahNumber: number | null;
   onSelectSurahNumber: (surahNumber: number | null) => void;
   onAudioBarVisibilityChange?: (visible: boolean) => void;
+  ayahJumpTarget?: AyahJumpTarget | null;
+  onAyahJumpHandled?: () => void;
 }
 
 export const QuranView: React.FC<QuranViewProps> = ({
@@ -41,6 +50,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
   selectedSurahNumber,
   onSelectSurahNumber,
   onAudioBarVisibilityChange,
+  ayahJumpTarget,
+  onAyahJumpHandled,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [revelationFilter, setRevelationFilter] =
@@ -48,6 +59,10 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const [ayahs, setAyahs] = useState<AyahItem[]>([]);
   const [loadingSurah, setLoadingSurah] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [highlightedAyahKey, setHighlightedAyahKey] = useState<string | null>(
+    null,
+  );
+  const handledJumpTokenRef = useRef<number | null>(null);
 
   const fullQuranCacheRef = useRef<Record<number, AyahItem[]> | null>(null);
   const prevSurahRef = useRef<number | null>(selectedSurahNumber);
@@ -172,12 +187,80 @@ export const QuranView: React.FC<QuranViewProps> = ({
     }
   };
 
+  const shouldSkipRestoreForJump = Boolean(
+    ayahJumpTarget && ayahJumpTarget.surahNumber === selectedSurah?.number,
+  );
+
   useReadingPositionMemory({
     key: selectedSurah ? `surah:${selectedSurah.number}` : null,
     isReady: Boolean(selectedSurah) && !loadingSurah && !fetchError && ayahs.length > 0,
     anchorSelector: '[data-reading-anchor]',
     headerOffset: 76,
+    skipRestore: shouldSkipRestoreForJump,
   });
+
+  useEffect(() => {
+    if (
+      !ayahJumpTarget ||
+      !selectedSurah ||
+      ayahJumpTarget.surahNumber !== selectedSurah.number ||
+      loadingSurah ||
+      fetchError ||
+      ayahs.length === 0
+    ) {
+      return;
+    }
+    if (handledJumpTokenRef.current === ayahJumpTarget.token) {
+      return;
+    }
+    handledJumpTokenRef.current = ayahJumpTarget.token;
+
+    // Estimate active Ayah using proportional character weight across the Surah's Arabic verses
+    const ratio =
+      ayahJumpTarget.duration > 0
+        ? Math.max(0, Math.min(0.9999, ayahJumpTarget.currentTime / ayahJumpTarget.duration))
+        : 0;
+    const weights = ayahs.map((a) => Math.max(12, a.arabic.length));
+    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+    const targetWeight = ratio * totalWeight;
+
+    let cumulative = 0;
+    let targetAyahNumber = ayahs[0].numberInSurah;
+    for (let i = 0; i < ayahs.length; i++) {
+      cumulative += weights[i];
+      if (cumulative >= targetWeight) {
+        targetAyahNumber = ayahs[i].numberInSurah;
+        break;
+      }
+    }
+
+    const activeKey = `${selectedSurah.number}:${targetAyahNumber}`;
+    setHighlightedAyahKey(activeKey);
+
+    const scrollTimer = window.setTimeout(() => {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(
+          `ayah-${selectedSurah.number}-${targetAyahNumber}`,
+        );
+        if (el) {
+          el.scrollIntoView({behavior: 'smooth', block: 'center'});
+        }
+        onAyahJumpHandled?.();
+      });
+    }, 80);
+
+    return () => {
+      window.clearTimeout(scrollTimer);
+    };
+  }, [ayahJumpTarget, selectedSurah, loadingSurah, fetchError, ayahs, onAyahJumpHandled]);
+
+  useEffect(() => {
+    if (!highlightedAyahKey) return;
+    const clearTimer = window.setTimeout(() => {
+      setHighlightedAyahKey(null);
+    }, 2800);
+    return () => window.clearTimeout(clearTimer);
+  }, [highlightedAyahKey]);
 
   useEffect(() => {
     if (!selectedSurah) {
@@ -340,12 +423,20 @@ export const QuranView: React.FC<QuranViewProps> = ({
           </div>
         ) : (
           <div className="animate-fade-up space-y-2.5">
-            {ayahs.map((ayah) => (
+            {ayahs.map((ayah) => {
+              const isHighlighted =
+                highlightedAyahKey ===
+                `${selectedSurah.number}:${ayah.numberInSurah}`;
+              return (
               <article
                 key={ayah.numberInSurah}
                 id={`ayah-${selectedSurah.number}-${ayah.numberInSurah}`}
                 data-reading-anchor={`ayah-${selectedSurah.number}-${ayah.numberInSurah}`}
-                className="scroll-mt-20 rounded-2xl bg-white dark:bg-[#0A1935] border border-slate-200/85 dark:border-[#1A3361] p-4 sm:p-5 space-y-2.5 shadow-xs transition-colors duration-200 hover:border-[#C9A227]/60"
+                className={`scroll-mt-20 rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-xs transition-all duration-300 ${
+                  isHighlighted
+                    ? 'bg-[#FDF9EC] dark:bg-[#132C5C] border border-[#C9A227] ring-2 ring-[#C9A227]/70'
+                    : 'bg-white dark:bg-[#0A1935] border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227]/60'
+                }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col items-center gap-1.5 shrink-0">
@@ -378,7 +469,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   </p>
                 </div>
               </article>
-            ))}
+              );
+            })}
 
             {/* Bottom Previous / Next Surah Navigation */}
             <div className="flex items-center justify-between gap-3 pt-1">

@@ -221,9 +221,11 @@ export const ZakatTool: React.FC = () => {
       </div>
 
       {zakatMode === 'fitr' ? (
-        <ZakatFitrCard />
+        <div key="fitr" className="animate-fade-up">
+          <ZakatFitrCard />
+        </div>
       ) : (
-        <>
+        <div key="wealth" className="animate-fade-up space-y-4">
       {/* Step 1: Currency & Nisab Selection */}
       <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3.5 shadow-xs">
         <div className="flex items-center justify-between gap-2">
@@ -298,7 +300,7 @@ export const ZakatTool: React.FC = () => {
         </button>
 
         {showRateEdit && (
-          <label className="block space-y-1 pt-1">
+          <label className="animate-fade-up block space-y-1 pt-1">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Farashin giram 1 na {standard === 'gold' ? 'Zinare' : 'Azurfa'} ({currency.symbol})
             </span>
@@ -445,7 +447,7 @@ export const ZakatTool: React.FC = () => {
         </button>
 
         {showGuide && (
-          <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-[#162D57] space-y-4 text-xs sm:text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
+          <div className="animate-fade-up px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-[#162D57] space-y-4 text-xs sm:text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
             <div className="space-y-1.5">
               <h3 className="font-bold text-[#9A7815] dark:text-[#E2C15A]">
                 1. Sharuɗɗan Wajabcin Zakka
@@ -485,7 +487,7 @@ export const ZakatTool: React.FC = () => {
           </div>
         )}
       </section>
-        </>
+        </div>
       )}
     </div>
   );

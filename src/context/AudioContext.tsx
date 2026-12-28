@@ -15,7 +15,11 @@ import {
   type QuranReciter,
   QURAN_RECITERS,
 } from '../data/recitersData';
-import {isAndroidNative, QuranAudioNative} from '../native/androidPlugins';
+import {
+  isAndroidNative,
+  QuranAudioNative,
+  type QuranNotificationTargetEvent,
+} from '../native/androidPlugins';
 
 export interface ActiveAudioTrack {
   surahNumber: number;
@@ -36,6 +40,9 @@ interface AudioContextValue {
   currentTime: number;
   duration: number;
   audioError: string | null;
+  notificationTarget: QuranNotificationTargetEvent | null;
+  clearNotificationTarget: () => void;
+  prewarmSurahAudio: (surahNumber: number) => void;
   setSelectedReciterId: (reciterId: string) => void;
   toggleRepeat: () => void;
   setPlaybackRate: (rate: PlaybackSpeed) => void;
@@ -101,6 +108,23 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
+  const [notificationTarget, setNotificationTarget] =
+    useState<QuranNotificationTargetEvent | null>(null);
+
+  const clearNotificationTarget = useCallback(() => {
+    setNotificationTarget(null);
+  }, []);
+
+  const prewarmSurahAudio = useCallback(
+    (surahNumber: number) => {
+      if (!nativeAndroid) return;
+      const url = getSurahAudioUrl(activeReciterRef.current, surahNumber);
+      if (url && url.startsWith('https://')) {
+        void QuranAudioNative.prepareUrl({url}).catch(() => {});
+      }
+    },
+    [nativeAndroid],
+  );
 
   const activeTrackRef = useRef(activeTrack);
   const currentTimeRef = useRef(currentTime);
@@ -603,6 +627,26 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
                 'Unable to stream audio right now. Please tap Play again.',
         );
       });
+      const hNotif = await QuranAudioNative.addListener(
+        'notificationOpenSurah',
+        (ev) => {
+          if (ev && ev.surahNumber > 0) {
+            syncSurahIfChanged(ev.surahNumber);
+            setNotificationTarget(ev);
+          }
+        },
+      );
+
+      // Check if app cold-started from tapping the active recitation notification
+      try {
+        const pending = await QuranAudioNative.consumePendingNotificationTarget();
+        if (!cancelled && pending && pending.surahNumber > 0) {
+          syncSurahIfChanged(pending.surahNumber);
+          setNotificationTarget(pending);
+        }
+      } catch {
+        // Ignore
+      }
 
       if (cancelled) {
         await Promise.all([
@@ -613,9 +657,10 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
           h4.remove(),
           h5.remove(),
           h6.remove(),
+          hNotif.remove(),
         ]);
       } else {
-        handles.push(h1, hTrack, h2, h3, h4, h5, h6);
+        handles.push(h1, hTrack, h2, h3, h4, h5, h6, hNotif);
       }
     };
 
@@ -716,6 +761,9 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
         currentTime,
         duration,
         audioError,
+        notificationTarget,
+        clearNotificationTarget,
+        prewarmSurahAudio,
         setSelectedReciterId,
         toggleRepeat,
         setPlaybackRate,

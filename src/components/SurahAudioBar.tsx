@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   Loader2,
   Pause,
@@ -49,6 +49,7 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
     currentTime,
     duration,
     audioError,
+    prewarmSurahAudio,
     setSelectedReciterId,
     toggleRepeat,
     setPlaybackRate,
@@ -57,6 +58,10 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
     seekTo,
     skipBy,
   } = useAudio();
+
+  useEffect(() => {
+    prewarmSurahAudio(surahNumber);
+  }, [prewarmSurahAudio, surahNumber, selectedReciterId]);
 
   const isThisSurahActive = activeTrack?.surahNumber === surahNumber;
   const activePlaying = isThisSurahActive && isPlaying;
