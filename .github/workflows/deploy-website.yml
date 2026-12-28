@@ -32,11 +32,12 @@ jobs:
 
       - name: Generate Hayatuka Ya Ghulam PDF
         run: |
-          npm install --no-save playwright-core
+          mkdir -p /tmp/pdfgen
+          npm --prefix /tmp/pdfgen install --no-save --no-package-lock playwright-core
           if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1 && ! command -v chromium-browser >/dev/null 2>&1; then
-            npx playwright install chromium
+            /tmp/pdfgen/node_modules/.bin/playwright-core install chromium
           fi
-          node scripts/generate-book-pdf.mjs
+          PLAYWRIGHT_CORE_PATH=/tmp/pdfgen/node_modules/playwright-core node scripts/generate-book-pdf.mjs
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

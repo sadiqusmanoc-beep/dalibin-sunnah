@@ -1,7 +1,27 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import {chromium} from 'playwright-core';
+import {createRequire} from 'node:module';
+
+const require = createRequire(import.meta.url);
+const playwrightCoreCandidates = [
+  process.env.PLAYWRIGHT_CORE_PATH,
+  '/tmp/pdfgen/node_modules/playwright-core',
+  'playwright-core',
+].filter(Boolean);
+
+let chromium;
+for (const candidate of playwrightCoreCandidates) {
+  try {
+    ({chromium} = require(candidate));
+    if (chromium) break;
+  } catch {
+    // Try next candidate
+  }
+}
+if (!chromium) {
+  throw new Error('Could not load playwright-core from PLAYWRIGHT_CORE_PATH or node_modules.');
+}
 
 const root = process.cwd();
 const websiteDir = path.join(root, 'website');
