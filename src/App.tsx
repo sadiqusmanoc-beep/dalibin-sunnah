@@ -6,12 +6,12 @@ import {
   ArrowRight,
   Bell,
   BellOff,
-  Bookmark,
   BookMarked,
   BookOpen,
   Calendar,
   Clock,
   Compass,
+  ExternalLink,
   Feather,
   Grid2x2,
   Home,
@@ -29,16 +29,18 @@ import {
 import {AccountSyncCard} from './components/AccountSyncCard';
 import {AdhkarView} from './components/AdhkarView';
 import {ArbaunView} from './components/ArbaunView';
+import {AsmaUlHusnaView} from './components/AsmaUlHusnaView';
 import {BrandEmblem} from './components/BrandEmblem';
 import {ContactUsCard} from './components/ContactUsCard';
 import {HayatukaView} from './components/HayatukaView';
+import {HifzTrackerView} from './components/HifzTrackerView';
 import {HijriCalendarView} from './components/HijriCalendarView';
+import {QiblaCompassTool} from './components/tools/QiblaCompassTool';
 import {LocationModal} from './components/LocationModal';
 import {MiniAudioPlayer} from './components/MiniAudioPlayer';
 import {MobileMenuDrawer, type DrawerDestination} from './components/MobileMenuDrawer';
 import {MoreView, type MoreToolId} from './components/MoreView';
 import {OfflineIndicator} from './components/OfflineIndicator';
-import {PWAInstallButton} from './components/PWAInstallButton';
 import {ShareButton} from './components/ShareButton';
 import {
   SettingsDocView,
@@ -51,10 +53,26 @@ import {
   type BookmarkEntry,
 } from './utils/bookmarks';
 import {syncPreferencesToCloud} from './utils/cloudSync';
-import {restoreScroll, saveScroll, scrollToTopInstant} from './utils/scrollMemory';
+import {
+  clearViewState,
+  getFreshViewState,
+  restoreScroll,
+  saveScroll,
+  saveViewState,
+  scrollToTopInstant,
+} from './utils/scrollMemory';
+import {
+  requestNativeNotificationPermission,
+  syncNativeScheduledAlerts,
+} from './utils/nativeAlertScheduler';
 import {formatHausaHijriDate} from './utils/hijriCalendar';
 import {PrayersView} from './components/PrayersView';
 import {QuranView} from './components/QuranView';
+import {
+  RAMADAN_SUBPAGE_TITLES,
+  RamadanView,
+  type RamadanSubPage,
+} from './components/RamadanView';
 import {SplashScreen} from './components/SplashScreen';
 import {AudioProvider, useAudio} from './context/AudioContext';
 import {useAuth} from './context/AuthContext';
@@ -89,19 +107,25 @@ import {
   type UserLocation,
 } from './utils/prayerService';
 
+import {getRamadanStatus} from './utils/ramadanStorage';
+
 type AppTab =
   | 'dashboard'
   | 'prayers'
+  | 'ramadan'
   | 'quran'
   | 'hadith'
   | 'adhkar'
   | 'hayatuka'
+  | 'names'
+  | 'hifz'
+  | 'qibla'
   | 'more'
   | 'settings';
 type ThemeMode = 'light' | 'dark' | 'system';
 
 const STORAGE_KEYS = {
-  location: 'dalibin_location_v2',
+  location: 'dalibin_location_v3',
   method: 'dalibin_calc_method_v1',
   prefs: 'dalibin_prefs_v3',
 };
@@ -144,6 +168,9 @@ function AppShell() {
   const [selectedQaId, setSelectedQaId] = useState<string | null>(null);
   const [activeMoreTool, setActiveMoreTool] = useState<MoreToolId | null>(null);
   const [quickOrigin, setQuickOrigin] = useState<'more' | 'dashboard' | 'menu'>('more');
+  const [hadithOrigin, setHadithOrigin] = useState<'more' | 'menu' | 'dashboard'>('dashboard');
+  const [hayatukaOrigin, setHayatukaOrigin] = useState<'more' | 'menu' | 'dashboard'>('more');
+  const [ramadanSubPage, setRamadanSubPage] = useState<RamadanSubPage | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openedFromMenu, setOpenedFromMenu] = useState(false);
   const [menuReturnItemId, setMenuReturnItemId] = useState<string | null>(null);
@@ -247,6 +274,8 @@ function AppShell() {
         const parsed = JSON.parse(saved) as AppPrefs;
         return {
           ...parsed,
+          use24h: false,
+          largeText: false,
           themeMode: parsed.themeMode ?? 'system',
           splashDurationMs: Math.max(4500, parsed.splashDurationMs ?? 4500),
         };
@@ -517,6 +546,8 @@ function AppShell() {
     [location.latitude, location.longitude],
   );
 
+  const ramadanStatus = useMemo(() => getRamadanStatus(now), [now]);
+
   // Sync prayer alert toggle if updated inside FastingRemindersTool
   useEffect(() => {
     try {
@@ -527,7 +558,28 @@ function AppShell() {
     }
   }, [activeTab, activeMoreTool, prayerRemindersOn]);
 
-  // Prayer Time Notification + Pleasant Adhan Audio Alert
+  // Keep native Android offline AlarmManager notifications synced (works offline & when closed!)
+  useEffect(() => {
+    void syncNativeScheduledAlerts({
+      location,
+      calcMethod,
+      use24h: prefs.use24h,
+      prayerRemindersOn,
+      adhanSoundOn,
+      adhanTrackId,
+      kahfReminderOn,
+    });
+  }, [
+    adhanSoundOn,
+    adhanTrackId,
+    calcMethod,
+    kahfReminderOn,
+    location,
+    prayerRemindersOn,
+    prefs.use24h,
+  ]);
+
+  // In-app Prayer Time Banner + Adhan Audio Alert while app is open
   useEffect(() => {
     let enabled = prayerRemindersOn;
     try {
@@ -565,18 +617,22 @@ function AppShell() {
     }
 
     if (
+      !Capacitor.isNativePlatform() &&
       typeof Notification !== 'undefined' &&
       Notification.permission === 'granted'
     ) {
       try {
         new Notification(`Lokacin Sallar ${matching.name}`, {
-          body: `Yanzu lokacin Sallar ${matching.name} (${matching.formattedTime}) ya shiga a ${location.label}.`,
+          body:
+            location.source === 'default'
+              ? `Yanzu lokacin Sallar ${matching.name} (${matching.formattedTime}) ya shiga.`
+              : `Yanzu lokacin Sallar ${matching.name} (${matching.formattedTime}) ya shiga a ${location.label}.`,
         });
       } catch {
         // Ignore Notification constructor failures in restricted webviews
       }
     }
-  }, [adhanSoundOn, adhanTrackId, location.label, now, prayerRemindersOn, prayers.entries]);
+  }, [adhanSoundOn, adhanTrackId, location.label, location.source, now, prayerRemindersOn, prayers.entries]);
 
   // Every Friday Surah al-Kahf Reminder (once per Friday date)
   useEffect(() => {
@@ -597,7 +653,7 @@ function AppShell() {
     ) {
       try {
         new Notification('Juma’a Mubarak · Karatun Suratul Kahf', {
-          body: 'Yau Juma’a ce! Kar ka manta da karatun Suratul Kahf (Surah ta 18) don samun hasken mako.',
+          body: '“Wanda ya karanta Suratul Kahf ranar Juma’a, haske zai haskaka masa tsakanin Juma’o’i biyu.” (Al-Hakim & Al-Baihaqi)',
         });
       } catch {
         // Ignore Notification errors
@@ -619,7 +675,10 @@ function AppShell() {
       return;
     }
 
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    if (Capacitor.isNativePlatform()) {
+      await requestNativeNotificationPermission();
+      setAlertStatusNote('Sanarwar lokutan Sallah da Adhan (offline) tana kunne.');
+    } else if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
       try {
         const perm = await Notification.requestPermission();
         if (perm !== 'granted') {
@@ -647,19 +706,67 @@ function AppShell() {
     setShowSplash(true);
   };
 
+  // Persist current Ramadan sub-page with 1-minute TTL so leaving & returning within 60s resumes right there
+  const handleSelectRamadanSubPage = (page: RamadanSubPage | null) => {
+    if (ramadanSubPage === null && page !== null) {
+      saveScroll('ramadan:home');
+    } else if (ramadanSubPage !== null) {
+      saveScroll(`ramadan:${ramadanSubPage}`);
+    }
+    setRamadanSubPage(page);
+    if (page === null) {
+      clearViewState('ramadan:lastSubPage');
+      restoreScroll('ramadan:home');
+    } else {
+      saveViewState('ramadan:lastSubPage', page);
+      scrollToTopInstant();
+    }
+  };
+
   const navigateToTab = (
     tab: AppTab,
     options?: {restoreDashboardScroll?: boolean; fromMenu?: boolean},
   ) => {
+    // Save current tab scroll position (1-minute TTL) before leaving
     if (activeTab === 'dashboard' && tab !== 'dashboard') {
       saveScroll('tab:dashboard');
+    } else if (activeTab === 'ramadan' && tab !== 'ramadan') {
+      if (ramadanSubPage) {
+        saveScroll(`ramadan:${ramadanSubPage}`);
+        saveViewState('ramadan:lastSubPage', ramadanSubPage);
+      } else {
+        saveScroll('ramadan:home');
+      }
+    } else if (activeTab !== tab) {
+      saveScroll(`tab:${activeTab}`);
     }
+
     if (!options?.fromMenu) {
       setOpenedFromMenu(false);
       setMenuReturnItemId(null);
     }
+    if (tab === 'hadith') {
+      setHadithOrigin(options?.fromMenu ? 'menu' : 'dashboard');
+    }
+    if (tab === 'hayatuka') {
+      setHayatukaOrigin(options?.fromMenu ? 'menu' : 'more');
+    }
     setNavDir(options?.restoreDashboardScroll ? 'back' : 'forward');
     setActiveTab(tab);
+
+    // Restore 1-minute fresh sub-page state when returning to Ramadan Hub
+    if (tab === 'ramadan') {
+      const freshSub = getFreshViewState<RamadanSubPage>('ramadan:lastSubPage');
+      if (freshSub) {
+        setRamadanSubPage(freshSub);
+        restoreScroll(`ramadan:${freshSub}`);
+      } else {
+        setRamadanSubPage(null);
+        restoreScroll('ramadan:home');
+      }
+      return;
+    }
+
     if (tab !== 'quran') setSelectedSurahNumber(null);
     if (tab !== 'hadith') setSelectedHadithNumber(null);
     if (tab !== 'adhkar') setSelectedChapterId(null);
@@ -675,8 +782,10 @@ function AppShell() {
     }
     if (tab === 'dashboard' && options?.restoreDashboardScroll) {
       restoreScroll('tab:dashboard');
-    } else {
+    } else if (tab === 'dashboard') {
       scrollToTopInstant();
+    } else {
+      restoreScroll(`tab:${tab}`);
     }
   };
 
@@ -798,6 +907,10 @@ function AppShell() {
   const canGoBack = activeTab !== 'dashboard';
 
   const handleStickyBack = () => {
+    if (activeTab === 'ramadan' && ramadanSubPage !== null) {
+      handleSelectRamadanSubPage(null);
+      return;
+    }
     if (activeTab === 'quran' && selectedSurahNumber !== null) {
       setSelectedSurahNumber(null);
       return;
@@ -806,12 +919,26 @@ function AppShell() {
       setSelectedHadithNumber(null);
       return;
     }
+    if (activeTab === 'hadith' && hadithOrigin === 'more') {
+      setHadithOrigin('dashboard');
+      setNavDir('back');
+      setActiveTab('more');
+      restoreScroll('more:home');
+      return;
+    }
     if (activeTab === 'adhkar' && selectedChapterId !== null) {
       setSelectedChapterId(null);
       return;
     }
     if (activeTab === 'hayatuka' && selectedHayatukaSectionId !== null) {
       setSelectedHayatukaSectionId(null);
+      return;
+    }
+    if (activeTab === 'hayatuka' && hayatukaOrigin === 'more') {
+      setHayatukaOrigin('dashboard');
+      setNavDir('back');
+      setActiveTab('more');
+      restoreScroll('more:home');
       return;
     }
     if (activeTab === 'more') {
@@ -936,6 +1063,15 @@ function AppShell() {
     if (activeTab === 'prayers') {
       return {backLabel: rootBackLabel, title: 'Prayer Times'};
     }
+    if (activeTab === 'ramadan') {
+      if (ramadanSubPage !== null) {
+        return {
+          backLabel: 'Ramadan Hub',
+          title: RAMADAN_SUBPAGE_TITLES[ramadanSubPage],
+        };
+      }
+      return {backLabel: rootBackLabel, title: 'Ramadan Hub'};
+    }
     if (activeTab === 'quran') {
       if (selectedSurahNumber !== null) {
         const surah = ALL_SURAHS.find((s) => s.number === selectedSurahNumber);
@@ -954,7 +1090,10 @@ function AppShell() {
           title: h ? `Hadith ${h.number}` : 'Hadith',
         };
       }
-      return {backLabel: rootBackLabel, title: '40 Hadith Nawawi'};
+      return {
+        backLabel: hadithOrigin === 'more' ? 'More Features' : rootBackLabel,
+        title: '40 Hadith Nawawi',
+      };
     }
     if (activeTab === 'adhkar') {
       if (selectedChapterId !== null) {
@@ -976,7 +1115,19 @@ function AppShell() {
           title: sec ? sec.title : 'Hayatuka Ya Ghulam',
         };
       }
-      return {backLabel: rootBackLabel, title: 'Hayatuka Ya Ghulam'};
+      return {
+        backLabel: hayatukaOrigin === 'more' ? 'More Features' : rootBackLabel,
+        title: 'Hayatuka Ya Ghulam',
+      };
+    }
+    if (activeTab === 'names') {
+      return {backLabel: rootBackLabel, title: 'Asma’ul Husna · 99 Names'};
+    }
+    if (activeTab === 'hifz') {
+      return {backLabel: rootBackLabel, title: 'Hifz Tracker'};
+    }
+    if (activeTab === 'qibla') {
+      return {backLabel: rootBackLabel, title: 'Qibla Compass'};
     }
     if (activeTab === 'more') {
       if (activeMoreTool !== null) {
@@ -1060,9 +1211,12 @@ function AppShell() {
   }, [
     activeMoreTool,
     activeTab,
+    hadithOrigin,
+    hayatukaOrigin,
     isQaOpen,
     openedFromMenu,
     quickOrigin,
+    ramadanSubPage,
     selectedChapterId,
     selectedCurriculumLessonId,
     selectedHadithNumber,
@@ -1083,9 +1237,13 @@ function AppShell() {
   const desktopNavItems: {id: AppTab; label: string; icon: React.ReactNode}[] = [
     {id: 'dashboard', label: 'Home', icon: <Home className="h-5 w-5" />},
     {id: 'prayers', label: 'Prayers', icon: <Clock className="h-5 w-5" />},
+    {id: 'ramadan', label: 'Ramadan Hub', icon: <Moon className="h-5 w-5" />},
     {id: 'quran', label: 'Qur’an', icon: <BookOpen className="h-5 w-5" />},
     {id: 'hadith', label: '40 Hadith', icon: <BookMarked className="h-5 w-5" />},
     {id: 'adhkar', label: 'Adhkar', icon: <Sparkles className="h-5 w-5" />},
+    {id: 'names', label: '99 Names', icon: <Sparkles className="h-5 w-5" />},
+    {id: 'hifz', label: 'Hifz Tracker', icon: <BookMarked className="h-5 w-5" />},
+    {id: 'qibla', label: 'Qibla Compass', icon: <Compass className="h-5 w-5" />},
     {
       id: 'hayatuka',
       label: 'Hayatuka Ya Ghulam',
@@ -1095,13 +1253,14 @@ function AppShell() {
     {id: 'settings', label: 'Settings', icon: <Settings className="h-5 w-5" />},
   ];
 
-  const mobileDockItems: {
+  // Mobile Bottom Dock: 5 core slots (Home, 99 Names, Hifz, Qibla, Settings)
+  const mobileDockSlots: Array<{
     id: string;
     label: string;
     icon: React.ReactNode;
     active: boolean;
     onPress: () => void;
-  }[] = [
+  } | null> = [
     {
       id: 'dashboard',
       label: 'Home',
@@ -1110,25 +1269,25 @@ function AppShell() {
       onPress: () => navigateToTab('dashboard'),
     },
     {
+      id: 'names',
+      label: '99 Names',
+      icon: <Sparkles className="h-5 w-5" />,
+      active: false,
+      onPress: () => navigateToTab('names'),
+    },
+    {
+      id: 'hifz',
+      label: 'Hifz',
+      icon: <BookMarked className="h-5 w-5" />,
+      active: false,
+      onPress: () => navigateToTab('hifz'),
+    },
+    {
       id: 'qibla',
       label: 'Qibla',
       icon: <Compass className="h-5 w-5" />,
       active: false,
-      onPress: () => openQuickToolFromDashboard('qibla'),
-    },
-    {
-      id: 'tasbih',
-      label: 'Tasbih',
-      icon: <Sparkles className="h-5 w-5" />,
-      active: false,
-      onPress: () => openQuickToolFromDashboard('tasbih'),
-    },
-    {
-      id: 'bookmarks',
-      label: 'Saved',
-      icon: <Bookmark className="h-5 w-5" />,
-      active: false,
-      onPress: () => openQuickToolFromDashboard('bookmarks'),
+      onPress: () => navigateToTab('qibla'),
     },
     {
       id: 'settings',
@@ -1257,15 +1416,7 @@ function AppShell() {
           </header>
 
           <main
-            className={`flex-1 mx-auto w-full max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-8 pb-safe ${
-              activeTab === 'dashboard'
-                ? showMiniPlayer
-                  ? 'pb-36 lg:pb-24'
-                  : 'pb-24 lg:pb-10'
-                : showMiniPlayer
-                  ? 'pb-28 lg:pb-24'
-                  : 'pb-12 lg:pb-10'
-            }`}
+            className="flex-1 mx-auto w-full max-w-4xl px-3.5 sm:px-6 lg:px-8 pt-3.5 lg:py-8 pb-4"
           >
             {activeTab === 'dashboard' && (
               <div
@@ -1358,12 +1509,12 @@ function AppShell() {
                   </div>
                 </button>
 
-                {/* 3. Side-by-Side 2x2 Grid: Qur'an | 40 Hadith Nawawi, Adhkar | Hayatuka Ya Ghulam */}
+                {/* 3. Side-by-Side 2x2 Grid: Qur'an | 40 Hadith Nawawi, Adhkar | Ramadan Hub (Uniform colors!) */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => navigateToTab('quran')}
-                    style={{animationDelay: '100ms'}}
+                    style={{animationDelay: '60ms'}}
                     className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -1373,20 +1524,15 @@ function AppShell() {
                       <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
                     </div>
 
-                    <div>
-                      <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug">
-                        The Noble Qur’an
-                      </h2>
-                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                        114 Surahs
-                      </p>
-                    </div>
+                    <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug">
+                      The Noble Qur’an
+                    </h2>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => navigateToTab('hadith')}
-                    style={{animationDelay: '140ms'}}
+                    style={{animationDelay: '90ms'}}
                     className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -1396,20 +1542,15 @@ function AppShell() {
                       <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
                     </div>
 
-                    <div>
-                      <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug">
-                        40 Hadith Nawawi
-                      </h2>
-                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                        42 Hadiths
-                      </p>
-                    </div>
+                    <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug truncate">
+                      40 Hadith Nawawi
+                    </h2>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => navigateToTab('adhkar')}
-                    style={{animationDelay: '180ms'}}
+                    style={{animationDelay: '120ms'}}
                     className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -1419,37 +1560,27 @@ function AppShell() {
                       <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
                     </div>
 
-                    <div>
-                      <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug">
-                        Adhkar
-                      </h2>
-                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                        Hisnul Muslim
-                      </p>
-                    </div>
+                    <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug">
+                      Adhkar
+                    </h2>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => navigateToTab('hayatuka')}
-                    style={{animationDelay: '220ms'}}
+                    onClick={() => navigateToTab('ramadan')}
+                    style={{animationDelay: '150ms'}}
                     className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
-                        <Feather className="h-4 w-4" />
+                        <Moon className="h-4 w-4" />
                       </div>
                       <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
                     </div>
 
-                    <div>
-                      <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug truncate">
-                        Hayatuka Ya Ghulam
-                      </h2>
-                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                        Book
-                      </p>
-                    </div>
+                    <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug truncate">
+                      Ramadan Hub
+                    </h2>
                   </button>
                 </div>
 
@@ -1457,7 +1588,7 @@ function AppShell() {
                 <button
                   type="button"
                   onClick={() => navigateToTab('more')}
-                  style={{animationDelay: '240ms'}}
+                  style={{animationDelay: '180ms'}}
                   className="animate-card-enter soft-card group w-full text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3 sm:p-3.5 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -1474,17 +1605,17 @@ function AppShell() {
                   </div>
                 </button>
 
-                {/* 5. Featured Hadith Card — fills lower dashboard with Prophetic guidance */}
+                {/* 5. Featured Hadith Card — complete translation with crisp spacing */}
                 <section
                   aria-label="Hadisi na Ranar"
-                  style={{animationDelay: '280ms'}}
+                  style={{animationDelay: '210ms'}}
                   className="animate-card-enter relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#081732] via-[#0B1F42] to-[#0E244D] p-4 sm:p-5 text-white border border-[#C9A227]/35 shadow-sm"
                 >
                   <div
                     className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-[#C9A227]/12 blur-2xl"
                     aria-hidden="true"
                   />
-                  <div className="relative z-10 space-y-3">
+                  <div className="relative z-10 space-y-2.5">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-[11px] font-semibold tracking-wide text-[#E2C15A]">
                         Hadisi mai Girma
@@ -1498,18 +1629,18 @@ function AppShell() {
 
                     <p
                       dir="rtl"
-                      className="text-center text-xl sm:text-2xl font-normal leading-[1.95] text-[#F3DC94]"
+                      className="text-center text-xl sm:text-2xl font-normal leading-[1.9] text-[#F3DC94]"
                     >
                       خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ
                     </p>
 
                     <div className="mx-auto h-[1px] w-16 bg-gradient-to-r from-transparent via-[#C9A227]/60 to-transparent" />
 
-                    <p className="font-reading text-center text-xs sm:text-sm text-slate-100 leading-relaxed">
+                    <p className="font-reading text-center text-[13px] sm:text-sm text-slate-100 leading-relaxed break-words">
                       «Mafifici a cikin ku shi ne wanda ya koyi Alƙur’ani kuma ya koyar da shi.»
                     </p>
 
-                    <p className="text-center text-[11px] font-medium text-[#E2C15A]/90">
+                    <p className="text-center text-[11px] font-medium text-[#E2C15A]">
                       Manzon Allah (ﷺ) · Sahihul Bukhari (5027)
                     </p>
                   </div>
@@ -1524,6 +1655,19 @@ function AppShell() {
                 detectingGps={detectingGps}
                 onOpenLocationModal={() => setIsLocationModalOpen(true)}
                 onDetectGps={() => detectUserGps(false)}
+              />
+            )}
+
+            {activeTab === 'ramadan' && (
+              <RamadanView
+                now={now}
+                location={location}
+                calcMethod={calcMethod}
+                use24h={prefs.use24h}
+                largeText={prefs.largeText}
+                activeSubPage={ramadanSubPage}
+                onSelectSubPage={handleSelectRamadanSubPage}
+                onOpenLocationModal={() => setIsLocationModalOpen(true)}
               />
             )}
 
@@ -1557,6 +1701,17 @@ function AppShell() {
                 largeText={prefs.largeText}
                 selectedSectionId={selectedHayatukaSectionId}
                 onSelectSectionId={setSelectedHayatukaSectionId}
+              />
+            )}
+
+            {activeTab === 'names' && <AsmaUlHusnaView />}
+
+            {activeTab === 'hifz' && <HifzTrackerView />}
+
+            {activeTab === 'qibla' && (
+              <QiblaCompassTool
+                location={location}
+                onOpenLocationModal={() => setIsLocationModalOpen(true)}
               />
             )}
 
@@ -1596,6 +1751,15 @@ function AppShell() {
                 }}
                 onOpenBookmark={handleOpenBookmark}
                 onOpenLocationModal={() => setIsLocationModalOpen(true)}
+                onOpenHayatuka={() => {
+                  saveScroll('more:home');
+                  setHayatukaOrigin('more');
+                  setOpenedFromMenu(false);
+                  setNavDir('forward');
+                  setSelectedHayatukaSectionId(null);
+                  setActiveTab('hayatuka');
+                  scrollToTopInstant();
+                }}
               />
             )}
 
@@ -1616,11 +1780,8 @@ function AppShell() {
                   Settings
                 </h1>
 
-                {/* Gmail Account & Cloud Sync */}
+                {/* Gmail Account & Cloud Sync (shown once Android OAuth SHA-1 is ready) */}
                 <AccountSyncCard />
-
-                {/* Install App (PWA) */}
-                <PWAInstallButton variant="card" />
 
                 {/* Appearance Theme */}
                 <section className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3 shadow-xs">
@@ -1677,7 +1838,9 @@ function AppShell() {
                       Location
                     </h2>
                     <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">
-                      {location.label}
+                      {location.source === 'default'
+                        ? 'Tap to use your town’s location'
+                        : location.label}
                     </p>
                   </div>
                   <button
@@ -1867,68 +2030,6 @@ function AppShell() {
                   </div>
                 </section>
 
-                {/* Clock Format */}
-                <section style={{animationDelay: '120ms'}} className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3 shadow-xs">
-                  <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
-                    Clock Format
-                  </h2>
-
-                  <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 dark:bg-[#061126] p-1.5">
-                    {[
-                      {label: '12-Hour', use24h: false},
-                      {label: '24-Hour', use24h: true},
-                    ].map((opt) => {
-                      const active = prefs.use24h === opt.use24h;
-                      return (
-                        <button
-                          key={opt.label}
-                          type="button"
-                          onClick={() => setPrefs((p) => ({...p, use24h: opt.use24h}))}
-                          className={`tap-press min-h-[44px] rounded-xl text-xs font-medium ${
-                            active
-                              ? 'bg-white dark:bg-[#C9A227] text-[#081732] dark:text-[#061126] shadow-xs font-semibold'
-                              : 'text-slate-600 dark:text-slate-300 hover:text-[#081732] dark:hover:text-white'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                {/* Text Size */}
-                <section style={{animationDelay: '160ms'}} className="animate-card-enter rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3 shadow-xs">
-                  <h2 className="text-sm sm:text-base font-semibold text-[#081732] dark:text-white">
-                    Text Size
-                  </h2>
-
-                  <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 dark:bg-[#061126] p-1.5">
-                    {[
-                      {label: 'Standard', large: false},
-                      {label: 'Large', large: true},
-                    ].map((opt) => {
-                      const active = prefs.largeText === opt.large;
-                      return (
-                        <button
-                          key={opt.label}
-                          type="button"
-                          onClick={() =>
-                            setPrefs((p) => ({...p, largeText: opt.large}))
-                          }
-                          className={`tap-press min-h-[44px] rounded-xl text-xs font-medium ${
-                            active
-                              ? 'bg-white dark:bg-[#C9A227] text-[#081732] dark:text-[#061126] shadow-xs font-semibold'
-                              : 'text-slate-600 dark:text-slate-300 hover:text-[#081732] dark:hover:text-white'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
                 {/* Share App, Legal (Privacy Policy, Terms, About v1.0.0) & Clear Data */}
                 <SettingsLegalAndDataSection
                   onOpenDoc={(kind) => {
@@ -1953,10 +2054,47 @@ function AppShell() {
                   }}
                 />
 
+                {/* Official Website (Web & iPhone Install Link) */}
+                <section className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-4 sm:p-5 border border-[#C9A227]/50 flex items-center justify-between gap-4 shadow-sm">
+                  <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-semibold text-white">
+                      Official Website
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#E2C15A] truncate">
+                      Web &amp; iPhone access
+                    </p>
+                  </div>
+                  <a
+                    href="https://sadiqusmanoc-beep.github.io/dalibin-sunnah"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tap-press min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl bg-[#C9A227] text-xs font-bold text-[#061126] hover:bg-[#E2C15A] whitespace-nowrap shrink-0"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    <span>Visit Website</span>
+                  </a>
+                </section>
+
                 {/* Contact Us */}
                 <ContactUsCard />
               </div>
             )}
+
+            {/* Guaranteed global bottom clearance spacer so MiniAudioPlayer & Mobile Dock NEVER cover bottom text on ANY view */}
+            <div
+              aria-hidden="true"
+              className="w-full shrink-0"
+              style={{
+                height:
+                  activeTab === 'dashboard'
+                    ? showMiniPlayer
+                      ? 'calc(144px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)))'
+                      : 'calc(72px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)))'
+                    : showMiniPlayer
+                      ? 'calc(88px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)))'
+                      : 'calc(24px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)))',
+              }}
+            />
           </main>
         </div>
       </div>
@@ -2026,7 +2164,7 @@ function AppShell() {
                 Lokacin Karatun Suratul Kahf
               </div>
               <p className="mt-0.5 text-xs text-slate-300 leading-relaxed">
-                Yau Juma’a ce! Kar ka manta da karatun Suratul Kahf (Surah ta 18) don samun hasken mako.
+                “Wanda ya karanta Suratul Kahf (Surah ta 18) ranar Juma’a, haske zai haskaka masa tsakanin Juma’o’i biyu.” — Al-Hakim &amp; Al-Baihaqi
               </p>
             </div>
             <button
@@ -2055,30 +2193,34 @@ function AppShell() {
         </div>
       )}
 
-      {/* Mobile Bottom Dock — shown ONLY on Home / Dashboard */}
+      {/* Mobile Bottom Dock — 5 Core Slots */}
       {activeTab === 'dashboard' && (
         <nav
           aria-label="Quick Actions"
           className="animate-dock-in lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-safe bg-[#081732]/95 dark:bg-[#071229]/95 backdrop-blur-md border-t border-[#16356B]"
         >
           <div className="grid h-14 grid-cols-5 items-center">
-            {mobileDockItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={item.onPress}
-                className={`tap-press min-h-[44px] h-full flex flex-col items-center justify-center gap-0.5 ${
-                  item.active
-                    ? 'text-[#F3DC94]'
-                    : 'text-slate-300/80 hover:text-white'
-                }`}
-              >
-                {item.icon}
-                <span className="text-[10px] font-medium tracking-tight whitespace-nowrap">
-                  {item.label}
-                </span>
-              </button>
-            ))}
+            {mobileDockSlots.map((item, idx) =>
+              item ? (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={item.onPress}
+                  className={`tap-press min-h-[44px] h-full flex flex-col items-center justify-center gap-0.5 ${
+                    item.active
+                      ? 'text-[#F3DC94]'
+                      : 'text-slate-300/80 hover:text-white'
+                  }`}
+                >
+                  {item.icon}
+                  <span className="text-[10px] font-medium tracking-tight whitespace-nowrap">
+                    {item.label}
+                  </span>
+                </button>
+              ) : (
+                <div key={`empty-${idx}`} aria-hidden="true" className="h-full" />
+              ),
+            )}
           </div>
         </nav>
       )}

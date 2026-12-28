@@ -18,7 +18,7 @@ export interface UserLocation {
   label: string;
   latitude: number;
   longitude: number;
-  source: 'gps' | 'city';
+  source: 'gps' | 'city' | 'default';
 }
 
 export interface CityPreset {
@@ -384,43 +384,35 @@ export function computeDailyPrayers(
 
 export function getInitialLocation(): UserLocation {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  if (tz.includes('Lagos')) {
-    return {
-      label: 'Katsina, Nigeria',
-      latitude: 12.9908,
-      longitude: 7.6018,
-      source: 'city',
-    };
-  }
   if (tz.includes('Riyadh')) {
     return {
-      label: 'Makkah, Saudi Arabia',
+      label: 'Set Your Location',
       latitude: 21.3891,
       longitude: 39.8579,
-      source: 'city',
+      source: 'default',
     };
   }
   if (tz.includes('London')) {
     return {
-      label: 'London, United Kingdom',
+      label: 'Set Your Location',
       latitude: 51.5072,
       longitude: -0.1276,
-      source: 'city',
+      source: 'default',
     };
   }
   if (tz.includes('Cairo')) {
     return {
-      label: 'Cairo, Egypt',
+      label: 'Set Your Location',
       latitude: 30.0444,
       longitude: 31.2357,
-      source: 'city',
+      source: 'default',
     };
   }
   return {
-    label: 'Katsina, Nigeria',
+    label: 'Set Your Location',
     latitude: 12.9908,
     longitude: 7.6018,
-    source: 'city',
+    source: 'default',
   };
 }
 

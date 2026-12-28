@@ -1,7 +1,21 @@
-const scrollPositions = new Map<string, number>();
+// Active-session-only position memory:
+// Keeps scroll offsets, reading anchors, and active sub-pages for as long as
+// the app remains open in memory (even for hours or days in the background).
+// As soon as the user closes/swipes the app away from recents, this in-memory
+// state is discarded naturally so the next launch starts cleanly from Home.
 
-export const READING_POSITION_TTL_MS = 60 * 1000; // 1 minute
-const READING_STORAGE_KEY = 'dalibin_reading_positions_v1';
+const LEGACY_READING_STORAGE_KEY = 'dalibin_reading_positions_v1';
+const LEGACY_VIEW_STATE_STORAGE_KEY = 'dalibin_view_state_v1';
+
+// Purge any legacy localStorage position entries left by earlier builds.
+try {
+  localStorage.removeItem(LEGACY_READING_STORAGE_KEY);
+  localStorage.removeItem(LEGACY_VIEW_STATE_STORAGE_KEY);
+} catch {
+  // Ignore storage errors
+}
+
+export const READING_POSITION_TTL_MS = Number.POSITIVE_INFINITY;
 
 export interface SavedReadingPosition {
   scrollY: number;
@@ -9,27 +23,9 @@ export interface SavedReadingPosition {
   savedAt: number;
 }
 
-type ReadingPositionMap = Record<string, SavedReadingPosition>;
-
-function readStorageMap(): ReadingPositionMap {
-  try {
-    const raw = localStorage.getItem(READING_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== 'object') return {};
-    return parsed as ReadingPositionMap;
-  } catch {
-    return {};
-  }
-}
-
-function writeStorageMap(map: ReadingPositionMap): void {
-  try {
-    localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(map));
-  } catch {
-    // Ignore storage quota or private browsing errors
-  }
-}
+const scrollPositions = new Map<string, number>();
+const readingPositions = new Map<string, SavedReadingPosition>();
+const viewStates = new Map<string, unknown>();
 
 export function saveReadingPosition(
   key: string,
@@ -37,65 +33,37 @@ export function saveReadingPosition(
   anchorId?: string,
 ): void {
   const safeY = Math.max(0, Math.round(scrollY));
-  const map = readStorageMap();
-
-  // Prune expired entries while writing to keep storage small
-  const now = Date.now();
-  for (const existingKey of Object.keys(map)) {
-    const entry = map[existingKey];
-    if (!entry || typeof entry.savedAt !== 'number' || now - entry.savedAt > READING_POSITION_TTL_MS) {
-      delete map[existingKey];
-    }
-  }
-
-  map[key] = {
+  readingPositions.set(key, {
     scrollY: safeY,
     ...(anchorId ? {anchorId} : {}),
-    savedAt: now,
-  };
-  writeStorageMap(map);
+    savedAt: Date.now(),
+  });
 }
 
 export function getFreshReadingPosition(
   key: string,
-  ttlMs: number = READING_POSITION_TTL_MS,
+  _ttlMs?: number,
 ): SavedReadingPosition | null {
-  const map = readStorageMap();
-  const entry = map[key];
-  if (!entry || typeof entry.savedAt !== 'number') {
-    return null;
-  }
-  if (Date.now() - entry.savedAt > ttlMs) {
-    delete map[key];
-    writeStorageMap(map);
-    return null;
-  }
-  return entry;
+  return readingPositions.get(key) ?? null;
 }
 
 export function clearReadingPosition(key: string): void {
-  const map = readStorageMap();
-  if (key in map) {
-    delete map[key];
-    writeStorageMap(map);
-  }
+  readingPositions.delete(key);
 }
 
 export function saveScroll(key: string): void {
   const y = window.scrollY || window.pageYOffset || 0;
-  scrollPositions.set(key, y);
+  scrollPositions.set(key, Math.max(0, Math.round(y)));
 }
 
-export function getSavedScroll(key: string): number {
+export function getSavedScroll(key: string, _ttlMs?: number): number {
   return scrollPositions.get(key) ?? 0;
 }
 
-export function restoreScroll(key: string): void {
-  const y = scrollPositions.get(key) ?? 0;
+export function restoreScroll(key: string, _ttlMs?: number): void {
+  const y = getSavedScroll(key);
   requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      window.scrollTo({top: y, behavior: 'auto'});
-    });
+    window.scrollTo({top: y, behavior: 'auto'});
   });
 }
 
@@ -103,4 +71,16 @@ export function scrollToTopInstant(): void {
   requestAnimationFrame(() => {
     window.scrollTo({top: 0, behavior: 'auto'});
   });
+}
+
+export function saveViewState<T>(key: string, value: T): void {
+  viewStates.set(key, value);
+}
+
+export function getFreshViewState<T>(key: string, _ttlMs?: number): T | null {
+  return viewStates.has(key) ? (viewStates.get(key) as T) : null;
+}
+
+export function clearViewState(key: string): void {
+  viewStates.delete(key);
 }

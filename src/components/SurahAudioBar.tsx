@@ -3,6 +3,8 @@ import {
   Loader2,
   Pause,
   Play,
+  Repeat,
+  Repeat1,
   RotateCcw,
   RotateCw,
   SkipBack,
@@ -10,7 +12,7 @@ import {
   Volume2,
   WifiOff,
 } from 'lucide-react';
-import {useAudio} from '../context/AudioContext';
+import {PLAYBACK_SPEEDS, useAudio} from '../context/AudioContext';
 import {QURAN_RECITERS} from '../data/recitersData';
 
 interface SurahAudioBarProps {
@@ -38,10 +40,14 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
     selectedReciterId,
     isPlaying,
     isBuffering,
+    isRepeating,
+    playbackRate,
     currentTime,
     duration,
     audioError,
     setSelectedReciterId,
+    toggleRepeat,
+    setPlaybackRate,
     playOrToggleSurah,
     playSurahByNumber,
     seekTo,
@@ -72,7 +78,7 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
   };
 
   return (
-    <div className="mt-4 pt-4 border-t border-white/12 space-y-3">
+    <div className="space-y-3">
       {/* Reciter Selector */}
       <div className="flex items-center gap-2">
         <Volume2
@@ -94,7 +100,7 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
               value={reciter.id}
               className="bg-[#081732] text-white"
             >
-              {reciter.name}
+              {reciter.name} · {reciter.style}
             </option>
           ))}
         </select>
@@ -201,6 +207,52 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
         >
           <SkipForward className="h-4 w-4" />
         </button>
+      </div>
+
+      {/* Repeat Surah & Playback Speed Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button
+          type="button"
+          onClick={toggleRepeat}
+          aria-pressed={isRepeating}
+          aria-label={isRepeating ? 'Disable repeat Surah' : 'Repeat Surah'}
+          title={isRepeating ? 'Repeat: On' : 'Repeat Surah'}
+          className={`tap-press min-h-[38px] min-w-[38px] px-2.5 rounded-xl border inline-flex items-center justify-center transition-colors ${
+            isRepeating
+              ? 'bg-[#C9A227] border-[#F3DC94] text-[#061126]'
+              : 'bg-white/8 border-white/15 text-slate-200 hover:bg-white/15'
+          }`}
+        >
+          {isRepeating ? (
+            <Repeat1 className="h-4 w-4" />
+          ) : (
+            <Repeat className="h-4 w-4" />
+          )}
+        </button>
+
+        <div
+          className="flex items-center gap-1 rounded-xl bg-white/8 border border-white/15 p-1"
+          role="group"
+          aria-label="Playback speed"
+        >
+          {PLAYBACK_SPEEDS.map((spd) => {
+            const active = playbackRate === spd;
+            return (
+              <button
+                key={spd}
+                type="button"
+                onClick={() => setPlaybackRate(spd)}
+                className={`tap-press min-h-[30px] px-2 rounded-lg text-[11px] font-bold tabular-nums transition-colors ${
+                  active
+                    ? 'bg-[#C9A227] text-[#061126]'
+                    : 'text-slate-200 hover:bg-white/10'
+                }`}
+              >
+                {spd}x
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {isThisSurahActive && audioError && (

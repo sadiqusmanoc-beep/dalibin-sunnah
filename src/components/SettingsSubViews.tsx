@@ -13,7 +13,7 @@ import {clearLocalBookmarksAndLastRead} from '../utils/bookmarks';
 import {BrandEmblem} from './BrandEmblem';
 import {SHOW_GMAIL_UI} from '../config/features';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '2.0.0';
 
 export type SettingsDocKind = 'about' | 'privacy' | 'terms';
 
@@ -40,15 +40,53 @@ export const SettingsDocView: React.FC<SettingsDocViewProps> = ({kind}) => {
         </section>
 
         <article className="rounded-2xl bg-white dark:bg-[#0A1935] p-5 border border-slate-200/85 dark:border-[#1A3361] space-y-4 text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
-          <p>
-            An offline-ready Islamic knowledge and worship companion featuring
-            the Noble Qur’an, 40 Hadith Nawawi, Hisn al-Muslim, Hayatuka Ya
-            Ghulam, structured study modules, prayer times, Qibla compass,
-            Tasbih, Zakat calculator, Sunnah fasting, and Q&amp;A.
-          </p>
+          <section className="space-y-1.5">
+            <h2 className="font-bold text-[#081732] dark:text-white">
+              Mission (Sadaqah Jariyah)
+            </h2>
+            <p className="text-slate-600 dark:text-slate-300">
+              <strong>Ɗalibin Sunnah</strong> is a free, ad-free Islamic
+              knowledge and worship companion built as a{' '}
+              <em>Sadaqah Jariyah</em> to benefit the Muslim community in Hausa
+              and Arabic.
+            </p>
+          </section>
+
+          <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1.5">
+            <h2 className="font-bold text-[#081732] dark:text-white">
+              What’s Inside
+            </h2>
+            <p className="text-slate-600 dark:text-slate-300">
+              The Noble Qur’an with Hausa translation, 40 Hadith Nawawi, Hisn
+              al-Muslim (Adhkar), Asma’ul Husna (99 Names of Allah with offline
+              audio), Hifz Tracker, Hayatuka Ya Ghulam, Ramadan Hub, Prayer
+              Times, Qibla Compass, Digital Tasbih, Zakat &amp; Zakatul Fitr
+              calculators, Islamic Calendar, structured Tawhid, History,
+              Tajweed, and Arabic lessons, and Q&amp;A.
+            </p>
+          </section>
+
+          <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1.5">
+            <h2 className="font-bold text-[#081732] dark:text-white">
+              For iPhone &amp; Web Users
+            </h2>
+            <p className="text-slate-600 dark:text-slate-300">
+              Use Ɗalibin Sunnah for free on iPhone or any computer by opening:{' '}
+              <a
+                href="https://sadiqusmanoc-beep.github.io/dalibin-sunnah"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#9A7815] dark:text-[#E2C15A] hover:underline break-all"
+              >
+                sadiqusmanoc-beep.github.io/dalibin-sunnah
+              </a>
+              . On iPhone Safari, tap <strong>Share</strong> and select{' '}
+              <strong>Add to Home Screen</strong>.
+            </p>
+          </section>
 
           <p className="pt-3 border-t border-slate-100 dark:border-[#162D57] text-slate-600 dark:text-slate-300">
-            Feedback or corrections:{' '}
+            Feedback, corrections, or suggestions:{' '}
             <a
               href="mailto:sadiqusmanoc@gmail.com"
               className="font-semibold text-[#9A7815] dark:text-[#E2C15A] hover:underline"
@@ -74,28 +112,42 @@ export const SettingsDocView: React.FC<SettingsDocViewProps> = ({kind}) => {
         <article className="rounded-2xl bg-white dark:bg-[#0A1935] p-5 border border-slate-200/85 dark:border-[#1A3361] space-y-4 text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
           <section className="space-y-1">
             <h2 className="font-bold text-[#081732] dark:text-white">
-              1. Local Storage
+              1. Zero Personal Data Collection
             </h2>
             <p className="text-slate-600 dark:text-slate-300">
-              Bookmarks, Tasbih counts, fasting logs, and preferences are stored
-              on your device. No third-party ads or trackers are used.
+              Ɗalibin Sunnah requires no sign-in, no account, and collects no
+              personal information. There are zero third-party ads, analytics,
+              or tracking SDKs anywhere in the app.
             </p>
           </section>
 
           <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1">
             <h2 className="font-bold text-[#081732] dark:text-white">
-              2. Location &amp; Compass
+              2. On-Device Storage
             </h2>
             <p className="text-slate-600 dark:text-slate-300">
-              GPS and orientation sensors are used solely for Prayer Times and
-              Qibla direction, and never shared externally.
+              Bookmarks, Hifz memorization status, Tasbih counts, fasting logs,
+              and preferences stay exclusively on your device and can be cleared
+              anytime from Settings.
+            </p>
+          </section>
+
+          <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1">
+            <h2 className="font-bold text-[#081732] dark:text-white">
+              3. Location, Compass &amp; Notifications
+            </h2>
+            <p className="text-slate-600 dark:text-slate-300">
+              GPS coordinates and orientation sensors are processed locally on
+              your device solely to compute Prayer Times and Qibla direction.
+              Notification permissions are used solely for Adhan prayer alerts
+              and Friday Surah al-Kahf reminders.
             </p>
           </section>
 
           {SHOW_GMAIL_UI && (
             <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1">
               <h2 className="font-bold text-[#081732] dark:text-white">
-                3. Optional Cloud Sync
+                4. Optional Cloud Sync
               </h2>
               <p className="text-slate-600 dark:text-slate-300">
                 If you sign in with Gmail, your profile and saved progress sync
@@ -120,31 +172,51 @@ export const SettingsDocView: React.FC<SettingsDocViewProps> = ({kind}) => {
       <article className="rounded-2xl bg-white dark:bg-[#0A1935] p-5 border border-slate-200/85 dark:border-[#1A3361] space-y-4 text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
         <section className="space-y-1">
           <h2 className="font-bold text-[#081732] dark:text-white">
-            1. Educational Use
+            1. Educational &amp; Worship Use
           </h2>
           <p className="text-slate-600 dark:text-slate-300">
-            Content is provided for study and daily remembrance. Consult
-            qualified scholars for specific religious rulings.
+            Ɗalibin Sunnah is provided free of charge for Islamic study and daily
+            remembrance. For personal, family, or complex jurisprudential rulings
+            (fatawa), always consult qualified local scholars.
           </p>
         </section>
 
         <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1">
           <h2 className="font-bold text-[#081732] dark:text-white">
-            2. Calculations
+            2. Calculations &amp; Moon Sighting
           </h2>
           <p className="text-slate-600 dark:text-slate-300">
-            Prayer schedules, Hijri dates, and Zakat estimates rely on standard
-            astronomical formulas and your entered values.
+            Prayer schedules, Hijri calendar dates, and Zakat estimates rely on
+            standard astronomical formulas and your entered values. Confirm
+            Ramadan and Eid dates with recognized local moon sighting.
           </p>
         </section>
 
         <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1">
           <h2 className="font-bold text-[#081732] dark:text-white">
-            3. Sharing
+            3. Free Sharing (No Alteration)
           </h2>
           <p className="text-slate-600 dark:text-slate-300">
-            Excerpts may be shared freely for beneficial knowledge without
-            altering the original texts.
+            Ayahs, hadiths, adhkar, and study excerpts may be shared freely for
+            beneficial knowledge without altering Arabic texts or authentic
+            references.
+          </p>
+        </section>
+
+        <section className="pt-3 border-t border-slate-100 dark:border-[#162D57] space-y-1">
+          <h2 className="font-bold text-[#081732] dark:text-white">
+            4. Corrections &amp; Feedback
+          </h2>
+          <p className="text-slate-600 dark:text-slate-300">
+            If you notice any typo in a translation or calculation, kindly reach
+            out to{' '}
+            <a
+              href="mailto:sadiqusmanoc@gmail.com"
+              className="font-semibold text-[#9A7815] dark:text-[#E2C15A] hover:underline"
+            >
+              sadiqusmanoc@gmail.com
+            </a>
+            .
           </p>
         </section>
       </article>
@@ -168,9 +240,8 @@ export const SettingsLegalAndDataSection: React.FC<
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const handleShareApp = async () => {
-    const shareUrl =
-      typeof window !== 'undefined' ? window.location.origin : '';
-    const shareText = `Ɗalibin Sunnah (v${APP_VERSION}) — Qur’an, Hadith, Adhkar, Hayatuka Ya Ghulam & Prayer Times.\n${shareUrl}`;
+    const shareUrl = 'https://sadiqusmanoc-beep.github.io/dalibin-sunnah';
+    const shareText = `Ɗalibin Sunnah (v${APP_VERSION}) — Alƙur’ani, Hadisai 40, Adhkar, Sunayen Allah 99 (offline audio), Hifz Tracker, Ramadan Hub, Lokutan Sallah & Alkibla (kyauta, babu talla).\n${shareUrl}`;
 
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {

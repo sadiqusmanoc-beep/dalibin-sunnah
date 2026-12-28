@@ -112,13 +112,13 @@ jobs:
       - name: Prepare APK artifact
         run: |
           mkdir -p release-output
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/Dalibin-Sunnah-v1.0.0.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/Dalibin-Sunnah-v2.0.0.apk
 
       - name: Upload Dalibin Sunnah APK
         uses: actions/upload-artifact@v4
         with:
           name: Dalibin-Sunnah-APK
-          path: release-output/Dalibin-Sunnah-v1.0.0.apk
+          path: release-output/Dalibin-Sunnah-v2.0.0.apk
           retention-days: 30
 
       - name: Publish public APK to GitHub Releases
@@ -126,8 +126,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0.0"
-          APK="release-output/Dalibin-Sunnah-v1.0.0.apk"
+          TAG="v2.0.0"
+          APK="release-output/Dalibin-Sunnah-v2.0.0.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists — skipping overwrite to preserve download counter."
             echo "### Public Release Preserved" >> "$GITHUB_STEP_SUMMARY"
@@ -135,8 +135,8 @@ jobs:
           else
             gh release create "$TAG" "$APK" \
               --title "Ɗalibin Sunnah $TAG" \
-              --notes "Sabon sigar manhajar Ɗalibin Sunnah ta Android (tana aiki offline). Danna fayil ɗin APK da ke ƙasa domin saukewa kyauta." \
+              --notes "Sabon sigar manhajar Ɗalibin Sunnah ta Android v2.0.0 (Ramadan Hub, Sunayen Allah 99 da sauti offline, Hifz Tracker, Alkibla da aka gyara, da ƙari mai yawa — tana aiki offline). Idan kana da tsohon sigar, kawai dora sabon a kai." \
               --latest
           fi
           echo "### Direct Public Download Link" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://github.com/${{ github.repository }}/releases/latest/download/Dalibin-Sunnah-v1.0.0.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${{ github.repository }}/releases/latest/download/Dalibin-Sunnah-v2.0.0.apk" >> "$GITHUB_STEP_SUMMARY"

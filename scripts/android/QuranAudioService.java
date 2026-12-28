@@ -17,6 +17,7 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.MediaPlayer;
+import android.media.PlaybackParams;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.net.wifi.WifiManager;
@@ -39,6 +40,8 @@ import java.util.Set;
 public class QuranAudioService extends Service {
 
     public static final String ACTION_PLAY_URL = "com.dalibinsunnah.app.action.PLAY_URL";
+    public static final String ACTION_SET_REPEAT = "com.dalibinsunnah.app.action.SET_REPEAT";
+    public static final String ACTION_SET_SPEED = "com.dalibinsunnah.app.action.SET_SPEED";
     public static final String ACTION_TOGGLE = "com.dalibinsunnah.app.action.TOGGLE";
     public static final String ACTION_PAUSE = "com.dalibinsunnah.app.action.PAUSE";
     public static final String ACTION_RESUME = "com.dalibinsunnah.app.action.RESUME";
@@ -52,12 +55,25 @@ public class QuranAudioService extends Service {
     public static final String EXTRA_ARTIST = "artist";
     public static final String EXTRA_ALBUM = "album";
     public static final String EXTRA_SEEK_SECONDS = "seconds";
+    public static final String EXTRA_SURAH_NUMBER = "surahNumber";
+    public static final String EXTRA_RECITER_SERVER = "reciterServer";
+    public static final String EXTRA_SURAH_NAMES = "surahNames";
+    public static final String EXTRA_REPEAT = "repeat";
+    public static final String EXTRA_SPEED = "speed";
 
     private static final String CHANNEL_ID = "dalibin_quran_playback";
     private static final int NOTIFICATION_ID = 4114;
 
     public interface ServiceListener {
-        void onStateChanged(boolean isPlaying, boolean isBuffering, double currentTime, double duration);
+        void onStateChanged(
+            boolean isPlaying,
+            boolean isBuffering,
+            double currentTime,
+            double duration,
+            int surahNumber,
+            String surahName
+        );
+        void onTrackChanged(int surahNumber, String surahName);
         void onEnded();
         void onNextRequested();
         void onPrevRequested();
@@ -100,6 +116,12 @@ public class QuranAudioService extends Service {
     private String currentTitle = "Noble Qur'an";
     private String currentArtist = "Dalibin Sunnah";
     private String currentAlbum = "Dalibin Sunnah · Noble Qur'an";
+
+    private int currentSurahNumber = 0;
+    private String reciterServer = "";
+    private String[] surahNames = new String[0];
+    private boolean repeatEnabled = false;
+    private float playbackSpeed = 1.0f;
 
     private boolean isPrepared = false;
     private boolean isPlaying = false;
@@ -174,6 +196,20 @@ public class QuranAudioService extends Service {
                 String title = intent.getStringExtra(EXTRA_TITLE);
                 String artist = intent.getStringExtra(EXTRA_ARTIST);
                 String album = intent.getStringExtra(EXTRA_ALBUM);
+                int surahNum = intent.getIntExtra(EXTRA_SURAH_NUMBER, 0);
+                String server = intent.getStringExtra(EXTRA_RECITER_SERVER);
+                String[] names = intent.getStringArrayExtra(EXTRA_SURAH_NAMES);
+
+                if (intent.hasExtra(EXTRA_REPEAT)) {
+                    repeatEnabled = intent.getBooleanExtra(EXTRA_REPEAT, false);
+                }
+                if (intent.hasExtra(EXTRA_SPEED)) {
+                    playbackSpeed = clampSpeed(intent.getFloatExtra(EXTRA_SPEED, 1.0f));
+                }
+                if (surahNum > 0) currentSurahNumber = surahNum;
+                if (server != null && !server.isEmpty()) reciterServer = server;
+                if (names != null && names.length > 0) surahNames = names;
+
                 if (title != null && !title.isEmpty()) currentTitle = title;
                 if (artist != null && !artist.isEmpty()) currentArtist = artist;
                 if (album != null && !album.isEmpty()) currentAlbum = album;
@@ -182,6 +218,20 @@ public class QuranAudioService extends Service {
                 }
                 break;
             }
+            case ACTION_SET_REPEAT:
+                repeatEnabled = intent.getBooleanExtra(EXTRA_REPEAT, false);
+                if (mediaPlayer != null && isPrepared) {
+                    try {
+                        mediaPlayer.setLooping(repeatEnabled);
+                    } catch (IllegalStateException ignored) {
+                    }
+                }
+                break;
+            case ACTION_SET_SPEED:
+                playbackSpeed = clampSpeed(intent.getFloatExtra(EXTRA_SPEED, 1.0f));
+                applyPlaybackSpeed();
+                updateMediaSessionPlaybackState();
+                break;
             case ACTION_TOGGLE:
                 if (isPlaying) {
                     pauseInternal(true);
@@ -196,10 +246,14 @@ public class QuranAudioService extends Service {
                 resumeInternal();
                 break;
             case ACTION_NEXT:
-                if (activeListener != null) activeListener.onNextRequested();
+                if (!playRelativeSurah(1) && activeListener != null) {
+                    activeListener.onNextRequested();
+                }
                 break;
             case ACTION_PREV:
-                if (activeListener != null) activeListener.onPrevRequested();
+                if (!playRelativeSurah(-1) && activeListener != null) {
+                    activeListener.onPrevRequested();
+                }
                 break;
             case ACTION_SEEK: {
                 double seconds = intent.getDoubleExtra(EXTRA_SEEK_SECONDS, 0.0);
@@ -212,6 +266,58 @@ public class QuranAudioService extends Service {
         }
 
         return START_NOT_STICKY;
+    }
+
+    private float clampSpeed(float raw) {
+        if (Float.isNaN(raw) || raw < 0.5f) return 0.75f;
+        if (raw > 2.5f) return 2.0f;
+        return raw;
+    }
+
+    private String getSurahNameByNumber(int surahNum) {
+        if (surahNames != null && surahNum >= 1 && surahNum <= surahNames.length) {
+            return surahNames[surahNum - 1];
+        }
+        return "Surah " + surahNum;
+    }
+
+    private boolean playRelativeSurah(int delta) {
+        if (reciterServer == null || reciterServer.isEmpty() || currentSurahNumber <= 0) {
+            return false;
+        }
+        int nextNum = currentSurahNumber + delta;
+        if (nextNum < 1 || nextNum > 114) {
+            return false;
+        }
+        currentSurahNumber = nextNum;
+        String name = getSurahNameByNumber(nextNum);
+        currentTitle = name.startsWith("Surah ") ? name : ("Surah " + name);
+        String padded = String.format(Locale.US, "%03d", nextNum);
+        String nextUrl = reciterServer + padded + ".mp3";
+        if (activeListener != null) {
+            activeListener.onTrackChanged(nextNum, name);
+        }
+        startUrl(nextUrl);
+        return true;
+    }
+
+    private void applyPlaybackSpeed() {
+        if (mediaPlayer == null || !isPrepared) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                PlaybackParams params = mediaPlayer.getPlaybackParams();
+                params.setSpeed(playbackSpeed);
+                if (!isPlaying) {
+                    params.setPitch(1.0f);
+                }
+                mediaPlayer.setPlaybackParams(params);
+                if (!isPlaying) {
+                    mediaPlayer.pause();
+                }
+            } catch (Exception ignored) {
+                // Ignore unsupported speed devices
+            }
+        }
     }
 
     @Override
@@ -250,12 +356,16 @@ public class QuranAudioService extends Service {
 
             @Override
             public void onSkipToNext() {
-                if (activeListener != null) activeListener.onNextRequested();
+                if (!playRelativeSurah(1) && activeListener != null) {
+                    activeListener.onNextRequested();
+                }
             }
 
             @Override
             public void onSkipToPrevious() {
-                if (activeListener != null) activeListener.onPrevRequested();
+                if (!playRelativeSurah(-1) && activeListener != null) {
+                    activeListener.onPrevRequested();
+                }
             }
 
             @Override
@@ -310,6 +420,15 @@ public class QuranAudioService extends Service {
             isPrepared = true;
             isBuffering = false;
             isPlaying = true;
+            mp.setLooping(repeatEnabled);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Math.abs(playbackSpeed - 1.0f) > 0.01f) {
+                try {
+                    PlaybackParams params = mp.getPlaybackParams();
+                    params.setSpeed(playbackSpeed);
+                    mp.setPlaybackParams(params);
+                } catch (Exception ignored) {
+                }
+            }
             mp.start();
             updateMediaSessionMetadata(mp.getDuration());
             updateMediaSessionPlaybackState();
@@ -333,6 +452,26 @@ public class QuranAudioService extends Service {
         });
 
         mediaPlayer.setOnCompletionListener(mp -> {
+            if (repeatEnabled) {
+                try {
+                    mp.seekTo(0);
+                    mp.start();
+                    isPlaying = true;
+                    isBuffering = false;
+                    updateMediaSessionPlaybackState();
+                    emitState();
+                    mainHandler.removeCallbacks(progressTicker);
+                    mainHandler.post(progressTicker);
+                    return;
+                } catch (IllegalStateException ignored) {
+                }
+            }
+
+            // Advance natively to the next Surah even when WebView is suspended / screen off
+            if (playRelativeSurah(1)) {
+                return;
+            }
+
             isPlaying = false;
             isBuffering = false;
             mainHandler.removeCallbacks(progressTicker);
@@ -648,7 +787,7 @@ public class QuranAudioService extends Service {
         MediaMetadata.Builder meta = new MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, currentTitle)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, currentArtist)
-            .putString(MediaMetadata.METADATA_KEY_ALBUM, "Ɗalibin Sunnah");
+            .putString(MediaMetadata.METADATA_KEY_ALBUM, currentAlbum);
         if (appLargeIcon != null) {
             meta.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, appLargeIcon);
             meta.putBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON, appLargeIcon);
@@ -683,7 +822,7 @@ public class QuranAudioService extends Service {
         mediaSession.setPlaybackState(
             new PlaybackState.Builder()
                 .setActions(actions)
-                .setState(state, pos, isPlaying ? 1.0f : 0.0f)
+                .setState(state, pos, isPlaying ? playbackSpeed : 0.0f)
                 .build()
         );
     }
@@ -700,10 +839,16 @@ public class QuranAudioService extends Service {
                     durationSec = dur / 1000.0;
                 }
             } catch (IllegalStateException ignored) {
-                // Ignore transient player state
             }
         }
-        activeListener.onStateChanged(isPlaying, isBuffering, currentSec, durationSec);
+        activeListener.onStateChanged(
+            isPlaying,
+            isBuffering,
+            currentSec,
+            durationSec,
+            currentSurahNumber,
+            getSurahNameByNumber(currentSurahNumber)
+        );
     }
 
     private void requestFocus() {
@@ -756,7 +901,6 @@ public class QuranAudioService extends Service {
                 mediaPlayer.reset();
                 mediaPlayer.release();
             } catch (Exception ignored) {
-                // Ignore cleanup failure
             }
             mediaPlayer = null;
         }

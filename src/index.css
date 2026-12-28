@@ -332,37 +332,39 @@
 }
 
 .animate-view-in {
-  animation: viewSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: viewSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
 .animate-view-back {
-  animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: viewSlideBack 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
 .animate-sheet-up {
-  animation: sheetSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-sheet-out {
-  animation: sheetSlideDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: sheetSlideDown 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 .animate-backdrop-in {
-  animation: drawerBackdropFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: drawerBackdropFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-backdrop-out {
-  animation: drawerBackdropFadeOut 0.22s ease-in forwards;
+  animation: drawerBackdropFadeOut 0.16s ease-in forwards;
 }
 
 .animate-drawer-in {
-  animation: drawerSlideFromLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: drawerSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
 }
 
 .animate-drawer-out {
-  animation: drawerSlideToLeft 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: drawerSlideToLeft 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+  will-change: transform;
 }
 
 .animate-banner-in {

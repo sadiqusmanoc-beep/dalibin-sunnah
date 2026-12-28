@@ -399,27 +399,6 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                       </p>
                     </div>
                   </section>
-
-                  {/* 3. Complete English Translation */}
-                  <section className="pt-4 border-t border-slate-100 dark:border-[#162D57] space-y-1.5">
-                    <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      English
-                    </div>
-                    <p
-                      className={`font-reading text-slate-700 dark:text-slate-200 whitespace-pre-line ${
-                        largeText
-                          ? 'text-base sm:text-lg'
-                          : 'text-[15px] sm:text-base'
-                      }`}
-                    >
-                      {item.english}
-                    </p>
-                    {item.transliteration && (
-                      <p className="pt-1 font-reading text-xs sm:text-[13px] italic text-slate-500 dark:text-slate-400">
-                        {item.transliteration}
-                      </p>
-                    )}
-                  </section>
                 </article>
               );
             })}
@@ -475,7 +454,7 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
             inputMode="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search chapter, Hausa title, Arabic, or English..."
+            placeholder="Search chapter, Hausa title, or Arabic..."
             aria-label="Search Adhkar"
             className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-[#1A3361] bg-white dark:bg-[#0A1935] pl-10 pr-10 text-sm text-[#0A1931] dark:text-white placeholder:text-slate-400 transition-colors focus:border-[#081732] dark:focus:border-[#C9A227] focus:outline-none"
           />
@@ -535,13 +514,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-xs font-bold text-[#F3DC94] tabular-nums mt-0.5 transition-transform duration-200 group-hover:scale-105">
                   {String(chapter.number).padStart(2, '0')}
                 </span>
-                <div className="min-w-0 space-y-0.5">
+                <div className="min-w-0">
                   <div className="font-reading text-sm font-bold text-[#081732] dark:text-white leading-snug">
                     {getShortAdhkarTitle(chapter.number, chapter.hausaTitle)}
-                  </div>
-                  <div className="text-[11px] font-medium text-[#9A7815] dark:text-[#E2C15A] tabular-nums">
-                    {chapter.itemsCount}{' '}
-                    {chapter.itemsCount === 1 ? 'Addu’a' : 'Addu’o’i'}
                   </div>
                 </div>
               </div>

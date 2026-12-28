@@ -2,10 +2,10 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   ArrowRight,
   AudioLines,
-  Bookmark,
   BookOpen,
   Calculator,
   CalendarDays,
+  Feather,
   Grid2x2,
   Landmark,
   Languages,
@@ -64,6 +64,7 @@ interface MoreViewProps {
   onSelectTool: (tool: MoreToolId | null) => void;
   onOpenBookmark: (entry: BookmarkEntry) => void;
   onOpenLocationModal: () => void;
+  onOpenHayatuka: () => void;
 }
 
 const MODULE_ICONS: Record<LearningModuleId, React.ReactNode> = {
@@ -142,6 +143,7 @@ export const MoreView: React.FC<MoreViewProps> = ({
   onSelectTool,
   onOpenBookmark,
   onOpenLocationModal,
+  onOpenHayatuka,
 }) => {
   const [lessonQuery, setLessonQuery] = useState('');
   const [qaQuery, setQaQuery] = useState('');
@@ -909,7 +911,6 @@ export const MoreView: React.FC<MoreViewProps> = ({
         className="grid grid-cols-2 gap-2.5 sm:gap-3"
       >
         {LEARNING_MODULES.map((mod, idx) => {
-          const deepMeta = DEEP_CURRICULUM_MAP[mod.id];
           return (
             <button
               key={mod.id}
@@ -919,7 +920,7 @@ export const MoreView: React.FC<MoreViewProps> = ({
                 onSelectModuleId(mod.id);
               }}
               style={{animationDelay: `${idx * 45}ms`}}
-              className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 sm:p-4 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-3 min-h-[116px]"
+              className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 sm:p-4 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-3 min-h-[100px]"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
@@ -928,48 +929,37 @@ export const MoreView: React.FC<MoreViewProps> = ({
                 <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
               </div>
 
-              <div className="min-w-0">
-                <h2 className="text-sm sm:text-base font-bold text-[#081732] dark:text-white leading-snug truncate">
-                  {mod.title}
-                </h2>
-                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                  {deepMeta.cardSubtitle}
-                </p>
-              </div>
+              <h2 className="text-sm sm:text-base font-bold text-[#081732] dark:text-white leading-snug truncate">
+                {mod.title}
+              </h2>
             </button>
           );
         })}
       </section>
 
-      {/* Q&A Feature Button */}
-      <button
-        type="button"
-        onClick={() => {
-          saveScroll('more:home');
-          onSetQaOpen(true);
-        }}
-        className="animate-card-enter soft-card group w-full text-left rounded-2xl bg-white dark:bg-[#0A1935] p-4 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex items-center justify-between gap-3"
-      >
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
-            <MessageCircleQuestion className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-bold text-[#081732] dark:text-white leading-snug">
-              Q&A / Fatawa
+      {/* Q&A / Fatawa Full-Width Row */}
+      <section aria-label="Q&A and Fatawa">
+        <button
+          type="button"
+          onClick={() => {
+            saveScroll('more:home');
+            onSetQaOpen(true);
+          }}
+          className="animate-card-enter soft-card group w-full text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 sm:p-4 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
+              <MessageCircleQuestion className="h-4 w-4" />
+            </div>
+            <h2 className="text-sm sm:text-base font-bold text-[#081732] dark:text-white leading-snug truncate">
+              Q&amp;A / Fatawa
             </h2>
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-              {QA_ITEMS.length} Questions
-            </p>
           </div>
-        </div>
+          <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
+        </button>
+      </section>
 
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8FC] dark:bg-[#112752] text-[#081732] dark:text-[#F3DC94] group-hover:bg-[#081732] group-hover:text-[#F3DC94] transition-colors">
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-        </div>
-      </button>
-
-      {/* 2x2 Daily Tools Grid */}
+      {/* 2x2 Daily Tools Grid (Hayatuka Ya Ghulam at bottom-right; Bookmarks stays in Menu drawer) */}
       <section aria-label="Daily Worship Tools" className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {(
           [
@@ -978,36 +968,49 @@ export const MoreView: React.FC<MoreViewProps> = ({
               title: 'Tasbih',
               subtitle: 'Dhikr Counter',
               icon: <Sparkles className="h-4 w-4" />,
+              onClick: () => {
+                saveScroll('more:home');
+                onSelectTool('tasbih');
+              },
             },
             {
               id: 'zakat' as const,
               title: 'Zakat',
               subtitle: 'Calculator · 2.5%',
               icon: <Calculator className="h-4 w-4" />,
+              onClick: () => {
+                saveScroll('more:home');
+                onSelectTool('zakat');
+              },
             },
             {
               id: 'fasting' as const,
               title: 'Sunnah Fasting',
               subtitle: '8 Types',
               icon: <CalendarDays className="h-4 w-4" />,
+              onClick: () => {
+                saveScroll('more:home');
+                onSelectTool('fasting');
+              },
             },
             {
-              id: 'bookmarks' as const,
-              title: 'Bookmarks',
-              subtitle: 'Saved Pages',
-              icon: <Bookmark className="h-4 w-4" />,
+              id: 'hayatuka' as const,
+              title: 'Hayatuka Ya Ghulam',
+              subtitle: 'Book',
+              icon: <Feather className="h-4 w-4" />,
+              onClick: () => {
+                saveScroll('more:home');
+                onOpenHayatuka();
+              },
             },
           ] as const
         ).map((tool, idx) => (
           <button
             key={tool.id}
             type="button"
-            onClick={() => {
-              saveScroll('more:home');
-              onSelectTool(tool.id);
-            }}
-            style={{animationDelay: `${idx * 40}ms`}}
-            className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 sm:p-4 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-3 min-h-[112px]"
+            onClick={tool.onClick}
+            style={{animationDelay: `${idx * 30}ms`}}
+            className="animate-card-enter soft-card group text-left rounded-2xl bg-white dark:bg-[#0A1935] p-3.5 sm:p-4 border border-slate-200/85 dark:border-[#1A3361] hover:border-[#C9A227] shadow-xs flex flex-col justify-between gap-3 min-h-[100px]"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-[#F3DC94] group-hover:scale-105 transition-transform">
@@ -1015,14 +1018,9 @@ export const MoreView: React.FC<MoreViewProps> = ({
               </div>
               <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#9A7815] dark:group-hover:text-[#E2C15A] group-hover:translate-x-0.5 transition-all shrink-0" />
             </div>
-            <div className="min-w-0">
-              <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug truncate">
-                {tool.title}
-              </h2>
-              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                {tool.subtitle}
-              </p>
-            </div>
+            <h2 className="text-sm font-bold text-[#081732] dark:text-white leading-snug truncate">
+              {tool.title}
+            </h2>
           </button>
         ))}
       </section>

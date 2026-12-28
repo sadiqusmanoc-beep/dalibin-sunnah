@@ -12,6 +12,7 @@ import {
   Grid2x2,
   Home,
   MessageCircleQuestion,
+  Moon,
   Settings,
   Sparkles,
   X,
@@ -19,10 +20,9 @@ import {
 import {type BookmarkEntry} from '../utils/bookmarks';
 import {BrandEmblem} from './BrandEmblem';
 import {type MoreToolId} from './MoreView';
-import {PWAInstallButton} from './PWAInstallButton';
 
 export type DrawerDestination =
-  | {type: 'tab'; tab: 'dashboard' | 'prayers' | 'quran' | 'hadith' | 'adhkar' | 'hayatuka' | 'more' | 'settings'}
+  | {type: 'tab'; tab: 'dashboard' | 'prayers' | 'ramadan' | 'quran' | 'hadith' | 'adhkar' | 'hayatuka' | 'names' | 'hifz' | 'qibla' | 'more' | 'settings'}
   | {type: 'qa'}
   | {type: 'tool'; tool: MoreToolId}
   | {type: 'continue-reading'}
@@ -65,28 +65,13 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
     }
   }, [isOpen, rendered]);
 
-  // Restore exact drawer scroll position and ensure tapped item stays aligned
+  // Restore exact drawer scroll position instantly on open without fighting touch scroll
   useLayoutEffect(() => {
     if (!isOpen || !rendered) return;
     const container = scrollContainerRef.current;
     if (!container) return;
-
-    const applyScroll = () => {
-      container.scrollTop = initialScrollTop;
-      if (focusItemId) {
-        const target = container.querySelector<HTMLElement>(
-          `[data-drawer-item="${focusItemId}"]`,
-        );
-        if (target) {
-          target.scrollIntoView({block: 'nearest', behavior: 'instant' as ScrollBehavior});
-        }
-      }
-    };
-
-    applyScroll();
-    const raf = window.requestAnimationFrame(applyScroll);
-    return () => window.cancelAnimationFrame(raf);
-  }, [isOpen, rendered, initialScrollTop, focusItemId]);
+    container.scrollTop = initialScrollTop;
+  }, [isOpen, rendered, initialScrollTop]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -128,6 +113,12 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
       dest: {type: 'tab', tab: 'prayers'},
     },
     {
+      id: 'ramadan',
+      label: 'Ramadan Hub',
+      icon: <Moon className="h-4 w-4" />,
+      dest: {type: 'tab', tab: 'ramadan'},
+    },
+    {
       id: 'quran',
       label: 'Noble Qur’an',
       icon: <BookOpen className="h-4 w-4" />,
@@ -150,6 +141,18 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
       label: 'Hayatuka Ya Ghulam',
       icon: <Feather className="h-4 w-4" />,
       dest: {type: 'tab', tab: 'hayatuka'},
+    },
+    {
+      id: 'names',
+      label: '99 Names of Allah',
+      icon: <Sparkles className="h-4 w-4" />,
+      dest: {type: 'tab', tab: 'names'},
+    },
+    {
+      id: 'hifz',
+      label: 'Hifz Tracker',
+      icon: <BookMarked className="h-4 w-4" />,
+      dest: {type: 'tab', tab: 'hifz'},
     },
     {
       id: 'more',
@@ -199,7 +202,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
       id: 'qibla',
       label: 'Qibla Compass',
       icon: <Compass className="h-4 w-4" />,
-      dest: {type: 'tool', tool: 'qibla'},
+      dest: {type: 'tab', tab: 'qibla'},
     },
   ];
 
@@ -256,7 +259,8 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
         {/* Scrollable menu sections */}
         <div
           ref={scrollContainerRef}
-          className="flex-1 overflow-y-auto px-3 py-4 space-y-5"
+          className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-5"
+          style={{WebkitOverflowScrolling: 'touch'}}
         >
           {lastRead && (
             <button
@@ -288,7 +292,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
             <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#E2C15A]">
               Main Sections
             </div>
-            {mainItems.map((item, idx) => {
+            {mainItems.map((item) => {
               const active = isHighlighted(item.id);
               const returning = focusItemId === item.id;
               return (
@@ -297,10 +301,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                   data-drawer-item={item.id}
                   type="button"
                   onClick={() => handlePick(item.dest, item.id)}
-                  style={focusItemId ? undefined : {animationDelay: `${idx * 25}ms`}}
-                  className={`${
-                    focusItemId ? '' : 'animate-fade-up '
-                  }tap-press w-full min-h-[44px] flex items-center gap-3 px-3 rounded-xl text-sm font-medium ${
+                  className={`tap-press w-full min-h-[44px] flex items-center gap-3 px-3 rounded-xl text-sm font-medium ${
                     active
                       ? `bg-[#C9A227] text-[#061126] font-semibold ${
                           returning ? 'ring-2 ring-[#F3DC94]/70' : ''
@@ -319,7 +320,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
             <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#E2C15A]">
               Tools & Fatawa
             </div>
-            {toolItems.map((item, idx) => {
+            {toolItems.map((item) => {
               const active = isHighlighted(item.id);
               const returning = focusItemId === item.id;
               return (
@@ -328,12 +329,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                   data-drawer-item={item.id}
                   type="button"
                   onClick={() => handlePick(item.dest, item.id)}
-                  style={
-                    focusItemId ? undefined : {animationDelay: `${140 + idx * 25}ms`}
-                  }
-                  className={`${
-                    focusItemId ? '' : 'animate-fade-up '
-                  }tap-press w-full min-h-[44px] flex items-center gap-3 px-3 rounded-xl text-sm font-medium ${
+                  className={`tap-press w-full min-h-[44px] flex items-center gap-3 px-3 rounded-xl text-sm font-medium ${
                     active
                       ? `bg-[#C9A227] text-[#061126] font-semibold ${
                           returning ? 'ring-2 ring-[#F3DC94]/70' : ''
@@ -352,8 +348,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
         </div>
 
         {/* Footer action */}
-        <div className="border-t border-white/10 p-3 pb-safe space-y-1.5">
-          <PWAInstallButton variant="drawer" />
+        <div className="border-t border-white/10 p-3 pb-safe">
           <button
             data-drawer-item="settings"
             type="button"

@@ -7,6 +7,7 @@ import {
   Info,
   RotateCcw,
 } from 'lucide-react';
+import {ZakatFitrCard} from './ZakatFitrCard';
 
 type CurrencyCode = 'NGN' | 'USD' | 'GBP' | 'SAR' | 'GHS' | 'XOF';
 type NisabStandard = 'gold' | 'silver';
@@ -38,9 +39,11 @@ function parseAmount(val: string): number {
 }
 
 export const ZakatTool: React.FC = () => {
+  const [zakatMode, setZakatMode] = useState<'wealth' | 'fitr'>('wealth');
   const [currencyCode, setCurrencyCode] = useState<CurrencyCode>('NGN');
   const [standard, setStandard] = useState<NisabStandard>('gold');
   const [showRateEdit, setShowRateEdit] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
 
   const currency = useMemo(
     () => CURRENCIES.find((c) => c.code === currencyCode) ?? CURRENCIES[0],
@@ -182,13 +185,45 @@ export const ZakatTool: React.FC = () => {
               Zakat Calculator
             </h1>
             <p className="mt-0.5 text-xs sm:text-sm font-medium text-[#E2C15A]">
-              Kashi 2.5% na dukiya mai cika shekara
+              {zakatMode === 'wealth'
+                ? 'Zakkar Dukiya · Kashi 2.5%'
+                : 'Zakatul Fitr · Sa’i 1 (Mudu 4) ga mutum'}
             </p>
           </div>
           <Calculator className="h-5 w-5 text-[#F3DC94] shrink-0" />
         </div>
       </section>
 
+      {/* Mode Switch */}
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => setZakatMode('wealth')}
+          className={`tap-press min-h-[44px] rounded-xl text-xs font-bold border ${
+            zakatMode === 'wealth'
+              ? 'bg-[#081732] dark:bg-[#C9A227] text-[#F3DC94] dark:text-[#061126] border-[#081732] dark:border-[#C9A227]'
+              : 'bg-white dark:bg-[#0A1935] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#1A3361] hover:border-[#C9A227]'
+          }`}
+        >
+          Zakkar Dukiya (2.5%)
+        </button>
+        <button
+          type="button"
+          onClick={() => setZakatMode('fitr')}
+          className={`tap-press min-h-[44px] rounded-xl text-xs font-bold border ${
+            zakatMode === 'fitr'
+              ? 'bg-[#081732] dark:bg-[#C9A227] text-[#F3DC94] dark:text-[#061126] border-[#081732] dark:border-[#C9A227]'
+              : 'bg-white dark:bg-[#0A1935] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#1A3361] hover:border-[#C9A227]'
+          }`}
+        >
+          Zakatul Fitr
+        </button>
+      </div>
+
+      {zakatMode === 'fitr' ? (
+        <ZakatFitrCard />
+      ) : (
+        <>
       {/* Step 1: Currency & Nisab Selection */}
       <section className="rounded-2xl bg-white dark:bg-[#0A1935] p-4 sm:p-5 border border-slate-200/90 dark:border-[#1A3361] space-y-3.5 shadow-xs">
         <div className="flex items-center justify-between gap-2">
@@ -391,6 +426,67 @@ export const ZakatTool: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Expandable Authentic Hausa Zakat Guide */}
+      <section className="rounded-2xl bg-white dark:bg-[#0A1935] border border-slate-200/90 dark:border-[#1A3361] shadow-xs overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowGuide((v) => !v)}
+          className="tap-press w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left"
+        >
+          <span className="text-sm font-bold text-[#081732] dark:text-white">
+            Jagorar Fiƙihun Zakka (Sharuɗɗa &amp; Masu Karɓa 8)
+          </span>
+          {showGuide ? (
+            <ChevronUp className="h-4 w-4 text-[#C9A227] shrink-0" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-[#C9A227] shrink-0" />
+          )}
+        </button>
+
+        {showGuide && (
+          <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-[#162D57] space-y-4 text-xs sm:text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
+            <div className="space-y-1.5">
+              <h3 className="font-bold text-[#9A7815] dark:text-[#E2C15A]">
+                1. Sharuɗɗan Wajabcin Zakka
+              </h3>
+              <ul className="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-300">
+                <li><strong>Musulunci da ‘Yanci:</strong> Zakka tana wajaba kan Musulmi mai cikakken mallakar dukiyarsa.</li>
+                <li><strong>Kaiwa Nisabi:</strong> Dukiyar ta kai ƙimar zinare giram 85 ko azurfa giram 595.</li>
+                <li><strong>Cikar Shekara (Haul):</strong> Dukiyar ta cika shekara ɗaya ta Hijriyya a hannunka (banda amfanin gona da ake fitarwa ranar girbi).</li>
+                <li><strong>Cikakken Mallaka:</strong> Ba a fitar da zakkar bashi da ba a da tabbas za a biya ba, ko kayan amfanin gida na yau da kullum.</li>
+              </ul>
+            </div>
+
+            <div className="space-y-1.5 pt-3 border-t border-slate-100 dark:border-[#162D57]">
+              <h3 className="font-bold text-[#9A7815] dark:text-[#E2C15A]">
+                2. Rukunai 8 na Masu Karɓar Zakka (Suratul Taubah: 60)
+              </h3>
+              <ol className="list-decimal pl-5 space-y-1 text-slate-600 dark:text-slate-300">
+                <li><strong>Fuƙara’u (Talakawa):</strong> Waɗanda ba su da abin da zai ishe su bukatar rayuwa.</li>
+                <li><strong>Masakin (Miskinai):</strong> Waɗanda suna da kaɗan amma bai kai ya biya bukatarsu ba.</li>
+                <li><strong>Al-Amilina Alaiha:</strong> Ma’aikatan karɓa da raba zakka na hukuma.</li>
+                <li><strong>Al-Mu’allafati Qulubuhum:</strong> Waɗanda ake lallashin zukatansu zuwa Musulunci ko ƙarfafa imaninsu.</li>
+                <li><strong>Fir-Riqab:</strong> ‘Yanta bayi ko fansar Musulmi daga bauta.</li>
+                <li><strong>Al-Gharimin:</strong> Waɗanda bashi ya yi musu nauyi saboda halal ko sulhu.</li>
+                <li><strong>Fi Sabilillah:</strong> Ayyukan ɗaukaka kalmar Allah da kariyar addini.</li>
+                <li><strong>Ibnus-Sabil:</strong> Matafiyi da ya rasa abin hawa ko guzuri a hanya koda mai kuɗi ne a garinsa.</li>
+              </ol>
+            </div>
+
+            <div className="space-y-1 pt-3 border-t border-slate-100 dark:border-[#162D57]">
+              <h3 className="font-bold text-[#9A7815] dark:text-[#E2C15A]">
+                3. Lokacin Fitarwa &amp; Dalili
+              </h3>
+              <p className="text-slate-600 dark:text-slate-300">
+                Da zarar dukiyarka ta cika shekara guda ta Hijriyya a kan Nisabi, ya wajaba a fitar da kashi 2.5% (1 cikin 40) ba tare da jinkiri ba. Ba a ba wa iyaye, kakanni, ko ‘ya’ya da wajibi ne ka ciyar zakka; ana ba wa ‘yan’uwa talakawa kamar ƙani, goggo, ko kawu idan ba wajibi ba ne ka ciyar da su.
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+        </>
+      )}
     </div>
   );
 };

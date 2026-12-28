@@ -6,11 +6,13 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import org.json.JSONException;
 
 @CapacitorPlugin(name = "QuranAudio")
 public class QuranAudioPlugin extends Plugin {
@@ -26,14 +28,28 @@ public class QuranAudioPlugin extends Plugin {
                 boolean isPlaying,
                 boolean isBuffering,
                 double currentTime,
-                double duration
+                double duration,
+                int surahNumber,
+                String surahName
             ) {
                 JSObject payload = new JSObject();
                 payload.put("isPlaying", isPlaying);
                 payload.put("isBuffering", isBuffering);
                 payload.put("currentTime", currentTime);
                 payload.put("duration", duration);
+                if (surahNumber > 0) {
+                    payload.put("surahNumber", surahNumber);
+                    payload.put("surahName", surahName);
+                }
                 notifyListeners("stateChange", payload);
+            }
+
+            @Override
+            public void onTrackChanged(int surahNumber, String surahName) {
+                JSObject payload = new JSObject();
+                payload.put("surahNumber", surahNumber);
+                payload.put("surahName", surahName);
+                notifyListeners("trackChanged", payload);
             }
 
             @Override
@@ -102,6 +118,11 @@ public class QuranAudioPlugin extends Plugin {
         String title = call.getString("title", "Noble Qur'an");
         String artist = call.getString("artist", "Dalibin Sunnah");
         String album = call.getString("album", "Dalibin Sunnah · Noble Qur'an");
+        Integer surahNumber = call.getInt("surahNumber", 0);
+        String reciterServer = call.getString("reciterServer", "");
+        Boolean repeat = call.getBoolean("repeat", false);
+        Double playbackRate = call.getDouble("playbackRate", 1.0);
+        JSArray surahNamesArr = call.getArray("surahNames");
 
         if (url == null || url.isEmpty()) {
             call.reject("Missing audio URL");
@@ -116,7 +137,44 @@ public class QuranAudioPlugin extends Plugin {
         intent.putExtra(QuranAudioService.EXTRA_TITLE, title);
         intent.putExtra(QuranAudioService.EXTRA_ARTIST, artist);
         intent.putExtra(QuranAudioService.EXTRA_ALBUM, album);
+        intent.putExtra(QuranAudioService.EXTRA_SURAH_NUMBER, surahNumber != null ? surahNumber : 0);
+        intent.putExtra(QuranAudioService.EXTRA_RECITER_SERVER, reciterServer != null ? reciterServer : "");
+        intent.putExtra(QuranAudioService.EXTRA_REPEAT, repeat != null && repeat);
+        intent.putExtra(QuranAudioService.EXTRA_SPEED, playbackRate != null ? playbackRate.floatValue() : 1.0f);
+
+        if (surahNamesArr != null) {
+            String[] names = new String[surahNamesArr.length()];
+            for (int i = 0; i < surahNamesArr.length(); i++) {
+                try {
+                    names[i] = surahNamesArr.getString(i);
+                } catch (JSONException e) {
+                    names[i] = "Surah " + (i + 1);
+                }
+            }
+            intent.putExtra(QuranAudioService.EXTRA_SURAH_NAMES, names);
+        }
+
         dispatchServiceAction(intent, true);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setRepeatMode(PluginCall call) {
+        Boolean repeat = call.getBoolean("repeat", false);
+        Intent intent = new Intent(getContext(), QuranAudioService.class);
+        intent.setAction(QuranAudioService.ACTION_SET_REPEAT);
+        intent.putExtra(QuranAudioService.EXTRA_REPEAT, repeat != null && repeat);
+        dispatchServiceAction(intent, false);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setPlaybackRate(PluginCall call) {
+        Double rate = call.getDouble("rate", 1.0);
+        Intent intent = new Intent(getContext(), QuranAudioService.class);
+        intent.setAction(QuranAudioService.ACTION_SET_SPEED);
+        intent.putExtra(QuranAudioService.EXTRA_SPEED, rate != null ? rate.floatValue() : 1.0f);
+        dispatchServiceAction(intent, false);
         call.resolve();
     }
 

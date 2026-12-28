@@ -160,6 +160,9 @@ if (fs.existsSync(manifestPath)) {
     '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
     '<uses-permission android:name="android.permission.WAKE_LOCK" />',
     '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+    '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />',
+    '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />',
+    '<uses-permission android:name="android.permission.VIBRATE" />',
     '<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />',
   ];
 
@@ -179,8 +182,49 @@ if (fs.existsSync(manifestPath)) {
     );
   }
 
+  const alertReceiverDecl =
+    '<receiver\n            android:name=".PrayerAlertReceiver"\n            android:exported="false" />';
+
+  if (!manifest.includes('android:name=".PrayerAlertReceiver"')) {
+    manifest = manifest.replace(
+      '</application>',
+      `        ${alertReceiverDecl}\n    </application>`,
+    );
+  }
+
+  const bootReceiverDecl = `<receiver
+            android:name=".PrayerAlertBootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>`;
+
+  if (!manifest.includes('android:name=".PrayerAlertBootReceiver"')) {
+    manifest = manifest.replace(
+      '</application>',
+      `        ${bootReceiverDecl}\n    </application>`,
+    );
+  }
+
   fs.writeFileSync(manifestPath, manifest, 'utf8');
-  console.log('Configured AndroidManifest.xml permissions and QuranAudioService.');
+  console.log('Configured AndroidManifest.xml permissions, QuranAudioService, and offline PrayerAlert receivers.');
+}
+
+// 2b. Bundle Adhan MP3 files into android/app/src/main/res/raw/ for 100% offline notification sound
+const adhanSrcDir = path.join(root, 'public', 'audio', 'adhan');
+const rawDir = path.join(resDir, 'raw');
+if (fs.existsSync(adhanSrcDir)) {
+  fs.mkdirSync(rawDir, {recursive: true});
+  for (const fname of fs.readdirSync(adhanSrcDir)) {
+    if (fname.endsWith('.mp3')) {
+      fs.copyFileSync(path.join(adhanSrcDir, fname), path.join(rawDir, fname));
+    }
+  }
+  console.log('Bundled offline Adhan audio tracks into android res/raw/.');
 }
 
 // 3. Add Credential Manager & Google ID dependencies to android/app/build.gradle
@@ -198,9 +242,12 @@ if (fs.existsSync(appBuildGradlePath)) {
     implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
     implementation "com.google.android.libraries.identity.googleid:googleid:1.2.1"`,
     );
-    fs.writeFileSync(appBuildGradlePath, gradle, 'utf8');
-    console.log('Configured Android app/build.gradle dependencies.');
   }
+  gradle = gradle
+    .replace(/versionCode\s+\d+/, 'versionCode 2')
+    .replace(/versionName\s+"[^"]+"/, 'versionName "2.0.0"');
+  fs.writeFileSync(appBuildGradlePath, gradle, 'utf8');
+  console.log('Configured Android app/build.gradle version (v2.0.0, code 2) and dependencies.');
 }
 
 // 4. Copy native Java plugin & service classes and register them in MainActivity.java
@@ -209,6 +256,9 @@ if (fs.existsSync(packagePath)) {
   for (const fileName of [
     'QuranAudioService.java',
     'QuranAudioPlugin.java',
+    'PrayerAlertReceiver.java',
+    'PrayerAlertBootReceiver.java',
+    'PrayerAlertPlugin.java',
     'GoogleAuthPlugin.java',
   ]) {
     const src = path.join(nativeSrcDir, fileName);
@@ -240,6 +290,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#081732")));
         registerPlugin(QuranAudioPlugin.class);
+        registerPlugin(PrayerAlertPlugin.class);
         registerPlugin(GoogleAuthPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);

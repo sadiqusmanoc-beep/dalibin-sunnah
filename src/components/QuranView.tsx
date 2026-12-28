@@ -235,47 +235,51 @@ export const QuranView: React.FC<QuranViewProps> = ({
     return (
       <div
         key={`surah-${selectedSurah.number}`}
-        className={`${detailAnim} space-y-4`}
+        className={`${detailAnim} space-y-2.5`}
       >
         <div
           ref={surahHeaderCardRef}
-          className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-5 text-white shadow-sm border border-transparent dark:border-[#1B3566]"
+          className="space-y-2.5"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-[#E2C15A] tabular-nums">
-                Surah {selectedSurah.number} · {selectedSurah.versesCount} Verses ·{' '}
-                {selectedSurah.revelation}
-              </p>
-              <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
-                {selectedSurah.englishName}
-              </h1>
-              <p className="text-xs text-slate-300 mt-0.5">
-                {selectedSurah.meaning}
-              </p>
-            </div>
-            <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-              <p dir="rtl" className="text-2xl sm:text-3xl font-medium text-[#F3DC94]">
-                {selectedSurah.arabicName}
-              </p>
-              <BookmarkButton
-                variant="dark"
-                entry={{
-                  kind: 'quran',
-                  targetId: String(selectedSurah.number),
-                  title: `Surah ${selectedSurah.englishName}`,
-                  subtitle: `${selectedSurah.meaning} · ${selectedSurah.versesCount} Verses`,
-                }}
-              />
+          <div className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-4 sm:p-5 text-white shadow-sm border border-transparent dark:border-[#1B3566]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-[#E2C15A] tabular-nums">
+                  Surah {selectedSurah.number} · {selectedSurah.versesCount} Verses ·{' '}
+                  {selectedSurah.revelation}
+                </p>
+                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-white">
+                  {selectedSurah.englishName}
+                </h1>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  {selectedSurah.meaning}
+                </p>
+              </div>
+              <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                <p dir="rtl" className="text-2xl sm:text-3xl font-medium text-[#F3DC94]">
+                  {selectedSurah.arabicName}
+                </p>
+                <BookmarkButton
+                  variant="dark"
+                  entry={{
+                    kind: 'quran',
+                    targetId: String(selectedSurah.number),
+                    title: `Surah ${selectedSurah.englishName}`,
+                    subtitle: `${selectedSurah.meaning} · ${selectedSurah.versesCount} Verses`,
+                  }}
+                />
+              </div>
             </div>
           </div>
 
-          <SurahAudioBar
-            surahNumber={selectedSurah.number}
-            surahName={selectedSurah.englishName}
-            arabicName={selectedSurah.arabicName}
-            onSelectSurahNumber={onSelectSurahNumber}
-          />
+          <div className="rounded-2xl bg-[#081732] dark:bg-[#0B1D3D] p-3.5 sm:p-4 text-white shadow-sm border border-transparent dark:border-[#1B3566]">
+            <SurahAudioBar
+              surahNumber={selectedSurah.number}
+              surahName={selectedSurah.englishName}
+              arabicName={selectedSurah.arabicName}
+              onSelectSurahNumber={onSelectSurahNumber}
+            />
+          </div>
         </div>
 
         {selectedSurah.number !== 9 &&
@@ -285,15 +289,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
             <div className="animate-fade-up rounded-2xl bg-white dark:bg-[#0A1935] py-5 px-5 text-center border border-slate-200/80 dark:border-[#1A3361] shadow-xs space-y-1.5">
               <p
                 dir="rtl"
-                className="text-2xl sm:text-[26px] font-normal text-[#081732] dark:text-[#F3DC94] leading-loose"
+                className="text-2xl sm:text-[28px] font-normal text-[#081732] dark:text-[#F3DC94] leading-loose"
               >
-                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
               </p>
-              <p className="font-reading text-xs sm:text-[13px] text-slate-600 dark:text-slate-300">
-                Da sũnan Allah, Mai rahama, Mai jin ƙai.
-              </p>
-              <p className="font-reading text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">
-                In the name of Allah, the Entirely Merciful, the Especially Merciful
+              <p className="font-reading text-sm font-semibold text-[#081732] dark:text-slate-100">
+                Da sunan Allah, Mai rahama, Mai jin ƙai.
               </p>
             </div>
           )}
@@ -301,10 +302,13 @@ export const QuranView: React.FC<QuranViewProps> = ({
         {loadingSurah ? (
           <div
             aria-label={`Loading Surah ${selectedSurah.englishName}`}
-            className="rounded-2xl bg-white dark:bg-[#0A1935] border border-slate-200/80 dark:border-[#1A3361] divide-y divide-slate-100 dark:divide-[#1A3361] overflow-hidden"
+            className="space-y-2.5"
           >
             {[0, 1, 2, 3].map((idx) => (
-              <div key={idx} className="p-5 space-y-4">
+              <div
+                key={idx}
+                className="rounded-2xl bg-white dark:bg-[#0A1935] border border-slate-200/80 dark:border-[#1A3361] p-4 sm:p-5 space-y-3"
+              >
                 <div className="flex items-start justify-between gap-4">
                   <div className="h-8 w-8 rounded-lg skeleton-shimmer shrink-0" />
                   <div className="flex-1 space-y-2.5 flex flex-col items-end">
@@ -312,8 +316,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     <div className="h-5 w-3/5 rounded-lg skeleton-shimmer" />
                   </div>
                 </div>
-                <div className="pl-0 sm:pl-12 space-y-2">
-                  <div className="h-3 w-36 rounded skeleton-shimmer" />
+                <div className="pl-0 sm:pl-11 space-y-2">
                   <div className="h-4 w-full rounded skeleton-shimmer" />
                   <div className="h-4 w-2/3 rounded skeleton-shimmer" />
                 </div>
@@ -336,64 +339,46 @@ export const QuranView: React.FC<QuranViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="animate-fade-up space-y-4">
-            <div className="rounded-2xl bg-white dark:bg-[#0A1935] border border-slate-200/80 dark:border-[#1A3361] divide-y divide-slate-100/90 dark:divide-[#1A3361]/80 shadow-xs overflow-hidden">
-              {ayahs.map((ayah) => (
-                <article
-                  key={ayah.numberInSurah}
-                  id={`ayah-${selectedSurah.number}-${ayah.numberInSurah}`}
-                  data-reading-anchor={`ayah-${selectedSurah.number}-${ayah.numberInSurah}`}
-                  className="scroll-mt-20 p-5 sm:p-6 space-y-3.5 transition-colors duration-200 hover:bg-[#F8FAFD]/70 dark:hover:bg-[#0D2146]/45"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex flex-col items-center gap-1.5 shrink-0">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-xs font-semibold text-[#F3DC94] tabular-nums shadow-xs">
-                        {ayah.numberInSurah}
-                      </span>
-                      <ShareButton
-                        variant="subtle"
-                        title={`Surah ${selectedSurah.englishName} (${ayah.numberInSurah})`}
-                        text={`${ayah.arabic}\n\n${ayah.hausa}\n\n(Surah ${selectedSurah.englishName}, Aya ta ${ayah.numberInSurah})`}
-                      />
-                    </div>
-                    <p
-                      dir="rtl"
-                      className={`text-right leading-[2.3] font-normal text-[#081732] dark:text-white flex-1 ${
-                        largeText ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'
-                      }`}
-                    >
-                      {ayah.arabic}
-                    </p>
+          <div className="animate-fade-up space-y-2.5">
+            {ayahs.map((ayah) => (
+              <article
+                key={ayah.numberInSurah}
+                id={`ayah-${selectedSurah.number}-${ayah.numberInSurah}`}
+                data-reading-anchor={`ayah-${selectedSurah.number}-${ayah.numberInSurah}`}
+                className="scroll-mt-20 rounded-2xl bg-white dark:bg-[#0A1935] border border-slate-200/85 dark:border-[#1A3361] p-4 sm:p-5 space-y-2.5 shadow-xs transition-colors duration-200 hover:border-[#C9A227]/60"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col items-center gap-1.5 shrink-0">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-xs font-semibold text-[#F3DC94] tabular-nums shadow-xs">
+                      {ayah.numberInSurah}
+                    </span>
+                    <ShareButton
+                      variant="subtle"
+                      title={`Surah ${selectedSurah.englishName} (${ayah.numberInSurah})`}
+                      text={`${ayah.arabic}\n\n${ayah.hausa}\n\n(Surah ${selectedSurah.englishName}, Aya ta ${ayah.numberInSurah})`}
+                    />
                   </div>
+                  <p
+                    dir="rtl"
+                    className={`text-right leading-[2.25] font-normal text-[#081732] dark:text-white flex-1 ${
+                      largeText ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'
+                    }`}
+                  >
+                    {ayah.arabic}
+                  </p>
+                </div>
 
-                  <div className="pl-0 sm:pl-12 space-y-1">
-                    <div className="text-[11px] font-semibold text-[#9A7815] dark:text-[#E2C15A]">
-                      Hausa
-                    </div>
-                    <p
-                      className={`font-reading text-[#0A1931] dark:text-slate-100 ${
-                        largeText ? 'text-base sm:text-lg' : 'text-[15px] sm:text-base'
-                      }`}
-                    >
-                      {ayah.hausa}
-                    </p>
-                  </div>
-
-                  <div className="pl-0 sm:pl-12 pt-2.5 border-t border-slate-100 dark:border-[#162D57]/80 space-y-1">
-                    <div className="text-[11px] font-semibold text-slate-400 dark:text-slate-400">
-                      English
-                    </div>
-                    <p
-                      className={`font-reading text-slate-700 dark:text-slate-200 ${
-                        largeText ? 'text-base sm:text-lg' : 'text-[15px] sm:text-base'
-                      }`}
-                    >
-                      {ayah.translation}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
+                <div className="pl-0 sm:pl-11 pt-0.5">
+                  <p
+                    className={`font-reading font-semibold leading-relaxed text-[#081732] dark:text-slate-100 ${
+                      largeText ? 'text-[17px] sm:text-xl' : 'text-[15px] sm:text-[17px]'
+                    }`}
+                  >
+                    {ayah.hausa}
+                  </p>
+                </div>
+              </article>
+            ))}
 
             {/* Bottom Previous / Next Surah Navigation */}
             <div className="flex items-center justify-between gap-3 pt-1">

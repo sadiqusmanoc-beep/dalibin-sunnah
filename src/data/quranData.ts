@@ -133,12 +133,12 @@ export const ALL_SURAHS: SurahMeta[] = [
 
 export const BUNDLED_SURAHS: Record<number, AyahItem[]> = {
   1: [
-    {numberInSurah: 1, arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', hausa: 'Da sũnan Allah, Mai rahama, Mai jin ƙai.', translation: 'In the name of Allah, the Entirely Merciful, the Especially Merciful.'},
-    {numberInSurah: 2, arabic: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', hausa: 'Godiya ta tabbata ga Allah, Ubangijin halittu;', translation: 'All praise is due to Allah, Lord of the worlds —'},
-    {numberInSurah: 3, arabic: 'الرَّحْمَٰنِ الرَّحِيمِ', hausa: 'Mai rahama, Mai jin ƙai;', translation: 'The Entirely Merciful, the Especially Merciful,'},
-    {numberInSurah: 4, arabic: 'مَالِكِ يَوْمِ الدِّينِ', hausa: 'Mai nuna Mulkin Rãnar Sakamako.', translation: 'Sovereign of the Day of Recompense.'},
-    {numberInSurah: 5, arabic: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', hausa: 'Kai muke bauta wa, kuma Kai muke neman taimakonKa.', translation: 'It is You we worship and You we ask for help.'},
-    {numberInSurah: 6, arabic: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ', hausa: 'Ka shiryar da mu ga hanya madaidaiciya.', translation: 'Guide us to the straight path —'},
-    {numberInSurah: 7, arabic: 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ', hausa: "Hanyar waɗanda Ka yi wa ni'ima, ba waɗanda aka yi wa fushi ba, kuma ba ɓatattu ba.", translation: 'The path of those upon whom You have bestowed favor, not of those who have evoked anger or of those who are astray.'},
+    {numberInSurah: 1, arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', hausa: 'Da sunan Allah, Mai rahama, Mai jin ƙai.', translation: ''},
+    {numberInSurah: 2, arabic: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', hausa: 'Godiya ta tabbata ga Allah, Ubangijin halittu;', translation: ''},
+    {numberInSurah: 3, arabic: 'الرَّحْمَٰنِ الرَّحِيمِ', hausa: 'Mai rahama, Mai jin ƙai;', translation: ''},
+    {numberInSurah: 4, arabic: 'مَالِكِ يَوْمِ الدِّينِ', hausa: 'Mai nuna Mulkin Ranar Sakamako.', translation: ''},
+    {numberInSurah: 5, arabic: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', hausa: 'Kai muke bauta wa, kuma Kai muke neman taimakonKa.', translation: ''},
+    {numberInSurah: 6, arabic: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ', hausa: 'Ka shiryar da mu ga hanya madaidaiciya.', translation: ''},
+    {numberInSurah: 7, arabic: 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ', hausa: "Hanyar waɗanda Ka yi wa ni'ima, ba waɗanda aka yi wa fushi ba, kuma ba ɓatattu ba.", translation: ''},
   ],
 };

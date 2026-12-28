@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ha">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ɗakin Littattafai da Darussa — Ɗalibin Sunnah</title>
+    <meta
+      name="description"
+      content="Ɗakin littattafai na Ɗalibin Sunnah: Littafin Hayatuka Ya Ghulam (bugin A4 PDF), Hadisai 40 na Nawawi, Hisnul Muslim, Tauhidi, Tarihi, Tajwidi da Koyon Larabci."
+    />
+    <link rel="canonical" href="https://sadiqusmanoc-beep.github.io/dalibin-sunnah/library.html" />
+    <meta name="theme-color" content="#081732" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Merriweather:wght@700;900&family=Noto+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #061126;
+        --bg-elevated: #0a1935;
+        --gold: #c9a227;
+        --gold-bright: #e2c15a;
+        --gold-soft: #f3dc94;
+        --ink: #f8fafc;
+        --ink-body: #d6deea;
+        --ink-muted: #9aaac2;
+        --hairline: rgba(255, 255, 255, 0.1);
+        --hairline-gold: rgba(201, 162, 39, 0.34);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Noto Sans', system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.68;
+      }
+      h1, h2, h3 { font-family: 'Merriweather', Georgia, serif; margin: 0; }
+      a { color: inherit; text-decoration: none; }
+      .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(6, 17, 38, 0.94);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--hairline);
+      }
+      .topbar-inner {
+        height: 62px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand {
+        font-family: 'Merriweather', Georgia, serif;
+        font-size: 1.05rem;
+        font-weight: 900;
+        white-space: nowrap;
+      }
+      .nav-links { display: none; gap: 24px; }
+      .nav-links a { font-size: 0.875rem; color: var(--ink-body); white-space: nowrap; }
+      .nav-links a:hover, .nav-links a.active { color: var(--gold-soft); }
+      @media (min-width: 780px) { .nav-links { display: flex; } }
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 8px 18px;
+        border-radius: 10px;
+        background: var(--gold);
+        color: #061126;
+        font-size: 0.84rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      header.page-head {
+        padding: 56px 0 36px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .kicker {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        margin: 0 0 10px;
+      }
+      header.page-head h1 {
+        font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+        line-height: 1.2;
+      }
+      header.page-head p {
+        margin: 12px 0 0;
+        max-width: 660px;
+        color: var(--ink-muted);
+      }
+
+      section.block { padding: 48px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+      section.block:last-of-type { border-bottom: 0; }
+      .block-title { font-size: 1.4rem; margin-bottom: 24px; }
+
+      .book-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 32px;
+        border-radius: 18px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--hairline-gold);
+        align-items: center;
+      }
+      @media (min-width: 760px) {
+        .book-card { grid-template-columns: 200px 1fr; gap: 36px; }
+      }
+      .cover {
+        aspect-ratio: 3 / 4;
+        border-radius: 12px;
+        background: linear-gradient(155deg, #0d2a24 0%, #07191a 60%, #061126 100%);
+        border: 1px solid var(--hairline-gold);
+        padding: 20px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: center;
+      }
+      .cover-ar { font-family: 'Amiri', Georgia, serif; font-size: 1.45rem; color: var(--gold-soft); }
+      .cover-title { font-family: 'Merriweather', Georgia, serif; font-size: 1.05rem; font-weight: 900; }
+      .cover-author { font-size: 0.76rem; color: #c8dbd4; }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 10px 22px;
+        border-radius: 10px;
+        background: var(--gold);
+        color: #061126;
+        font-size: 0.9rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .btn-primary:hover { background: var(--gold-bright); }
+
+      .modules-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+      }
+      .module-card {
+        padding: 24px;
+        border-radius: 14px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--hairline);
+      }
+      .module-card h3 { font-size: 1.06rem; margin-bottom: 8px; }
+      .module-meta { font-size: 0.78rem; color: var(--gold-bright); margin-bottom: 6px; }
+      .module-card p { margin: 0; font-size: 0.88rem; color: var(--ink-body); }
+
+      .future-box {
+        padding: 26px 28px;
+        border-radius: 14px;
+        border: 1px dashed var(--hairline-gold);
+        background: rgba(10, 25, 53, 0.5);
+        color: var(--ink-body);
+        font-size: 0.94rem;
+      }
+
+      footer {
+        border-top: 1px solid var(--hairline);
+        padding: 32px 0;
+        font-size: 0.84rem;
+        color: var(--ink-muted);
+      }
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px 24px;
+      }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+      .footer-links a:hover { color: var(--gold-soft); }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="./index.html" class="brand">Ɗalibin Sunnah</a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="./index.html">Shafin Gida</a>
+          <a href="./library.html" class="active">Littattafai</a>
+          <a href="./ramadan.html">Ramadan</a>
+          <a href="./privacy.html">Privacy</a>
+        </nav>
+        <a
+          class="nav-cta"
+          href="https://github.com/sadiqusmanoc-beep/dalibin-sunnah/releases/latest/download/Dalibin-Sunnah-v2.0.0.apk"
+        >
+          Sauke App
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <header class="page-head">
+        <div class="container">
+          <p class="kicker">Ɗalibin Sunnah</p>
+          <h1>Ɗakin Littattafai da Darussa</h1>
+          <p>
+            A nan za ka sami littattafan da marubucin Ɗalibin Sunnah ya rubuta domin karatu da bugawa (PDF), tare da tsarin darussan da ke cikin manhajar mu.
+          </p>
+        </div>
+      </header>
+
+      <section class="block">
+        <div class="container">
+          <h2 class="block-title">Littafin Da Aka Wallafa</h2>
+          <article class="book-card">
+            <div class="cover" aria-hidden="true">
+              <div class="cover-ar" dir="rtl">حَيَاتُكَ يَا غُلَامُ</div>
+              <div class="cover-title">Hayatuka Ya Ghulam</div>
+              <div class="cover-author">Sadiq Usman Muhammad</div>
+            </div>
+            <div>
+              <div class="module-meta">Hausa · Cikakken Bugu A4 (PDF &amp; Photocopy)</div>
+              <h3 style="font-size: 1.45rem; margin-bottom: 12px;">Hayatuka Ya Ghulam (Rayuwarka Ya Yaro)</h3>
+              <p style="margin: 0 0 20px; color: var(--ink-body); max-width: 62ch;">
+                Littafi mai cike da nasihohi ga matashi Musulmi kan imani, tarbiyya, biyayya ga iyaye, kula da lokaci, da neman ilimin addini. An tsara shafukan sa yadda za ka iya buɗe su, ka ajiye a PDF, ko ka kai shago a yi photocopy domin rabawa ɗalibai.
+              </p>
+              <a class="btn-primary" href="./hayatuka-ya-ghulam.html">
+                Buɗe Littafin &amp; Sauke PDF
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="container">
+          <h2 class="block-title">Darussan Ilimi (A Cikin Manhaja)</h2>
+          <div class="modules-grid">
+            <article class="module-card">
+              <div class="module-meta">Aqidah · Darussa</div>
+              <h3>Tauhidi</h3>
+              <p>Ma’anar Tauhidi, rabe-rabensa (Rububiyyah, Uluhiyyah, Asma’ wa Sifat), da abubuwan da suke kiyaye imanin bawa.</p>
+            </article>
+            <article class="module-card">
+              <div class="module-meta">Sirah · Darussa</div>
+              <h3>Tarihin Musulunci</h3>
+              <p>Tarihin Annabi (ﷺ), rayuwar Sahabbai da darussan da za mu koya daga magabata na ƙwarai.</p>
+            </article>
+            <article class="module-card">
+              <div class="module-meta">Alƙur’ani · Darussa</div>
+              <h3>Tajwidi</h3>
+              <p>Ƙa’idojin karatun Alƙur’ani mai kyau: Nun Sakinah, Mim Sakinah, Maddodi da wuraren fitar haruffa.</p>
+            </article>
+            <article class="module-card">
+              <div class="module-meta">Harshe · Darussa</div>
+              <h3>Koyon Larabci</h3>
+              <p>Tubalin koyon harshen Alƙur’ani ga masu farawa domin fahimtar ma’anonin sallah da karatun addini.</p>
+            </article>
+            <article class="module-card">
+              <div class="module-meta">Sunnah · 40 Hadisi</div>
+              <h3>Arba’un Nawawi</h3>
+              <p>Dukkan Hadisai 40 na Imam Nawawi da rubutun Larabci, fassarar Hausa da sharhi.</p>
+            </article>
+            <article class="module-card">
+              <div class="module-meta">Zikiri · Offline</div>
+              <h3>Hisnul Muslim &amp; 99 Names</h3>
+              <p>Addu’o’in safe da yamma tare da Sunayen Allah 99 da sautinsu na offline.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="container">
+          <h2 class="block-title">Sabbin Littattafai Masu Zuwa</h2>
+          <div class="future-box">
+            In sha Allah wannan shafin zai zama babban ɗakin ajiyar dukkan littattafan da <strong>Ɗalibin Sunnah (Sadiq Usman Muhammad)</strong> zai ci gaba da rubutawa don amfanar ɗalibai da al’ummar Musulmi. Bi tashar mu ta WhatsApp don samun sanarwa da zarar sabon littafi ya fito.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>© 2026 Ɗalibin Sunnah · Da’wah · Learn · Practice</div>
+        <div class="footer-links">
+          <a href="./index.html">Shafin Gida</a>
+          <a href="./ramadan.html">Ramadan Hub</a>
+          <a href="./hayatuka-ya-ghulam.html">Hayatuka Ya Ghulam</a>
+          <a href="./privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

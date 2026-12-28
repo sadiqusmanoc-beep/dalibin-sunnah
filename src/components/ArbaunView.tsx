@@ -157,7 +157,7 @@ export const ArbaunView: React.FC<ArbaunViewProps> = ({
           </div>
         </div>
 
-        {/* Reading Container: 1. Larabci, 2. Hausa + Bayani, 3. Turanci */}
+        {/* Reading Container: 1. Larabci, 2. Hausa + Bayani */}
         <article className="rounded-2xl bg-white dark:bg-[#0A1935] p-5 sm:p-6 border border-slate-200/90 dark:border-[#1A3361] space-y-6">
           {/* 1. Authentic Arabic Text */}
           <section className="space-y-2.5">
@@ -201,20 +201,6 @@ export const ArbaunView: React.FC<ArbaunViewProps> = ({
                 {selectedHadith.hausaExplanation}
               </p>
             </div>
-          </section>
-
-          {/* 3. English Translation */}
-          <section className="pt-5 border-t border-slate-100 dark:border-[#162D57] space-y-1.5">
-            <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Turanci
-            </div>
-            <p
-              className={`font-reading text-slate-700 dark:text-slate-200 whitespace-pre-line ${
-                largeText ? 'text-base sm:text-lg' : 'text-[15px] sm:text-base'
-              }`}
-            >
-              {selectedHadith.english}
-            </p>
           </section>
 
           {/* Previous / Next Hadith Navigation */}
@@ -305,12 +291,9 @@ export const ArbaunView: React.FC<ArbaunViewProps> = ({
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#081732] dark:bg-[#153166] text-xs font-bold text-[#F3DC94] tabular-nums mt-0.5 transition-transform duration-200 group-hover:scale-105">
                   {hadith.number}
                 </span>
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0">
                   <div className="font-reading text-sm font-bold text-[#081732] dark:text-white leading-snug">
                     {hadith.hausaTitle}
-                  </div>
-                  <div className="text-[11px] font-medium text-[#9A7815] dark:text-[#E2C15A] truncate">
-                    {formatHausaNarrator(hadith.narrator)} · {formatHausaSource(hadith.source)}
                   </div>
                 </div>
               </div>

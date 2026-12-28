@@ -5,6 +5,8 @@ export interface QuranAudioStateEvent {
   isBuffering: boolean;
   currentTime: number;
   duration: number;
+  surahNumber?: number;
+  surahName?: string;
 }
 
 export interface QuranAudioErrorEvent {
@@ -17,7 +19,14 @@ export interface QuranAudioPluginInterface {
     title: string;
     artist: string;
     album: string;
+    surahNumber: number;
+    reciterServer: string;
+    surahNames: string[];
+    repeat: boolean;
+    playbackRate: number;
   }): Promise<void>;
+  setRepeatMode(options: {repeat: boolean}): Promise<void>;
+  setPlaybackRate(options: {rate: number}): Promise<void>;
   togglePlayPause(): Promise<void>;
   pause(): Promise<void>;
   resume(): Promise<void>;
@@ -26,6 +35,10 @@ export interface QuranAudioPluginInterface {
   addListener(
     eventName: 'stateChange',
     listenerFunc: (event: QuranAudioStateEvent) => void,
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: 'trackChanged',
+    listenerFunc: (event: {surahNumber: number; surahName: string}) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
     eventName: 'ended',
@@ -49,6 +62,31 @@ export interface QuranAudioPluginInterface {
   ): Promise<PluginListenerHandle>;
 }
 
+export interface ScheduledAlertItem {
+  id: number;
+  timestampMs: number;
+  title: string;
+  body: string;
+  channel: 'adhan' | 'kahf';
+  soundTrack: string;
+}
+
+export interface PrayerAlertsPluginInterface {
+  requestPermission(): Promise<{granted: boolean}>;
+  scheduleAlerts(options: {
+    alerts: ScheduledAlertItem[];
+    adhanSoundEnabled: boolean;
+    adhanTrackId: string;
+  }): Promise<void>;
+  cancelAll(): Promise<void>;
+  testNotification(options: {
+    title: string;
+    body: string;
+    channel: 'adhan' | 'kahf';
+    soundTrack: string;
+  }): Promise<void>;
+}
+
 export interface GoogleAuthPluginInterface {
   signIn(options: {serverClientId: string}): Promise<{
     idToken: string;
@@ -64,6 +102,9 @@ export const isAndroidNative = (): boolean =>
 
 export const QuranAudioNative =
   registerPlugin<QuranAudioPluginInterface>('QuranAudio');
+
+export const PrayerAlertsNative =
+  registerPlugin<PrayerAlertsPluginInterface>('PrayerAlerts');
 
 export const GoogleAuthNative =
   registerPlugin<GoogleAuthPluginInterface>('GoogleAuth');

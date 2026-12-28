@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ha">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ramadan Hub — Jagorar Azumi, Fiƙihu &amp; Alƙur’ani | Ɗalibin Sunnah</title>
+    <meta
+      name="description"
+      content="Cikakkiyar jagorar Ramadan a Hausa daga Ɗalibin Sunnah: Fiƙihun Azumi, jadawalin sauke Alƙur’ani, goman ƙarshe, Lailatul Qadr, azumin Sittish Shawwal da ramuwa."
+    />
+    <link rel="canonical" href="https://sadiqusmanoc-beep.github.io/dalibin-sunnah/ramadan.html" />
+    <meta name="theme-color" content="#081732" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Merriweather:wght@700;900&family=Noto+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #061126;
+        --bg-elevated: #0a1935;
+        --gold: #c9a227;
+        --gold-bright: #e2c15a;
+        --gold-soft: #f3dc94;
+        --ink: #f8fafc;
+        --ink-body: #d6deea;
+        --ink-muted: #9aaac2;
+        --hairline: rgba(255, 255, 255, 0.1);
+        --hairline-gold: rgba(201, 162, 39, 0.34);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Noto Sans', system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.72;
+      }
+      h1, h2, h3 { font-family: 'Merriweather', Georgia, serif; margin: 0; }
+      a { color: inherit; text-decoration: none; }
+      .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(6, 17, 38, 0.94);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--hairline);
+      }
+      .topbar-inner {
+        height: 62px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand {
+        font-family: 'Merriweather', Georgia, serif;
+        font-size: 1.05rem;
+        font-weight: 900;
+        white-space: nowrap;
+      }
+      .nav-links { display: none; gap: 24px; }
+      .nav-links a { font-size: 0.875rem; color: var(--ink-body); white-space: nowrap; }
+      .nav-links a:hover, .nav-links a.active { color: var(--gold-soft); }
+      @media (min-width: 780px) { .nav-links { display: flex; } }
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 8px 18px;
+        border-radius: 10px;
+        background: var(--gold);
+        color: #061126;
+        font-size: 0.84rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      header.page-head {
+        padding: 56px 0 36px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .kicker {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        margin: 0 0 10px;
+      }
+      header.page-head h1 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-height: 1.2; }
+      header.page-head p { margin: 12px 0 0; max-width: 680px; color: var(--ink-muted); }
+
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 24px 0 8px;
+      }
+      .filter-btn {
+        min-height: 40px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--hairline);
+        background: var(--bg-elevated);
+        color: var(--ink-body);
+        font-family: inherit;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .filter-btn.active {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #061126;
+      }
+
+      .guide-section {
+        padding: 28px 0 40px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .guide-section.hidden { display: none; }
+      .guide-section h2 { font-size: 1.45rem; margin-bottom: 14px; color: #ffffff; }
+      .guide-card {
+        padding: 26px;
+        border-radius: 16px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--hairline);
+        margin-bottom: 16px;
+      }
+      .guide-card h3 { font-size: 1.08rem; color: var(--gold-soft); margin-bottom: 8px; }
+      .guide-card p, .guide-card li { color: var(--ink-body); font-size: 0.94rem; }
+      .guide-card ul { margin: 8px 0 0; padding-left: 20px; }
+      .arabic-quote {
+        font-family: 'Amiri', Georgia, serif;
+        font-size: 1.65rem;
+        line-height: 1.9;
+        color: var(--gold-soft);
+        text-align: right;
+        margin: 12px 0;
+      }
+
+      .plans-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      .plan-card {
+        padding: 22px;
+        border-radius: 14px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--hairline-gold);
+      }
+      .plan-days {
+        font-family: 'Merriweather', Georgia, serif;
+        font-size: 1.3rem;
+        font-weight: 900;
+        color: var(--gold-soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .plan-card p { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-body); }
+
+      footer {
+        border-top: 1px solid var(--hairline);
+        padding: 32px 0;
+        font-size: 0.84rem;
+        color: var(--ink-muted);
+      }
+      .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+      .footer-links a:hover { color: var(--gold-soft); }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="./index.html" class="brand">Ɗalibin Sunnah</a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="./index.html">Shafin Gida</a>
+          <a href="./library.html">Littattafai</a>
+          <a href="./ramadan.html" class="active">Ramadan</a>
+          <a href="./privacy.html">Privacy</a>
+        </nav>
+        <a
+          class="nav-cta"
+          href="https://github.com/sadiqusmanoc-beep/dalibin-sunnah/releases/latest/download/Dalibin-Sunnah-v2.0.0.apk"
+        >
+          Sauke App
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <header class="page-head">
+        <div class="container">
+          <p class="kicker">Jagorar Watan Albarka</p>
+          <h1>Ramadan Hub</h1>
+          <p>
+            Karanta muhimman hukunce-hukuncen azumi, jadawalin sauke Alƙur’ani, goman ƙarshe, Sittish Shawwal, da uzurin ramuwa. Domin cikakken tsari da katunan WhatsApp 30, sauke manhajar Ɗalibin Sunnah kyauta.
+          </p>
+          <div class="filter-bar" role="group" aria-label="Zaɓi sashen Ramadan">
+            <button type="button" class="filter-btn active" data-filter="all">Duka</button>
+            <button type="button" class="filter-btn" data-filter="fiqh">Fiƙihun Azumi</button>
+            <button type="button" class="filter-btn" data-filter="khatam">Sauke Alƙur’ani</button>
+            <button type="button" class="filter-btn" data-filter="last-ten">Goman Ƙarshe</button>
+            <button type="button" class="filter-btn" data-filter="shawwal">Shawwal &amp; Ramuwa</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="container">
+        <section class="guide-section" data-section="fiqh">
+          <h2>1. Fiƙihun Azumi</h2>
+          <div class="guide-card">
+            <h3>Sharuɗɗan Wajabcin Azumin Ramadan</h3>
+            <ul>
+              <li><strong>Musulunci, Hankali da Balaga:</strong> Yaro karami ana horar da shi kaɗan-kaɗan don saba masa.</li>
+              <li><strong>Lafiya da Zaman Gida:</strong> Mara lafiya ko matafiyi yana da sauƙin sha ya rama daga baya.</li>
+              <li><strong>Tsarki (Ga Mata):</strong> Mai haila ko biƙi ba ta azumi sai ta rama kwanakin bayan Ramadan.</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h3>Abubuwan Da Ba Su Karya Azumi Ba</h3>
+            <ul>
+              <li>Cin ko shan abu da <strong>mantuwa</strong> (Sahihul Bukhari 1933).</li>
+              <li>Yin aswaki, wankan tsarki, ko amfani da turare.</li>
+              <li>Allurar magani wadda ba ta abinci ko ƙarin ruwa ba (ra’ayin mafi yawan malamai na zamani).</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="guide-section" data-section="khatam">
+          <h2>2. Jadawalin Sauke Alƙur’ani</h2>
+          <div class="plans-grid">
+            <article class="plan-card">
+              <div class="plan-days">Kwana 30</div>
+              <p><strong>Sauka 1:</strong> Hizbi 2 (Juz 1) a kowace rana — shafuka 4 bayan kowace sallah.</p>
+            </article>
+            <article class="plan-card">
+              <div class="plan-days">Kwana 15</div>
+              <p><strong>Sauka 2:</strong> Juz 2 a kowace rana — shafuka 8 bayan kowace sallah.</p>
+            </article>
+            <article class="plan-card">
+              <div class="plan-days">Kwana 10</div>
+              <p><strong>Sauka 3:</strong> Juz 3 a kowace rana — shafuka 12 bayan kowace sallah.</p>
+            </article>
+            <article class="plan-card">
+              <div class="plan-days">Kwana 7</div>
+              <p><strong>Sauka 4:</strong> Kusan Juz 4 a kowace rana — ga masu himma da samun lokaci.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="guide-section" data-section="last-ten">
+          <h2>3. Goman Ƙarshe da Lailatul Qadr</h2>
+          <div class="guide-card">
+            <h3>Addu’ar Lailatul Qadr (Sunan at-Tirmidhi 3513)</h3>
+            <p class="arabic-quote" dir="rtl">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</p>
+            <p>
+              “Ya Allah, lallai Kai Mai yawan afuwa ne, Kana son afuwa; don haka Ka yi min afuwa.”
+            </p>
+          </div>
+          <div class="guide-card">
+            <h3>Dararen Wutiri (21, 23, 25, 27, 29)</h3>
+            <p>
+              A ƙara dagewa da sallar Tahajjud, karatun Alƙur’ani, zikiri, sadaka da istighfari a dukkan darare goma na ƙarshe, musamman dararen wutiri.
+            </p>
+          </div>
+        </section>
+
+        <section class="guide-section" data-section="shawwal">
+          <h2>4. Azumin Sittish Shawwal &amp; Masu Uzuri</h2>
+          <div class="guide-card">
+            <h3>Azumi 6 na Shawwal (Sahih Muslim 1164)</h3>
+            <p>
+              Manzon Allah (ﷺ) ya ce: “Wanda ya yi azumin Ramadan, sannan ya biyo shi da shida daga Shawwal, to kamar ya yi azumin zamani (shekara guda) ne.” Ba a yin azumi ranar Idi (1 ga Shawwal); ana farawa daga ranar 2 ga Shawwal har zuwa ƙarshen watan.
+            </p>
+          </div>
+          <div class="guide-card">
+            <h3>Masu Uzuri, Ramuwa (Qada) da Fidyah</h3>
+            <ul>
+              <li><strong>Mara lafiya na wucin gadi &amp; matafiyi:</strong> Ramuwa (Qada) bayan warkewa ko komawa gida.</li>
+              <li><strong>Tsoho mai rauni ko ciwon da ba a sa ran warkewa:</strong> Ciyar da miskini ɗaya ga kowace rana (Fidyah).</li>
+              <li><strong>Mai haila ko biƙi:</strong> Ba ta azumi sai ta rama kwanakin kafin Ramadan na gaba.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>© 2026 Ɗalibin Sunnah · Da’wah · Learn · Practice</div>
+        <div class="footer-links">
+          <a href="./index.html">Shafin Gida</a>
+          <a href="./library.html">Ɗakin Littattafai</a>
+          <a href="./hayatuka-ya-ghulam.html">Hayatuka Ya Ghulam</a>
+          <a href="./privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const btns = document.querySelectorAll('.filter-btn');
+        const sections = document.querySelectorAll('.guide-section');
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const val = btn.getAttribute('data-filter');
+            btns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+            sections.forEach(function (s) {
+              const show = val === 'all' || s.getAttribute('data-section') === val;
+              s.classList.toggle('hidden', !show);
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

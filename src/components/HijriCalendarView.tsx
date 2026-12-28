@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {CalendarDays, ChevronLeft, ChevronRight} from 'lucide-react';
+import {CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp} from 'lucide-react';
 import {getHijriParts} from '../utils/prayerService';
 import {
   formatHausaGregorianFull,
@@ -14,6 +14,7 @@ export const HijriCalendarView: React.FC = () => {
   const [selectedYear, setSelectedYear] = useState<number>(todayHijri.year);
   const [selectedMonth, setSelectedMonth] = useState<number>(todayHijri.month);
   const [pickedDayKey, setPickedDayKey] = useState<string | null>(null);
+  const [showMonthsGuide, setShowMonthsGuide] = useState(false);
 
   const yearMonths = useMemo(
     () => getHijriYearMonths(selectedYear),
@@ -356,6 +357,45 @@ export const HijriCalendarView: React.FC = () => {
             );
           })}
         </div>
+      </section>
+
+      {/* Expandable Guide: Watanni Masu Alfarma & Muhimman Ranaku */}
+      <section className="rounded-2xl bg-white dark:bg-[#0A1935] border border-slate-200/90 dark:border-[#1A3361] shadow-xs overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowMonthsGuide((v) => !v)}
+          className="tap-press w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left"
+        >
+          <span className="text-sm font-bold text-[#081732] dark:text-white">
+            Watanni Masu Alfarma &amp; Muhimman Ranaku
+          </span>
+          {showMonthsGuide ? (
+            <ChevronUp className="h-4 w-4 text-[#C9A227] shrink-0" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-[#C9A227] shrink-0" />
+          )}
+        </button>
+
+        {showMonthsGuide && (
+          <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-[#162D57] space-y-3.5 text-xs sm:text-sm leading-relaxed text-[#0A1931] dark:text-slate-200">
+            <div className="space-y-1">
+              <h3 className="font-bold text-[#9A7815] dark:text-[#E2C15A]">
+                Watanni 4 Masu Alfarma (Ashhurul Hurum · Suratul Taubah: 36)
+              </h3>
+              <p className="text-slate-600 dark:text-slate-300">
+                Allah ya zaɓi watanni huɗu masu girma inda zunubi ya fi nauyi kuma lada yake ƙaruwa: <strong>Zul-Qa’dah</strong> (11), <strong>Zul-Hijjah</strong> (12), <strong>Muharram</strong> (1), da <strong>Rajab</strong> (7).
+              </p>
+            </div>
+
+            <ul className="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-300">
+              <li><strong>Muharram (10 - Ashura):</strong> Azumin Tasu’a da Ashura (9 da 10) yana kankare zunuban shekarar da ta wuce (Sahih Muslim).</li>
+              <li><strong>Ramadan (9):</strong> Watan azumin farilla, saukar Alƙur’ani, da daren Lailatul Qadr.</li>
+              <li><strong>Shawwal (10):</strong> 1 ga wata Sallar Idi ne (haramun ne azumi); sannan ana yin azumi 6 na Sunnah cikin watan.</li>
+              <li><strong>Zul-Hijjah (1–10):</strong> Kwanaki 10 na farko sun fi dukkan kwanakin shekara falala. Azumin <strong>Ranar Arafah (9)</strong> yana kankare zunuban shekara biyu (ga wanda ba ya Hajji).</li>
+              <li><strong>Ayyamul Bid (13, 14, 15):</strong> Ranaku uku masu hasken wata na kowane wata (banda ranar 13 ga Zul-Hijjah).</li>
+            </ul>
+          </div>
+        )}
       </section>
     </div>
   );

@@ -112,7 +112,9 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             </button>
 
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 text-center tabular-nums">
-              {currentLocation.label}
+              {currentLocation.source === 'default'
+                ? 'Tap above to use your town’s location'
+                : currentLocation.label}
             </p>
 
             {gpsError && (
