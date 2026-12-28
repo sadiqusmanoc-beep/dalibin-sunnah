@@ -93,6 +93,8 @@ import {TAUHIDI_LESSONS} from './data/tauhidiData';
 import {
   ADHAN_TRACKS,
   ALERT_KEYS,
+  hasPrayerNotified,
+  markPrayerNotified,
   playAdhan,
   stopAdhan,
   subscribeAdhanState,
@@ -558,6 +560,8 @@ function AppShell() {
     }
   }, [activeTab, activeMoreTool, prayerRemindersOn]);
 
+  const todayDateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
   // Keep native Android offline AlarmManager notifications synced (works offline & when closed!)
   useEffect(() => {
     void syncNativeScheduledAlerts({
@@ -577,7 +581,21 @@ function AppShell() {
     location,
     prayerRemindersOn,
     prefs.use24h,
+    todayDateKey,
   ]);
+
+  // Refresh clock immediately when returning from background on Android
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const listenerPromise = CapApp.addListener('appStateChange', ({isActive}) => {
+      if (isActive) {
+        setNow(new Date());
+      }
+    });
+    return () => {
+      void listenerPromise.then((handle) => handle.remove());
+    };
+  }, []);
 
   // In-app Prayer Time Banner + Adhan Audio Alert while app is open
   useEffect(() => {
@@ -589,50 +607,52 @@ function AppShell() {
     }
     if (!enabled) return;
 
-    const y = now.getFullYear();
-    const m = now.getMonth();
-    const d = now.getDate();
-    const h = now.getHours();
-    const min = now.getMinutes();
-
-    const matching = prayers.entries.find(
-      (entry) =>
-        entry.id !== 'sunrise' &&
-        entry.time.getFullYear() === y &&
-        entry.time.getMonth() === m &&
-        entry.time.getDate() === d &&
-        entry.time.getHours() === h &&
-        entry.time.getMinutes() === min,
-    );
+    const nowMs = now.getTime();
+    const matching = prayers.entries.find((entry) => {
+      if (entry.id === 'sunrise') return false;
+      const diffMs = nowMs - entry.time.getTime();
+      return diffMs >= 0 && diffMs < 15_000;
+    });
 
     if (!matching) return;
-    const key = `${y}-${m}-${d}:${matching.id}`;
-    if (lastNotifiedPrayerRef.current === key) return;
+    const key = `${todayDateKey}:${matching.id}`;
+    if (lastNotifiedPrayerRef.current === key || hasPrayerNotified(key)) return;
     lastNotifiedPrayerRef.current = key;
+    markPrayerNotified(key);
 
     setActiveAdhanAlert({name: matching.name, time: matching.formattedTime});
 
-    if (adhanSoundOn) {
-      void playAdhan(adhanTrackId);
-    }
+    if (!Capacitor.isNativePlatform()) {
+      if (adhanSoundOn) {
+        void playAdhan(adhanTrackId);
+      }
 
-    if (
-      !Capacitor.isNativePlatform() &&
-      typeof Notification !== 'undefined' &&
-      Notification.permission === 'granted'
-    ) {
-      try {
-        new Notification(`Lokacin Sallar ${matching.name}`, {
-          body:
-            location.source === 'default'
-              ? `Yanzu lokacin Sallar ${matching.name} (${matching.formattedTime}) ya shiga.`
-              : `Yanzu lokacin Sallar ${matching.name} (${matching.formattedTime}) ya shiga a ${location.label}.`,
-        });
-      } catch {
-        // Ignore Notification constructor failures in restricted webviews
+      if (
+        typeof Notification !== 'undefined' &&
+        Notification.permission === 'granted'
+      ) {
+        try {
+          new Notification(`Lokacin Sallar ${matching.name}`, {
+            body:
+              location.source === 'default'
+                ? `Yanzu lokacin Sallar ${matching.name} (${matching.formattedTime}) ya shiga.`
+                : `Yanzu lokacin Sallar ${matching.name} (${matching.formattedTime}) ya shiga a ${location.label}.`,
+          });
+        } catch {
+          // Ignore Notification constructor failures in restricted webviews
+        }
       }
     }
-  }, [adhanSoundOn, adhanTrackId, location.label, location.source, now, prayerRemindersOn, prayers.entries]);
+  }, [
+    adhanSoundOn,
+    adhanTrackId,
+    location.label,
+    location.source,
+    now,
+    prayerRemindersOn,
+    prayers.entries,
+    todayDateKey,
+  ]);
 
   // Every Friday Surah al-Kahf Reminder (once per Friday date)
   useEffect(() => {

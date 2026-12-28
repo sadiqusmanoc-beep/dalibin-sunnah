@@ -58,6 +58,7 @@ public class QuranAudioService extends Service {
     public static final String EXTRA_SURAH_NUMBER = "surahNumber";
     public static final String EXTRA_RECITER_SERVER = "reciterServer";
     public static final String EXTRA_SURAH_NAMES = "surahNames";
+    public static final String EXTRA_SURAH_URLS = "surahUrls";
     public static final String EXTRA_REPEAT = "repeat";
     public static final String EXTRA_SPEED = "speed";
 
@@ -120,6 +121,7 @@ public class QuranAudioService extends Service {
     private int currentSurahNumber = 0;
     private String reciterServer = "";
     private String[] surahNames = new String[0];
+    private String[] surahUrls = new String[0];
     private boolean repeatEnabled = false;
     private float playbackSpeed = 1.0f;
 
@@ -199,6 +201,7 @@ public class QuranAudioService extends Service {
                 int surahNum = intent.getIntExtra(EXTRA_SURAH_NUMBER, 0);
                 String server = intent.getStringExtra(EXTRA_RECITER_SERVER);
                 String[] names = intent.getStringArrayExtra(EXTRA_SURAH_NAMES);
+                String[] urls = intent.getStringArrayExtra(EXTRA_SURAH_URLS);
 
                 if (intent.hasExtra(EXTRA_REPEAT)) {
                     repeatEnabled = intent.getBooleanExtra(EXTRA_REPEAT, false);
@@ -209,6 +212,7 @@ public class QuranAudioService extends Service {
                 if (surahNum > 0) currentSurahNumber = surahNum;
                 if (server != null && !server.isEmpty()) reciterServer = server;
                 if (names != null && names.length > 0) surahNames = names;
+                if (urls != null) surahUrls = urls;
 
                 if (title != null && !title.isEmpty()) currentTitle = title;
                 if (artist != null && !artist.isEmpty()) currentArtist = artist;
@@ -282,20 +286,42 @@ public class QuranAudioService extends Service {
     }
 
     private boolean playRelativeSurah(int delta) {
-        if (reciterServer == null || reciterServer.isEmpty() || currentSurahNumber <= 0) {
+        if (currentSurahNumber <= 0) {
             return false;
         }
-        int nextNum = currentSurahNumber + delta;
-        if (nextNum < 1 || nextNum > 114) {
+        boolean hasCustomUrls = surahUrls != null && surahUrls.length > 0;
+        if (!hasCustomUrls && (reciterServer == null || reciterServer.isEmpty())) {
             return false;
         }
-        currentSurahNumber = nextNum;
-        String name = getSurahNameByNumber(nextNum);
+
+        int candidate = currentSurahNumber + delta;
+        String nextUrl = null;
+        while (candidate >= 1 && candidate <= 114) {
+            if (hasCustomUrls) {
+                if (candidate - 1 < surahUrls.length) {
+                    String mapped = surahUrls[candidate - 1];
+                    if (mapped != null && !mapped.isEmpty()) {
+                        nextUrl = mapped;
+                        break;
+                    }
+                }
+                candidate += delta;
+            } else {
+                String padded = String.format(Locale.US, "%03d", candidate);
+                nextUrl = reciterServer + padded + ".mp3";
+                break;
+            }
+        }
+
+        if (nextUrl == null || candidate < 1 || candidate > 114) {
+            return false;
+        }
+
+        currentSurahNumber = candidate;
+        String name = getSurahNameByNumber(candidate);
         currentTitle = name.startsWith("Surah ") ? name : ("Surah " + name);
-        String padded = String.format(Locale.US, "%03d", nextNum);
-        String nextUrl = reciterServer + padded + ".mp3";
         if (activeListener != null) {
-            activeListener.onTrackChanged(nextNum, name);
+            activeListener.onTrackChanged(candidate, name);
         }
         startUrl(nextUrl);
         return true;

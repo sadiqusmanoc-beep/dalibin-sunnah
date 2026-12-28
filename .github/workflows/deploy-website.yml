@@ -5,6 +5,7 @@ on:
     branches: [main, master]
     paths:
       - 'website/**'
+      - 'scripts/generate-book-pdf.mjs'
       - '.github/workflows/deploy-website.yml'
   workflow_dispatch:
 
@@ -23,6 +24,19 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate Hayatuka Ya Ghulam PDF
+        run: |
+          npm install --no-save playwright-core
+          if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1 && ! command -v chromium-browser >/dev/null 2>&1; then
+            npx playwright install chromium
+          fi
+          node scripts/generate-book-pdf.mjs
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

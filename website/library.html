@@ -6,10 +6,47 @@
     <title>Ɗakin Littattafai da Darussa — Ɗalibin Sunnah</title>
     <meta
       name="description"
-      content="Ɗakin littattafai na Ɗalibin Sunnah: Littafin Hayatuka Ya Ghulam (bugin A4 PDF), Hadisai 40 na Nawawi, Hisnul Muslim, Tauhidi, Tarihi, Tajwidi da Koyon Larabci."
+      content="Ɗakin littattafai na Ɗalibin Sunnah: Karanta ko ka sauke Littafin Hayatuka Ya Ghulam (A4 PDF), Hadisai 40 na Nawawi, Hisnul Muslim, Tauhidi, Tarihi da Tajwidi."
     />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Ɗalibin Sunnah · Sadiq Usman Muhammad" />
     <link rel="canonical" href="https://sadiqusmanoc-beep.github.io/dalibin-sunnah/library.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ɗalibin Sunnah" />
+    <meta property="og:locale" content="ha_NG" />
+    <meta property="og:url" content="https://sadiqusmanoc-beep.github.io/dalibin-sunnah/library.html" />
+    <meta property="og:title" content="Ɗakin Littattafai da Darussa — Ɗalibin Sunnah" />
+    <meta
+      property="og:description"
+      content="Karanta kuma ka sauke Littafin Hayatuka Ya Ghulam a PDF kyauta tare da darussan Tauhidi, Tarihi, Tajwidi, Hadisai 40 da Hisnul Muslim."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ɗakin Littattafai da Darussa — Ɗalibin Sunnah" />
+    <meta
+      name="twitter:description"
+      content="Littafin Hayatuka Ya Ghulam (A4 PDF kyauta) da darussan addinin Musulunci cikin Hausa daga Ɗalibin Sunnah."
+    />
     <meta name="theme-color" content="#081732" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Ɗakin Littattafai da Darussa — Ɗalibin Sunnah",
+        "url": "https://sadiqusmanoc-beep.github.io/dalibin-sunnah/library.html",
+        "inLanguage": ["ha", "ar"],
+        "mainEntity": {
+          "@type": "Book",
+          "name": "Hayatuka Ya Ghulam (Rayuwarka Ya Yaro)",
+          "author": { "@type": "Person", "name": "Sadiq Usman Muhammad" },
+          "url": "https://sadiqusmanoc-beep.github.io/dalibin-sunnah/hayatuka-ya-ghulam.html",
+          "encoding": {
+            "@type": "MediaObject",
+            "contentUrl": "https://sadiqusmanoc-beep.github.io/dalibin-sunnah/Hayatuka-Ya-Ghulam.pdf",
+            "encodingFormat": "application/pdf"
+          }
+        }
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -148,6 +185,32 @@
         white-space: nowrap;
       }
       .btn-primary:hover { background: var(--gold-bright); }
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--hairline-gold);
+        color: #ffffff;
+        font-size: 0.9rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .btn-secondary:hover { background: rgba(201, 162, 39, 0.14); }
+      .cta-group { display: flex; flex-wrap: wrap; gap: 12px; }
+      .mobile-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        padding: 10px 0 12px;
+        border-top: 1px solid var(--hairline);
+        font-size: 0.84rem;
+      }
+      .mobile-strip a { color: var(--ink-body); }
+      .mobile-strip a.active { color: var(--gold-soft); font-weight: 700; }
+      @media (min-width: 780px) { .mobile-strip { display: none; } }
 
       .modules-grid {
         display: grid;
@@ -206,6 +269,14 @@
           Sauke App
         </a>
       </div>
+      <div class="container">
+        <nav class="mobile-strip" aria-label="Mobile navigation">
+          <a href="./index.html">Shafin Gida</a>
+          <a href="./library.html" class="active">Littattafai</a>
+          <a href="./ramadan.html">Ramadan</a>
+          <a href="./privacy.html">Privacy</a>
+        </nav>
+      </div>
     </header>
 
     <main>
@@ -234,9 +305,14 @@
               <p style="margin: 0 0 20px; color: var(--ink-body); max-width: 62ch;">
                 Littafi mai cike da nasihohi ga matashi Musulmi kan imani, tarbiyya, biyayya ga iyaye, kula da lokaci, da neman ilimin addini. An tsara shafukan sa yadda za ka iya buɗe su, ka ajiye a PDF, ko ka kai shago a yi photocopy domin rabawa ɗalibai.
               </p>
-              <a class="btn-primary" href="./hayatuka-ya-ghulam.html">
-                Buɗe Littafin &amp; Sauke PDF
-              </a>
+              <div class="cta-group">
+                <a class="btn-primary" href="./hayatuka-ya-ghulam.html">
+                  Buɗe Littafin (Karatu)
+                </a>
+                <a class="btn-secondary" href="./Hayatuka-Ya-Ghulam.pdf" download="Hayatuka-Ya-Ghulam.pdf">
+                  ⬇ Sauke PDF (A4)
+                </a>
+              </div>
             </div>
           </article>
         </div>

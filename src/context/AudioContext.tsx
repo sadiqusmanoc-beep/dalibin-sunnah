@@ -8,7 +8,13 @@ import React, {
 } from 'react';
 import type {PluginListenerHandle} from '@capacitor/core';
 import {ALL_SURAHS} from '../data/quranData';
-import {getSurahAudioUrl, QURAN_RECITERS} from '../data/recitersData';
+import {
+  getReciterSurahUrlList,
+  getRelativeAvailableSurah,
+  getSurahAudioUrl,
+  type QuranReciter,
+  QURAN_RECITERS,
+} from '../data/recitersData';
 import {isAndroidNative, QuranAudioNative} from '../native/androidPlugins';
 
 export interface ActiveAudioTrack {
@@ -211,11 +217,27 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
   const startPlaybackForTrack = useCallback(
     async (
       track: ActiveAudioTrack,
-      reciterServer: string,
-      reciterName?: string,
+      reciter: QuranReciter,
     ) => {
       const reqId = ++requestSeqRef.current;
-      const nextUrl = getSurahAudioUrl(reciterServer, track.surahNumber);
+      const nextUrl = getSurahAudioUrl(reciter, track.surahNumber);
+
+      if (!nextUrl) {
+        if (nativeAndroid) {
+          void QuranAudioNative.stop();
+        } else if (audioRef.current) {
+          audioRef.current.pause();
+        }
+        setIsPlaying(false);
+        setIsBuffering(false);
+        setCurrentTime(0);
+        setDuration(0);
+        setActiveTrack(track);
+        setAudioError(
+          'Wannan surar ba ta samuwa a wannan riwayar. Za ka iya zaɓar Hafs ko wani malami.',
+        );
+        return;
+      }
 
       setAudioError(null);
       setCurrentTime(0);
@@ -228,11 +250,12 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
           await QuranAudioNative.play({
             url: nextUrl,
             title: `Surah ${track.surahName}`,
-            artist: reciterName ?? activeReciterRef.current.name,
+            artist: reciter.name,
             album: 'Ɗalibin Sunnah · Noble Qur’an',
             surahNumber: track.surahNumber,
-            reciterServer,
+            reciterServer: reciter.server,
             surahNames: ALL_SURAH_NAMES,
+            surahUrls: getReciterSurahUrlList(reciter),
             repeat: isRepeatingRef.current,
             playbackRate: playbackRateRef.current,
           });
@@ -310,9 +333,17 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
 
     const reqId = ++requestSeqRef.current;
     const targetUrl = getSurahAudioUrl(
-      activeReciterRef.current.server,
+      activeReciterRef.current,
       track.surahNumber,
     );
+    if (!targetUrl) {
+      setIsPlaying(false);
+      setIsBuffering(false);
+      setAudioError(
+        'Wannan surar ba ta samuwa a wannan riwayar. Za ka iya zaɓar Hafs ko wani malami.',
+      );
+      return;
+    }
     if (!audio.getAttribute('src') || audio.src !== targetUrl) {
       audio.src = targetUrl;
     }
@@ -346,16 +377,13 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
     async (track: ActiveAudioTrack) => {
       if (
         activeTrackRef.current &&
-        activeTrackRef.current.surahNumber === track.surahNumber
+        activeTrackRef.current.surahNumber === track.surahNumber &&
+        getSurahAudioUrl(activeReciterRef.current, track.surahNumber)
       ) {
         await togglePlayPause();
         return;
       }
-      await startPlaybackForTrack(
-        track,
-        activeReciterRef.current.server,
-        activeReciterRef.current.name,
-      );
+      await startPlaybackForTrack(track, activeReciterRef.current);
     },
     [startPlaybackForTrack, togglePlayPause],
   );
@@ -370,8 +398,7 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
           surahName: meta.englishName,
           arabicName: meta.arabicName,
         },
-        activeReciterRef.current.server,
-        activeReciterRef.current.name,
+        activeReciterRef.current,
       );
     },
     [startPlaybackForTrack],
@@ -380,16 +407,24 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
   const playNextSurah = useCallback(async () => {
     const track = activeTrackRef.current;
     if (!track) return;
-    const nextNumber = track.surahNumber + 1;
-    if (nextNumber > ALL_SURAHS.length) return;
+    const nextNumber = getRelativeAvailableSurah(
+      activeReciterRef.current,
+      track.surahNumber,
+      1,
+    );
+    if (!nextNumber) return;
     await playSurahByNumber(nextNumber);
   }, [playSurahByNumber]);
 
   const playPrevSurah = useCallback(async () => {
     const track = activeTrackRef.current;
     if (!track) return;
-    const prevNumber = track.surahNumber - 1;
-    if (prevNumber < 1) return;
+    const prevNumber = getRelativeAvailableSurah(
+      activeReciterRef.current,
+      track.surahNumber,
+      -1,
+    );
+    if (!prevNumber) return;
     await playSurahByNumber(prevNumber);
   }, [playSurahByNumber]);
 
@@ -401,18 +436,24 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
 
       const nextReciter =
         QURAN_RECITERS.find((r) => r.id === reciterId) ?? QURAN_RECITERS[0];
+      const nextUrl = getSurahAudioUrl(nextReciter, track.surahNumber);
 
       if (nativeAndroid) {
         const wasPlaying = isPlayingRef.current;
         setCurrentTime(0);
         setDuration(0);
         setAudioError(null);
-        if (wasPlaying) {
-          void startPlaybackForTrack(
-            track,
-            nextReciter.server,
-            nextReciter.name,
+        if (!nextUrl) {
+          void QuranAudioNative.stop();
+          setIsPlaying(false);
+          setIsBuffering(false);
+          setAudioError(
+            'Wannan surar ba ta samuwa a wannan riwayar. Za ka iya zaɓar Hafs ko wani malami.',
           );
+          return;
+        }
+        if (wasPlaying) {
+          void startPlaybackForTrack(track, nextReciter);
         } else {
           void QuranAudioNative.stop();
           setIsPlaying(false);
@@ -430,7 +471,17 @@ export const AudioProvider: React.FC<{children: React.ReactNode}> = ({
       setDuration(0);
       setAudioError(null);
 
-      const nextUrl = getSurahAudioUrl(nextReciter.server, track.surahNumber);
+      if (!nextUrl) {
+        audio.removeAttribute('src');
+        audio.load();
+        setIsPlaying(false);
+        setIsBuffering(false);
+        setAudioError(
+          'Wannan surar ba ta samuwa a wannan riwayar. Za ka iya zaɓar Hafs ko wani malami.',
+        );
+        return;
+      }
+
       audio.src = nextUrl;
       audio.loop = isRepeatingRef.current;
       audio.playbackRate = playbackRateRef.current;

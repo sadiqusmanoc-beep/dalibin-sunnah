@@ -9,7 +9,10 @@ import {
   X,
 } from 'lucide-react';
 import {useAudio} from '../context/AudioContext';
-import {QURAN_RECITERS} from '../data/recitersData';
+import {
+  getRelativeAvailableSurah,
+  QURAN_RECITERS,
+} from '../data/recitersData';
 
 interface MiniAudioPlayerProps {
   onOpenSurah: (surahNumber: number) => void;
@@ -41,7 +44,8 @@ export const MiniAudioPlayer: React.FC<MiniAudioPlayerProps> = ({
   const reciter =
     QURAN_RECITERS.find((r) => r.id === selectedReciterId) ?? QURAN_RECITERS[0];
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
-  const hasNextSurah = activeTrack.surahNumber < 114;
+  const hasNextSurah =
+    getRelativeAvailableSurah(reciter, activeTrack.surahNumber, 1) !== null;
 
   return (
     <div

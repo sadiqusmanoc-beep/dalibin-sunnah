@@ -13,7 +13,11 @@ import {
   WifiOff,
 } from 'lucide-react';
 import {PLAYBACK_SPEEDS, useAudio} from '../context/AudioContext';
-import {QURAN_RECITERS} from '../data/recitersData';
+import {
+  getRelativeAvailableSurah,
+  isSurahAvailableForReciter,
+  QURAN_RECITERS,
+} from '../data/recitersData';
 
 interface SurahAudioBarProps {
   surahNumber: number;
@@ -60,19 +64,25 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
   const shownTime = isThisSurahActive ? currentTime : 0;
   const shownDuration = isThisSurahActive ? duration : 0;
 
-  const hasPrevSurah = surahNumber > 1;
-  const hasNextSurah = surahNumber < 114;
-
   const activeReciter =
     QURAN_RECITERS.find((r) => r.id === selectedReciterId) ?? QURAN_RECITERS[0];
+
+  const prevSurahTarget = getRelativeAvailableSurah(activeReciter, surahNumber, -1);
+  const nextSurahTarget = getRelativeAvailableSurah(activeReciter, surahNumber, 1);
+  const hasPrevSurah = prevSurahTarget !== null;
+  const hasNextSurah = nextSurahTarget !== null;
+  const isAvailableForReciter = isSurahAvailableForReciter(
+    activeReciter,
+    surahNumber,
+  );
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!isThisSurahActive) return;
     seekTo(Number(e.target.value));
   };
 
-  const handleSwitchSurah = (targetNumber: number) => {
-    if (targetNumber < 1 || targetNumber > 114) return;
+  const handleSwitchSurah = (targetNumber: number | null) => {
+    if (!targetNumber || targetNumber < 1 || targetNumber > 114) return;
     onSelectSurahNumber?.(targetNumber);
     void playSurahByNumber(targetNumber);
   };
@@ -140,7 +150,7 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
         <button
           type="button"
           disabled={!hasPrevSurah}
-          onClick={() => handleSwitchSurah(surahNumber - 1)}
+          onClick={() => handleSwitchSurah(prevSurahTarget)}
           aria-label="Previous Surah"
           className="tap-press min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none"
         >
@@ -201,7 +211,7 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
         <button
           type="button"
           disabled={!hasNextSurah}
-          onClick={() => handleSwitchSurah(surahNumber + 1)}
+          onClick={() => handleSwitchSurah(nextSurahTarget)}
           aria-label="Next Surah"
           className="tap-press min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center gap-1 rounded-xl bg-white/10 text-[#F3DC94] hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none"
         >
@@ -255,10 +265,14 @@ export const SurahAudioBar: React.FC<SurahAudioBarProps> = ({
         </div>
       </div>
 
-      {isThisSurahActive && audioError && (
+      {(!isAvailableForReciter || (isThisSurahActive && audioError)) && (
         <div className="flex items-center gap-1.5 text-[11px] text-[#F3DC94]">
           <WifiOff className="h-3.5 w-3.5 shrink-0" />
-          <span>{audioError}</span>
+          <span>
+            {isThisSurahActive && audioError
+              ? audioError
+              : 'Wannan surar ba ta samuwa a wannan riwayar. Za ka iya zaɓar Hafs ko wani malami.'}
+          </span>
         </div>
       )}
     </div>

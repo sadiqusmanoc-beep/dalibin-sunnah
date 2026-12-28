@@ -72,10 +72,15 @@ public class PrayerAlertPlugin extends Plugin {
             try {
                 JSONObject item = alertsArr.getJSONObject(i);
                 long timestampMs = item.optLong("timestampMs", 0L);
-                if (timestampMs <= nowMs + 5000L) {
+                if (timestampMs <= nowMs + 15_000L) {
                     continue;
                 }
                 int id = item.optInt("id", 7100 + i);
+                String alertKey = item.optString("alertKey", "");
+                if (!alertKey.isEmpty() && PrayerAlertReceiver.hasAlertFired(ctx, alertKey)) {
+                    continue;
+                }
+
                 String title = item.optString("title", "Ɗalibin Sunnah");
                 String body = item.optString("body", "");
                 String channel = item.optString("channel", "adhan");
@@ -83,13 +88,14 @@ public class PrayerAlertPlugin extends Plugin {
 
                 JSONObject normalized = new JSONObject();
                 normalized.put("id", id);
+                normalized.put("alertKey", alertKey);
                 normalized.put("timestampMs", timestampMs);
                 normalized.put("title", title);
                 normalized.put("body", body);
                 normalized.put("channel", channel);
                 normalized.put("soundTrack", soundTrack);
 
-                scheduleSingleAlarm(ctx, id, timestampMs, title, body, channel, soundTrack);
+                scheduleSingleAlarm(ctx, id, alertKey, timestampMs, title, body, channel, soundTrack);
                 savedAlerts.put(normalized);
                 savedIds.put(id);
             } catch (JSONException ignored) {
@@ -114,19 +120,19 @@ public class PrayerAlertPlugin extends Plugin {
         String body = call.getString("body", "Sanarwar gwaji tana aiki cikin nasara!");
         String channel = call.getString("channel", "adhan");
         String soundTrack = call.getString("soundTrack", "azan1");
-        boolean isAdhan = "adhan".equals(channel);
         PrayerAlertReceiver.showNotification(
             getContext(),
             9901,
             title,
             body,
-            isAdhan,
+            channel != null ? channel : "adhan",
             soundTrack != null ? soundTrack : "azan1"
         );
         call.resolve();
     }
 
     public static void rescheduleFromPrefs(Context ctx) {
+        cancelExistingAlarms(ctx);
         SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String raw = prefs.getString(KEY_ALERTS_JSON, "[]");
         long nowMs = System.currentTimeMillis();
@@ -135,10 +141,15 @@ public class PrayerAlertPlugin extends Plugin {
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject item = arr.getJSONObject(i);
                 long ts = item.optLong("timestampMs", 0L);
-                if (ts <= nowMs + 5000L) continue;
+                if (ts <= nowMs + 15_000L) continue;
+                String alertKey = item.optString("alertKey", "");
+                if (!alertKey.isEmpty() && PrayerAlertReceiver.hasAlertFired(ctx, alertKey)) {
+                    continue;
+                }
                 scheduleSingleAlarm(
                     ctx,
                     item.optInt("id", 7100 + i),
+                    alertKey,
                     ts,
                     item.optString("title", "Ɗalibin Sunnah"),
                     item.optString("body", ""),
@@ -153,6 +164,7 @@ public class PrayerAlertPlugin extends Plugin {
     private static void scheduleSingleAlarm(
         Context ctx,
         int id,
+        String alertKey,
         long timestampMs,
         String title,
         String body,
@@ -164,6 +176,8 @@ public class PrayerAlertPlugin extends Plugin {
 
         Intent intent = new Intent(ctx, PrayerAlertReceiver.class);
         intent.putExtra(PrayerAlertReceiver.EXTRA_ID, id);
+        intent.putExtra(PrayerAlertReceiver.EXTRA_ALERT_KEY, alertKey);
+        intent.putExtra(PrayerAlertReceiver.EXTRA_TRIGGER_AT, timestampMs);
         intent.putExtra(PrayerAlertReceiver.EXTRA_TITLE, title);
         intent.putExtra(PrayerAlertReceiver.EXTRA_BODY, body);
         intent.putExtra(PrayerAlertReceiver.EXTRA_CHANNEL, channel);
@@ -197,6 +211,20 @@ public class PrayerAlertPlugin extends Plugin {
         }
     }
 
+    private static void cancelSingleId(Context ctx, AlarmManager am, int id) {
+        Intent intent = new Intent(ctx, PrayerAlertReceiver.class);
+        PendingIntent pi = PendingIntent.getBroadcast(
+            ctx,
+            id,
+            intent,
+            PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE
+        );
+        if (pi != null) {
+            am.cancel(pi);
+            pi.cancel();
+        }
+    }
+
     private static void cancelExistingAlarms(Context ctx) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
@@ -205,17 +233,16 @@ public class PrayerAlertPlugin extends Plugin {
         try {
             JSONArray ids = new JSONArray(rawIds);
             for (int i = 0; i < ids.length(); i++) {
-                int id = ids.getInt(i);
-                Intent intent = new Intent(ctx, PrayerAlertReceiver.class);
-                PendingIntent pi = PendingIntent.getBroadcast(
-                    ctx,
-                    id,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-                );
-                am.cancel(pi);
+                cancelSingleId(ctx, am, ids.getInt(i));
             }
         } catch (JSONException ignored) {
+        }
+        // Also sweep any legacy sequential PendingIntent slots from earlier versions
+        for (int legacyId = 7100; legacyId <= 7120; legacyId++) {
+            cancelSingleId(ctx, am, legacyId);
+        }
+        for (int legacyKahfId = 7500; legacyKahfId <= 7505; legacyKahfId++) {
+            cancelSingleId(ctx, am, legacyKahfId);
         }
     }
 

@@ -22,6 +22,7 @@ export interface QuranAudioPluginInterface {
     surahNumber: number;
     reciterServer: string;
     surahNames: string[];
+    surahUrls?: string[];
     repeat: boolean;
     playbackRate: number;
   }): Promise<void>;
@@ -64,10 +65,11 @@ export interface QuranAudioPluginInterface {
 
 export interface ScheduledAlertItem {
   id: number;
+  alertKey?: string;
   timestampMs: number;
   title: string;
   body: string;
-  channel: 'adhan' | 'kahf';
+  channel: 'adhan' | 'prayer_silent' | 'kahf';
   soundTrack: string;
 }
 

@@ -123,6 +123,7 @@ public class QuranAudioPlugin extends Plugin {
         Boolean repeat = call.getBoolean("repeat", false);
         Double playbackRate = call.getDouble("playbackRate", 1.0);
         JSArray surahNamesArr = call.getArray("surahNames");
+        JSArray surahUrlsArr = call.getArray("surahUrls");
 
         if (url == null || url.isEmpty()) {
             call.reject("Missing audio URL");
@@ -152,6 +153,21 @@ public class QuranAudioPlugin extends Plugin {
                 }
             }
             intent.putExtra(QuranAudioService.EXTRA_SURAH_NAMES, names);
+        }
+
+        if (surahUrlsArr != null) {
+            String[] urls = new String[surahUrlsArr.length()];
+            for (int i = 0; i < surahUrlsArr.length(); i++) {
+                try {
+                    String item = surahUrlsArr.isNull(i) ? "" : surahUrlsArr.getString(i);
+                    urls[i] = item != null ? item : "";
+                } catch (JSONException e) {
+                    urls[i] = "";
+                }
+            }
+            intent.putExtra(QuranAudioService.EXTRA_SURAH_URLS, urls);
+        } else {
+            intent.putExtra(QuranAudioService.EXTRA_SURAH_URLS, new String[0]);
         }
 
         dispatchServiceAction(intent, true);

@@ -38,7 +38,35 @@ export const ALERT_KEYS = {
   adhanTrack: 'dalibin_adhan_track_v1',
   kahfReminder: 'dalibin_kahf_reminder_v1',
   kahfLastSent: 'dalibin_kahf_last_sent_v1',
+  prayerLastNotified: 'dalibin_prayer_notified_v1',
 };
+
+export function hasPrayerNotified(prayerKey: string): boolean {
+  try {
+    const raw = localStorage.getItem(ALERT_KEYS.prayerLastNotified);
+    if (!raw) return false;
+    const list = JSON.parse(raw) as unknown;
+    return Array.isArray(list) && list.includes(prayerKey);
+  } catch {
+    return false;
+  }
+}
+
+export function markPrayerNotified(prayerKey: string): void {
+  try {
+    const raw = localStorage.getItem(ALERT_KEYS.prayerLastNotified);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    const list = Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === 'string')
+      : [];
+    if (!list.includes(prayerKey)) {
+      const next = [...list.slice(-24), prayerKey];
+      localStorage.setItem(ALERT_KEYS.prayerLastNotified, JSON.stringify(next));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 let activeAudio: HTMLAudioElement | null = null;
 let statusListeners = new Set<(playing: boolean) => void>();
